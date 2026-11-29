@@ -103,5 +103,8 @@
   {"nombre": "Germán Garmendia", "cat": "Youtubers"},
   {"nombre": "Coscu", "cat": "Streaming"},
   {"nombre": "Robleis", "cat": "Gaming y Esports"},
-  {"nombre": "Spreen", "cat": "Gaming y Esports"}
+  {"nombre": "Spreen", "cat": "Gaming y Esports"},
+  {"nombre": "AZZ", "cat": "Streaming"},
+  {"nombre": "RobleisIUTU", "cat": "Gaming y Esports"},
+  {"nombre": "La Juntada de los Artistas", "cat": "Música"}
 ]
