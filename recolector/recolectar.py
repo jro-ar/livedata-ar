@@ -194,6 +194,7 @@ def info_canal(cid):
         th = md.get("avatar", {}).get("thumbnails", [])
         if th: out["imagen"] = re.sub(r"=s\d+-", "=s88-", th[-1]["url"])
         out["handle"] = (md.get("vanityChannelUrl") or "").rsplit("/", 1)[-1] or None
+        out["texto"] = ((md.get("keywords") or "") + " " + (md.get("description") or ""))[:600]
     hs = json.dumps(r.get("header", {}))
     out["verificado"] = "CHECK_CIRCLE" in hs or "BADGE_STYLE_TYPE_VERIFIED" in hs
     m = re.search(r'"([\d\.,]+[KMB]?) subscribers"', hs)
@@ -296,18 +297,31 @@ def rss(cid):
     return out
 
 # ---------------------------------------------------------------- canales
-def cat_adivinada(nombre):
+def cat_adivinada(nombre, texto="", pais=None, titulos=""):
+    """Categoria segun el nombre del canal, su descripcion y lo que transmite."""
     n = norm(nombre)
+    t = " " + unicodedata.normalize("NFKD", (texto or "") + " " + (titulos or "")).encode("ascii", "ignore").decode().lower() + " "
     if re.search(r"radio|fm\d|\d{2,3}fm|am\d{3}|fm$|^fm", n): return "Radio"
     if re.search(r"kids|infantil|nino|plimplim|toddler|cocomelon|cartoon", n): return "Contenido Infantil"
-    if re.search(r"stream|podcast", n): return "Streaming"
+    if re.search(r"senado|diputados|congreso|gobierno|presidencia|casarosada|municipalidad|legislatura|concejo|ministerio", n): return "Gobierno e Institucional"
     if re.search(r"noticias|news|diario|periodico|informa", n): return "Noticias y Periodismo"
-    if re.search(r"sport|deport|futbol|esporte|racing|boca|river|liga|gol", n): return "Deportes"
-    if re.search(r"tv|canal|television|channel|telefe|trece", n): return "Televisión"
-    if re.search(r"music|musica|hits|cumbia", n): return "Música"
-    if re.search(r"gaming|gamer|games|juegos", n): return "Gaming y Esports"
-    if re.search(r"senado|diputados|congreso|gobierno|presidencia|casarosada|municipalidad", n): return "Gobierno e Institucional"
-    return "Otros / Especializados"
+    if re.search(r"sport|deport|futbol|esporte|racing|boca|river|liga|gol|hincha", n): return "Deportes"
+    if re.search(r"gaming|gamer|games|juegos|minecraft|fortnite|roblox", n): return "Gaming y Esports"
+    if re.search(r"stream|podcast", n): return "Streaming"
+    if re.search(r"music|musica|hits|cumbia|folklore", n): return "Música"
+    if re.search(r"tv$|^tv|canal|television|telefe|trece", n): return "Televisión"
+    # por descripcion y titulos de sus vivos
+    reglas = [("Radio", r" radio | fm | am \d| emisora"), ("Gaming y Esports", r" gaming| gamer| videojuego| minecraft| fortnite| roblox| gta | twitch| stream de juegos| partida"),
+              ("Deportes", r" futbol| deport| hincha| partido| boca juniors| river plate| racing| independiente| san lorenzo| afa | liga profesional| previa| post partido"),
+              ("Política y Opinión", r" politica| opinion| analisis politico| milei| kirchner| peronismo| libertario"),
+              ("Noticias y Periodismo", r" noticias| periodismo| periodistico| informativo| actualidad"),
+              ("Música", r" musica| cumbia| folklore| cuarteto| rock | banda | recital| dj "),
+              ("Televisión", r" canal de television| television abierta| senal | canal \d"),
+              ("Contenido Infantil", r" infantil| ninos| para chicos| canciones infantiles"),
+              ("Streaming", r" streaming| stream| podcast| en vivo todos los dias| programa en vivo| charla| entrevista")]
+    for cat, rx in reglas:
+        if re.search(rx, t): return cat
+    return "Streaming" if pais == "AR" else "Otros / Especializados"
 
 def asegurar_canales():
     cfg = json.load(open(CANALES_CFG, encoding="utf-8"))
@@ -348,7 +362,7 @@ def descubrir(canales, paises):
     with ThreadPoolExecutor(6) as ex:
         for (q, p), lista in zip(tareas, ex.map(lambda t: buscar_vivos(t[0], t[1], 4 if t[1] == "AR" else 2), tareas)):
             for v in lista:
-                e = vistos.setdefault(v["cid"], {"cid": v["cid"], "nombre": v["nombre"], "viewers": 0, "gl": p})
+                e = vistos.setdefault(v["cid"], {"cid": v["cid"], "nombre": v["nombre"], "viewers": 0, "gl": p, "titulo": v.get("titulo") or ""})
                 e["viewers"] = max(e["viewers"], v["viewers"])
     nuevos = [e for e in vistos.values() if e["cid"] not in canales and e["cid"] not in rech]
     nuevos.sort(key=lambda e: -e["viewers"])
@@ -361,7 +375,7 @@ def descubrir(canales, paises):
             if not i: continue
             iso = EN_A_ISO.get(i.get("pais_en") or "")
             if iso and (iso == "AR" or e["viewers"] >= 10):
-                canales[e["cid"]] = {"id": e["cid"], "auto": True, "pais": iso, "cat": cat_adivinada(i.get("nombre") or e["nombre"]),
+                canales[e["cid"]] = {"id": e["cid"], "auto": True, "pais": iso, "cat": cat_adivinada(i.get("nombre") or e["nombre"], i.get("texto"), iso, e.get("titulo", "")),
                                      "nombre": i.get("nombre") or e["nombre"], "imagen": i.get("imagen"), "handle": i.get("handle"),
                                      "verificado": i.get("verificado"), "alta": tmin_ahora()}
                 sumados += 1
@@ -387,6 +401,9 @@ def recortar_paises(canales, records):
 def actualizar_estadisticas(canales, hoy, solo=None):
     ids = list(solo) if solo is not None else list(canales)
     log("estadisticas de", len(ids), "canales")
+    titulos_vivos = {}
+    for f in leer("finalizados.json", [])[:3000]: titulos_vivos.setdefault(f["cid"], []).append(f.get("titulo") or "")
+    for a in leer("activos.json", {}).values(): titulos_vivos.setdefault(a["cid"], []).append(a.get("titulo") or "")
     stats = leer(f"stats/{hoy}.json", {})
     def uno(cid):
         try: return cid, info_canal(cid)
@@ -398,6 +415,8 @@ def actualizar_estadisticas(canales, hoy, solo=None):
             c = canales[cid]
             for k in ("nombre", "imagen", "verificado", "handle"):
                 if inf.get(k) is not None: c[k] = inf[k]
+            if c.get("auto"):
+                c["cat"] = cat_adivinada(c.get("nombre") or "", inf.get("texto"), c.get("pais"), " ".join(titulos_vivos.get(cid, [])))
             stats[cid] = {k: inf.get(k) for k in ("subs", "vistas", "videos")}
     escribir(f"stats/{hoy}.json", stats)
     videos = leer("videos.json", {})
@@ -782,6 +801,8 @@ def preparar():
 def vuelta_completa(canales):
     t = tmin_ahora()
     ctrl = leer("ciclos.json", {"desc_ar": 0, "desc_otros": 0, "stats": 0})
+    if ctrl.get("cat_v") != 2:      # nueva forma de clasificar: se recalcula todo una vez
+        ctrl["stats"] = 0; ctrl["cat_v"] = 2
     if time.time() - ctrl["desc_ar"] > 1800:
         try: descubrir(canales, ["AR"])
         except Exception: traceback.print_exc()

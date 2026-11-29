@@ -334,11 +334,12 @@ V.dash = async () => {
   <div class="tarjeta mt"><div class="tarjeta-cab"><h3>On demand · últimos 7 días</h3></div>
     <div class="grid g3">${odCard("Vistas acumuladas en 7 días", od("vistas"))}${odCard("Suscriptores ganados en 7 días", od("subs"))}${odCard("Videos publicados en 7 días", od("videos"))}</div></div>`;
   alCambiarPais(ruta);
-  const paso = p === "AR" ? 2 : 10, fin12 = tAhora(), ini12 = fin12 - 12 * 60;
-  const reales = s12.tiempos; const tiempos = []; for (let t = Math.ceil(ini12 / paso) * paso; t <= fin12; t += paso) tiempos.push(t);
-  const cerca = (cid, t) => { const o = s12.por[cid]; if (!o) return null; for (let d = 0; d < paso; d++) { if (o[t - d] != null) return o[t - d]; if (o[t + d] != null) return o[t + d]; } return null; };
-  const por = {}; top5.forEach((cid) => { por[cid] = {}; tiempos.forEach((t) => { const v = cerca(cid, t); if (v != null) por[cid][t] = v; }); });
-  grafLineas("g12", tiempos.map(horaDe), top5.map((cid, i) => ({ nombre: can[cid]?.nombre || cid, datos: tiempos.map((t) => por[cid]?.[t] ?? null), color: COL[i] })), { horas: tiempos, spanGaps: false });
+  // como el original: un punto por hora (promedio de esa hora), curva suave
+  const fin12 = tAhora(), h0 = Math.floor((fin12 - 11 * 60 + 180) / 60) * 60 - 180;
+  const tiempos = []; for (let t = h0; t <= fin12; t += 60) tiempos.push(t);
+  const por = {};
+  top5.forEach((cid) => { const o = s12.por[cid] || {}; por[cid] = {}; tiempos.forEach((t) => { const vs = Object.entries(o).filter(([k]) => +k >= t && +k < t + 60).map(([, v]) => v); if (vs.length) por[cid][t] = Math.round(vs.reduce((x, y) => x + y, 0) / vs.length); }); });
+  grafLineas("g12", tiempos.map(horaH), top5.map((cid, i) => ({ nombre: can[cid]?.nombre || cid, datos: tiempos.map((t) => por[cid]?.[t] ?? null), color: COL[i] })), { maxTicks: 14 });
   grafDona("gcat", cats.map((x) => x[0]), cats.map((x) => x[1].viewers), cats.map((x) => COL_CAT[x[0]] || "#6b7280"), { etiquetas: true });
 };
 
