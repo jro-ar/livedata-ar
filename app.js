@@ -339,7 +339,7 @@ V.dash = async () => {
   const tiempos = []; for (let t = h0; t <= fin12; t += 60) tiempos.push(t);
   const por = {};
   top5.forEach((cid) => { const o = s12.por[cid] || {}; por[cid] = {}; tiempos.forEach((t) => { const vs = Object.entries(o).filter(([k]) => +k >= t && +k < t + 60).map(([, v]) => v); if (vs.length) por[cid][t] = Math.round(vs.reduce((x, y) => x + y, 0) / vs.length); }); });
-  grafLineas("g12", tiempos.map(horaH), top5.map((cid, i) => ({ nombre: can[cid]?.nombre || cid, datos: tiempos.map((t) => por[cid]?.[t] ?? null), color: COL[i] })), { maxTicks: 14 });
+  grafLineas("g12", tiempos.map(horaH), top5.map((cid, i) => ({ nombre: can[cid]?.nombre || cid, datos: tiempos.map((t) => por[cid]?.[t] ?? 0), color: COL[i] })), { maxTicks: 14 });
   grafDona("gcat", cats.map((x) => x[0]), cats.map((x) => x[1].viewers), cats.map((x) => COL_CAT[x[0]] || "#6b7280"), { etiquetas: true });
 };
 
