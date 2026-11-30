@@ -542,6 +542,85 @@ def generar_derivados(canales):
             "salto": salto[:5], "short7": sh})
     log("derivados listos")
 
+
+# ---------------------------------------------------------------- programas y audiencia acumulada
+_QUITAR = re.compile(r"\[?\(?\b(en vivo|en directo|live|ao vivo|envivo)\b\)?\]?", re.I)
+def nombre_programa(titulo):
+    t = unicodedata.normalize("NFC", titulo or "")
+    t = re.sub(r"[^\w\s|:\-–¿?¡!.,'\"&/#+]", " ", t)          # emojis y simbolos
+    partes = [p.strip() for p in re.split(r"\s[|–\-]\s|\||•|:\s", t) if p.strip()]
+    for p in partes:
+        limpio = re.sub(r"\s+", " ", _QUITAR.sub(" ", p)).strip(" -–:.,")
+        m = re.search(r"\s(con|CON|junto a|x)\s", limpio)
+        if m and len(limpio[:m.start()].split()) >= 2: limpio = limpio[:m.start()]
+        limpio = re.sub(r"\b\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?\b", "", limpio).strip(" -–:.,")
+        if len(limpio) >= 2 and not re.fullmatch(r"[\d\s]+", limpio):
+            return " ".join(limpio.split()[:7])[:48].upper()
+    return (titulo or "?")[:48].upper()
+
+def generar_programas_y_audiencia(canales):
+    ahora = ahora_ar(); t = tmin_ahora()
+    for p in ["AR"]:
+        ids = [cid for cid, c in canales.items() if c.get("pais") == p]
+        sesiones = []
+        for cid in ids:
+            for s in leer(f"vivos/{cid}.json", []):
+                if s.get("fin", 0) >= t - 31 * 1440 and s.get("dur", 0) >= 10: sesiones.append(s)
+        for a in leer("activos.json", {}).values():
+            if a["cid"] in canales and canales[a["cid"]].get("pais") == p and t - a.get("ult", 0) <= 15 and a.get("n"):
+                d = t - max(a["ini"], t - 31 * 1440)
+                sesiones.append({"vid": a["vid"], "cid": a["cid"], "titulo": a["titulo"], "fin": t, "dur": d, "pico": a["pico"], "prom": round(a["suma"] / a["n"])})
+        out = {}
+        for nombre, dias in (("d7", 7), ("d30", 30)):
+            ag = {}
+            for s in sesiones:
+                if s["fin"] < t - dias * 1440: continue
+                k = (s["cid"], nombre_programa(s.get("titulo")))
+                a = ag.setdefault(k, {"cid": k[0], "prog": k[1], "emisiones": 0, "min": 0, "hv": 0, "pico": 0, "ult": 0, "vid": None})
+                a["emisiones"] += 1; a["min"] += s["dur"]; a["hv"] += (s.get("prom") or 0) * s["dur"] / 60
+                if (s.get("pico") or 0) > a["pico"]: a["pico"] = s["pico"]; a["vid"] = s["vid"]
+                a["ult"] = max(a["ult"], s["fin"])
+            lst = []
+            for a in ag.values():
+                a["prom"] = round(a["hv"] * 60 / a["min"]) if a["min"] else 0
+                a["hv"] = round(a["hv"])
+                lst.append(a)
+            lst.sort(key=lambda a: -a["hv"])
+            out[nombre] = lst[:150]
+        escribir(f"programas/{p}.json", out)
+        # audiencia acumulada (horas vistas, promedio, minutos al aire) por periodo
+        res = leer(f"resumen/{p}.json", {})
+        hoy = ahora.date()
+        def rango(desde, hasta):
+            return [f for f in res if desde <= f <= hasta]
+        f = lambda d: d.strftime("%Y-%m-%d")
+        primero_mes = hoy.replace(day=1)
+        ult_mes_ant = primero_mes - timedelta(days=1)
+        periodos = {"hoy": rango(f(hoy), f(hoy)), "ayer": rango(f(hoy - timedelta(days=1)), f(hoy - timedelta(days=1))),
+                    "d7": rango(f(hoy - timedelta(days=6)), f(hoy)), "d30": rango(f(hoy - timedelta(days=29)), f(hoy)),
+                    "mes": rango(f(primero_mes), f(hoy)), "mes_ant": rango(f(ult_mes_ant.replace(day=1)), f(ult_mes_ant))}
+        aud = {"generado": t, "periodos": {}}
+        for nombre, fechas in periodos.items():
+            acc = {}
+            for d in fechas:
+                for cid, x in res[d].items():
+                    a = acc.setdefault(cid, {"cid": cid, "hv": 0, "min": 0, "pico": 0, "dias": 0})
+                    a["hv"] += x.get("horas", 0); a["min"] += x.get("min", 0); a["pico"] = max(a["pico"], x.get("pico", 0)); a["dias"] += 1
+            lst = []
+            cats = {}
+            for a in acc.values():
+                a["prom"] = round(a["hv"] * 60 / a["min"]) if a["min"] else 0
+                lst.append(a)
+                cat = canales.get(a["cid"], {}).get("cat", "Otros / Especializados")
+                c = cats.setdefault(cat, {"hv": 0, "min": 0, "canales": 0, "top": []})
+                c["hv"] += a["hv"]; c["min"] += a["min"]; c["canales"] += 1; c["top"].append(a)
+            for c in cats.values():
+                c["top"] = [x["cid"] for x in sorted(c["top"], key=lambda x: -x["hv"])[:5]]
+            lst.sort(key=lambda a: -a["hv"])
+            aud["periodos"][nombre] = {"desde": fechas[0] if fechas else None, "hasta": fechas[-1] if fechas else None, "dias": len(fechas), "canales": lst[:200], "cats": cats}
+        escribir(f"audiencia/{p}.json", aud)
+    log("programas y audiencia listos")
+
 # ---------------------------------------------------------------- alertas (avisos al celular)
 def leer_config_alertas():
     """La app publica la configuracion (favoritos y tipos de aviso) en un tema de ntfy; aca se guarda la ultima."""
@@ -929,6 +1008,8 @@ def vuelta_completa(canales):
     if time.time() - ctrl.get("deriv", 0) > 3600:
         try: generar_derivados(canales); ctrl["deriv"] = time.time()
         except Exception: traceback.print_exc()
+        try: generar_programas_y_audiencia(canales)
+        except Exception: traceback.print_exc()
     escribir("ciclos.json", ctrl)
     vivos, errores, n = escanear(canales)
     if errores > n * 0.5:
@@ -989,33 +1070,37 @@ def explorar_extra():
     """Prueba chat de YouTube, Twitch, Kick y dominios. Deja el resultado en diag.json."""
     out = {}
     canales = leer("canales.json", {}) or {}
-    # 1) chat de un vivo grande
+    # 1) chat: probar varios vivos y dos caminos
     try:
-        cid = resolver_handle("@LuzuTV") or "UCTHaNTsP7hsVgBxARZTuajw"
-        vs = vivos_del_canal(cid) or vivos_del_canal("UCj6PcyLvpnIRT_2W_mwa9Aw")
-        vid = vs[0]["vid"] if vs else None
-        out["chat_vid"] = vid
-        if vid:
-            nx = yt("next", videoId=vid)
-            conts = []
-            for d in recorrer(nx):
-                if "liveChatRenderer" in d:
-                    lc = d["liveChatRenderer"]
-                    for c in lc.get("continuations", []):
-                        for k, v in c.items(): conts.append(("principal", v.get("continuation")))
-                    for it in recorrer(lc.get("header", {})):
-                        if "continuation" in it and isinstance(it.get("continuation"), dict):
-                            cc = it["continuation"].get("reloadContinuationData", {}).get("continuation")
-                            if cc: conts.append((texto(it.get("title")), cc))
-            out["chat_conts"] = [(a, (b or "")[:20]) for a, b in conts]
-            for nombre, cont in conts[:3]:
-                if not cont: continue
-                r = yt("live_chat/get_live_chat", continuation=cont)
-                ts = []
-                for d in recorrer(r):
-                    m = d.get("liveChatTextMessageRenderer")
-                    if m and m.get("timestampUsec"): ts.append(int(m["timestampUsec"]) // 1000000)
-                out.setdefault("chat", []).append({"tipo": nombre, "n": len(ts), "span_s": (max(ts) - min(ts)) if ts else None})
+        vids = []
+        for cid in ("UCj6PcyLvpnIRT_2W_mwa9Aw", "UCTHaNTsP7hsVgBxARZTuajw", "UCFgk2Q2mVO1BklRQhSv6p0w"):
+            for v in vivos_del_canal(cid)[:1]: vids.append(v["vid"])
+        out["chat_vids"] = vids
+        res = []
+        for vid in vids[:3]:
+            det = detalle_vivo(vid)
+            nx = json.dumps(yt("next", videoId=vid))
+            conts = re.findall(r'"reloadContinuationData":\s*\{"continuation":\s*"([^"]+)"', nx)
+            info = {"vid": vid, "vivo": det.get("vivo"), "next_tiene_chat": "liveChatRenderer" in nx, "conts_next": len(conts)}
+            if not conts:
+                try:
+                    html = http(f"https://www.youtube.com/live_chat?is_popout=1&v={vid}")
+                    conts = re.findall(r'"continuation":"([^"]{20,})"', html)
+                    info["conts_html"] = len(conts)
+                    ts = re.findall(r'"timestampUsec":"(\d+)"', html)
+                    if ts:
+                        ts = [int(x) // 1000000 for x in ts]; info["html_msgs"] = len(ts); info["html_span_s"] = max(ts) - min(ts)
+                except Exception as e:
+                    info["html_err"] = repr(e)[:80]
+            for cont in conts[:2]:
+                try:
+                    r = yt("live_chat/get_live_chat", continuation=cont)
+                    ts = [int(m["timestampUsec"]) // 1000000 for m in (d.get("liveChatTextMessageRenderer") for d in recorrer(r)) if m and m.get("timestampUsec")]
+                    info.setdefault("api", []).append({"n": len(ts), "span_s": (max(ts) - min(ts)) if ts else None})
+                except Exception as e:
+                    info.setdefault("api", []).append(repr(e)[:80])
+            res.append(info)
+        out["chat"] = res
     except Exception as e:
         out["chat_error"] = repr(e)
     # 2) Twitch (GQL publico)
