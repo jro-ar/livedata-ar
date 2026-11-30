@@ -681,7 +681,8 @@ html,body{background:var(--bg-body);font-size:14.5px}
 .pill.baja{background:rgba(255,59,78,.15);color:#ff6b7a}
 /* portada */
 .hoy-cab{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.hoy-cab .fecha{color:var(--t3);font-size:13px;font-weight:700;text-transform:capitalize}
+.hoy-cab .fecha{color:var(--t3);font-size:13px;font-weight:700}
+.hoy-cab .fecha::first-letter{text-transform:uppercase}
 .hoy-cab h1{margin:0;font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1}
 .hoy-cab .select{margin-left:auto}
 .stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
