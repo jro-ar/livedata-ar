@@ -985,7 +985,76 @@ def prueba():
         for v in vs[:2]:
             log("detalle", detalle_vivo(v["vid"]), "mg", megustas(v["vid"]))
 
-MODOS_PRUEBA = {"prueba": prueba}
+def explorar_extra():
+    """Prueba chat de YouTube, Twitch, Kick y dominios. Deja el resultado en diag.json."""
+    out = {}
+    canales = leer("canales.json", {}) or {}
+    # 1) chat de un vivo grande
+    try:
+        cid = resolver_handle("@LuzuTV") or "UCTHaNTsP7hsVgBxARZTuajw"
+        vs = vivos_del_canal(cid) or vivos_del_canal("UCj6PcyLvpnIRT_2W_mwa9Aw")
+        vid = vs[0]["vid"] if vs else None
+        out["chat_vid"] = vid
+        if vid:
+            nx = yt("next", videoId=vid)
+            conts = []
+            for d in recorrer(nx):
+                if "liveChatRenderer" in d:
+                    lc = d["liveChatRenderer"]
+                    for c in lc.get("continuations", []):
+                        for k, v in c.items(): conts.append(("principal", v.get("continuation")))
+                    for it in recorrer(lc.get("header", {})):
+                        if "continuation" in it and isinstance(it.get("continuation"), dict):
+                            cc = it["continuation"].get("reloadContinuationData", {}).get("continuation")
+                            if cc: conts.append((texto(it.get("title")), cc))
+            out["chat_conts"] = [(a, (b or "")[:20]) for a, b in conts]
+            for nombre, cont in conts[:3]:
+                if not cont: continue
+                r = yt("live_chat/get_live_chat", continuation=cont)
+                ts = []
+                for d in recorrer(r):
+                    m = d.get("liveChatTextMessageRenderer")
+                    if m and m.get("timestampUsec"): ts.append(int(m["timestampUsec"]) // 1000000)
+                out.setdefault("chat", []).append({"tipo": nombre, "n": len(ts), "span_s": (max(ts) - min(ts)) if ts else None})
+    except Exception as e:
+        out["chat_error"] = repr(e)
+    # 2) Twitch (GQL publico)
+    try:
+        hs = sorted({(c.get("handle") or "").lstrip("@").lower() for c in canales.values() if c.get("pais") == "AR" and c.get("handle")} - {""})
+        hs = [h for h in hs if re.fullmatch(r"[a-z0-9_]{3,25}", h)][:100]
+        q = 'query($l:[String!]){users(logins:$l){login displayName followers{totalCount} stream{viewersCount title}}}'
+        body = json.dumps({"query": q, "variables": {"l": hs}}).encode()
+        req = urllib.request.Request("https://gql.twitch.tv/gql", data=body, headers={"Client-Id": "kimne78kx3ncx6brgo4mv6wki5h1ko", "Content-Type": "application/json", "User-Agent": UA})
+        r = json.loads(urllib.request.urlopen(req, timeout=20).read())
+        us = [u for u in (r.get("data", {}).get("users") or []) if u]
+        out["twitch_probados"] = len(hs)
+        out["twitch"] = [{"login": u["login"], "seg": (u.get("followers") or {}).get("totalCount"), "vivo": (u.get("stream") or {}).get("viewersCount")} for u in us]
+    except Exception as e:
+        out["twitch_error"] = repr(e)
+    # 3) Kick
+    kick = {}
+    for slug in ["luzutv", "olga", "blender", "azz", "gelatina", "carajo", "vorterix", "neura", "urbanaplayfm", "bondi"]:
+        try:
+            req = urllib.request.Request(f"https://kick.com/api/v2/channels/{slug}", headers={"User-Agent": UA, "Accept": "application/json"})
+            r = json.loads(urllib.request.urlopen(req, timeout=15).read())
+            kick[slug] = {"seg": r.get("followers_count"), "vivo": (r.get("livestream") or {}).get("viewer_count")}
+        except Exception as e:
+            kick[slug] = repr(e)[:80]
+    out["kick"] = kick
+    # 4) dominios
+    for dom, url in [("vivosar.com", "https://rdap.verisign.com/com/v1/domain/vivosar.com"), ("vivosar.com.ar", "https://rdap.nic.ar/domain/vivosar.com.ar"),
+                     ("vivosar.ar", "https://rdap.nic.ar/domain/vivosar.ar"), ("vivos.ar", "https://rdap.nic.ar/domain/vivos.ar"), ("vivosar.app", "https://pubapi.registry.google/rdap/domain/vivosar.app")]:
+        try:
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=15).read())
+            out.setdefault("dominios", {})[dom] = {"registrado": True, "eventos": [(e.get("eventAction"), e.get("eventDate")) for e in r.get("events", [])][:3]}
+        except urllib.error.HTTPError as e:
+            out.setdefault("dominios", {})[dom] = {"registrado": False if e.code == 404 else None, "http": e.code}
+        except Exception as e:
+            out.setdefault("dominios", {})[dom] = {"error": repr(e)[:80]}
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+    log(json.dumps(out, ensure_ascii=False)[:3000])
+
+MODOS_PRUEBA = {"prueba": prueba, "extra": explorar_extra}
 
 if __name__ == "__main__":
     main()

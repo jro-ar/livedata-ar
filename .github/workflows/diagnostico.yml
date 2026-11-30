@@ -3,12 +3,27 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "buscar o prueba"
-        default: "buscar"
+        description: "prueba o extra"
+        default: "extra"
+  push:
+    branches: [main]
+    paths: ["recolector/diag_pedido.txt"]
+permissions:
+  contents: write
 jobs:
   diag:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 recolector/recolectar.py "${{ github.event.inputs.modo }}"
+      - name: Traer datos (canales)
+        run: |
+          git fetch --depth=1 origin datos && mkdir -p datos && git --work-tree=datos checkout FETCH_HEAD -- canales.json || true
+          git reset -q
+      - run: DATOS_DIR=datos python3 recolector/recolectar.py "${{ github.event.inputs.modo || 'extra' }}"
+      - name: Guardar resultado en la rama diag
+        run: |
+          cp diag.json /tmp/diag.json 2>/dev/null || echo '{}' > /tmp/diag.json
+          git config user.name "diag"; git config user.email "diag@users.noreply.github.com"
+          git checkout --orphan diag-tmp && git rm -rq --cached . && git clean -fdq -e datos
+          cp /tmp/diag.json diag.json && git add diag.json && git commit -qm diag && git push -f origin HEAD:diag
