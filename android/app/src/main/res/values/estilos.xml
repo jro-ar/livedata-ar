@@ -6,6 +6,6 @@
         <item name="android:navigationBarColor">@color/fondo</item>
         <item name="android:colorAccent">@color/rojo</item>
     </style>
-    <color name="fondo">#0f1115</color>
-    <color name="rojo">#fc2044</color>
+    <color name="fondo">#0a1120</color>
+    <color name="rojo">#38bdf8</color>
 </resources>

@@ -34,13 +34,13 @@ public class Principal extends Activity {
     protected void onCreate(Bundle guardado) {
         super.onCreate(guardado);
         raiz = new FrameLayout(this);
-        raiz.setBackgroundColor(Color.parseColor("#0f1115"));
+        raiz.setBackgroundColor(Color.parseColor("#0a1120"));
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0f1115"));
+        web.setBackgroundColor(Color.parseColor("#0a1120"));
         tirar = new SwipeRefreshLayout(this);
-        tirar.setColorSchemeColors(Color.parseColor("#fc2044"));
-        tirar.setProgressBackgroundColorSchemeColor(Color.parseColor("#1a1e26"));
+        tirar.setColorSchemeColors(Color.parseColor("#38bdf8"));
+        tirar.setProgressBackgroundColorSchemeColor(Color.parseColor("#16223b"));
         tirar.addView(web, new ViewGroup.LayoutParams(-1, -1));
         tirar.setOnChildScrollUpCallback((padre, hijo) -> web.getScrollY() > 0);
         tirar.setOnRefreshListener(() -> web.reload());
@@ -79,9 +79,9 @@ public class Principal extends Activity {
                 if (pedido.isForMainFrame()) {
                     tirar.setRefreshing(false);
                     v.loadDataWithBaseURL(INICIO,
-                        "<html><body style='background:#0f1115;color:#eee;font-family:sans-serif;text-align:center;padding-top:40vh'>"
+                        "<html><body style='background:#0a1120;color:#eee;font-family:sans-serif;text-align:center;padding-top:40vh'>"
                         + "<h3>Sin conexión</h3><p style='color:#999'>Revisá internet y deslizá hacia abajo para reintentar.</p>"
-                        + "<button onclick=\"location.href='" + INICIO + "'\" style='background:#fc2044;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px'>Reintentar</button>"
+                        + "<button onclick=\"location.href='" + INICIO + "'\" style='background:#38bdf8;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px'>Reintentar</button>"
                         + "</body></html>", "text/html", "utf-8", null);
                 }
             }

@@ -2,10 +2,10 @@
 "use strict";
 const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
-const COL = ["#fc2044", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#84cc16", "#f97316", "#a3a3a3"];
-const COL_CAT = { "Televisión": "#fc2044", "Streaming": "#8b5cf6", "Radio": "#3b82f6", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#f59e0b",
-  "Contenido Infantil": "#ec4899", "Deportes": "#06b6d4", "Youtubers": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#a78bfa", "Entretenimiento": "#fb7185",
-  "Política y Opinión": "#facc15", "Otros / Especializados": "#6b7280" };
+const COL = ["#38bdf8", "#a78bfa", "#f59e0b", "#34d399", "#f472b6", "#ef4444", "#a3e635", "#fb923c", "#2563eb", "#cbd5e1"];
+const COL_CAT = { "Televisión": "#38bdf8", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
+  "Contenido Infantil": "#ec4899", "Deportes": "#ef4444", "Youtubers": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#6366f1", "Entretenimiento": "#fb7185",
+  "Política y Opinión": "#facc15", "Otros / Especializados": "#b4c2d4" };
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const ISO2 = (p) => p.toLowerCase();
 
@@ -183,7 +183,7 @@ function tabla(cols, filas, op = {}) {
 /* graficos */
 const graficos = [];
 function limpiarGraficos() { while (graficos.length) { try { graficos.pop().destroy(); } catch {} } }
-Chart.defaults.color = "#6b7280"; Chart.defaults.borderColor = "rgba(255,255,255,.05)";
+Chart.defaults.color = "#8a9ab0"; Chart.defaults.borderColor = "rgba(255,255,255,.05)";
 Chart.defaults.font.family = "Inter, system-ui, sans-serif"; Chart.defaults.font.size = 10.5;
 function grafLineas(id, etiquetas, series, op = {}) {
   const el = document.getElementById(id); if (!el) return;
@@ -194,7 +194,7 @@ function grafLineas(id, etiquetas, series, op = {}) {
       fill: !!op.area, tension: 0.4, cubicInterpolationMode: "monotone", pointRadius: op.puntos ? 3 : etiquetas.length < 4 ? 3 : 0, pointHoverRadius: 4, borderWidth: 2, spanGaps: op.spanGaps ?? true }; }) },
     options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, animation: { duration: 350 },
-      plugins: { ...(op.pluginOpts || {}), legend: { display: op.leyenda !== false && series.length > 1, position: op.leyendaPos || "bottom", align: op.leyendaPos === "top" ? "end" : "center", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 14, color: "#9ca3af" } },
+      plugins: { ...(op.pluginOpts || {}), legend: { display: op.leyenda !== false && series.length > 1, position: op.leyendaPos || "bottom", align: op.leyendaPos === "top" ? "end" : "center", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 14, color: "#b4c2d4" } },
         tooltip: { backgroundColor: "#1a1e26", borderColor: "rgba(255,255,255,.1)", borderWidth: 1, padding: 10, callbacks: { label: (c) => ` ${c.dataset.label}: ${miles(c.parsed.y)}` } } },
       scales: { x: { ticks: op.horas ? { autoSkip: false, maxRotation: 0, callback: function (v, i) { const t = op.horas[i], tp = op.horas[i - 1]; if (t == null) return ""; const h = horaH(t); return i === 0 || (tp != null && horaH(tp) !== h) ? (op.cadaHoras && (+h.slice(0, 2)) % op.cadaHoras ? "" : h) : ""; } } : { maxTicksLimit: op.maxTicks || 12, maxRotation: 0, autoSkip: true }, grid: { display: false } },
         y: { beginAtZero: true, ticks: { callback: (v) => K(v), maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,.04)" } } },
@@ -206,7 +206,7 @@ const etiquetasAfuera = {
   id: "etiquetasAfuera",
   afterDatasetsDraw(ch) {
     const meta = ch.getDatasetMeta(0), tot = ch.data.datasets[0].data.reduce((a, b) => a + b, 0), ctx = ch.ctx;
-    ctx.save(); ctx.font = "500 10.5px Inter, sans-serif"; ctx.fillStyle = "#9ca3af"; ctx.strokeStyle = "rgba(156,163,175,.6)"; ctx.lineWidth = 1;
+    ctx.save(); ctx.font = "500 10.5px Inter, sans-serif"; ctx.fillStyle = "#b4c2d4"; ctx.strokeStyle = "rgba(156,163,175,.6)"; ctx.lineWidth = 1;
     meta.data.forEach((arc, i) => {
       const v = ch.data.datasets[0].data[i]; if (!tot || v / tot < 0.025) return;
       const ang = (arc.startAngle + arc.endAngle) / 2, r = arc.outerRadius, cx = arc.x, cy = arc.y;
@@ -222,11 +222,11 @@ const etiquetasAfuera = {
 function grafDona(id, etiquetas, datos, colores, op = {}) {
   const el = document.getElementById(id); if (!el) return;
   graficos.push(new Chart(el, { type: "doughnut", data: { labels: etiquetas, datasets: [{ data: datos, backgroundColor: colores, borderWidth: 0, hoverOffset: 4 }] }, plugins: op.etiquetas ? [etiquetasAfuera] : [],
-    options: { responsive: true, maintainAspectRatio: false, cutout: op.cutout || "58%", layout: { padding: op.etiquetas ? { left: 70, right: 70, top: 24, bottom: 24 } : 0 }, plugins: { legend: { display: !!op.leyenda, position: "bottom", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 10, color: "#9ca3af" } }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${miles(c.parsed)}` } } } } }));
+    options: { responsive: true, maintainAspectRatio: false, cutout: op.cutout || "58%", layout: { padding: op.etiquetas ? { left: 70, right: 70, top: 24, bottom: 24 } : 0 }, plugins: { legend: { display: !!op.leyenda, position: "bottom", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 10, color: "#b4c2d4" } }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${miles(c.parsed)}` } } } } }));
 }
 function grafBarras(id, etiquetas, datos, op = {}) {
   const el = document.getElementById(id); if (!el) return;
-  graficos.push(new Chart(el, { type: "bar", data: { labels: etiquetas, datasets: [{ data: datos, backgroundColor: op.color || "#fc2044", borderRadius: 5, borderWidth: 0, maxBarThickness: 26 }] },
+  graficos.push(new Chart(el, { type: "bar", data: { labels: etiquetas, datasets: [{ data: datos, backgroundColor: op.color || "#38bdf8", borderRadius: 5, borderWidth: 0, maxBarThickness: 26 }] },
     options: { responsive: true, maintainAspectRatio: false, indexAxis: op.horizontal ? "y" : "x", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => " " + miles(op.horizontal ? c.parsed.x : c.parsed.y) } } },
       scales: { x: { grid: { display: !!op.horizontal, color: "rgba(255,255,255,.04)" }, ticks: op.horizontal ? { callback: (v) => K(v) } : {} }, y: { grid: { display: !op.horizontal, color: "rgba(255,255,255,.04)" }, ticks: op.horizontal ? {} : { callback: (v) => K(v) } } } } }));
 }
@@ -346,7 +346,7 @@ V.dash = async () => {
   const por = {};
   top5.forEach((cid) => { const o = s12.por[cid] || {}; por[cid] = {}; tiempos.forEach((t) => { const vs = Object.entries(o).filter(([k]) => +k >= t && +k < t + 60).map(([, v]) => v); if (vs.length) por[cid][t] = Math.round(vs.reduce((x, y) => x + y, 0) / vs.length); }); });
   grafLineas("g12", tiempos.map(horaH), top5.map((cid, i) => ({ nombre: can[cid]?.nombre || cid, datos: tiempos.map((t) => por[cid]?.[t] ?? 0), color: COL[i] })), { maxTicks: 14 });
-  grafDona("gcat", cats.map((x) => x[0]), cats.map((x) => x[1].viewers), cats.map((x) => COL_CAT[x[0]] || "#6b7280"), { etiquetas: true });
+  grafDona("gcat", cats.map((x) => x[0]), cats.map((x) => x[1].viewers), cats.map((x) => COL_CAT[x[0]] || "#8a9ab0"), { etiquetas: true });
 };
 
 /* ---------------- Explorar */
@@ -382,7 +382,7 @@ V.explorar = async (detalle) => {
     $("#panel").innerHTML = `<button class="btn gris" id="volver" style="padding:5px 10px;font-size:12px;margin-bottom:12px">${ic("back")} Volver a países</button>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${bandera(k, "", "width:44px;height:30px")}<div><div style="font-weight:800;font-size:18px">${esc(x.nombre)}</div><div style="font-size:13px"><span class="rojo">• ${x.vivos} en vivo</span> <b>${K(x.total)} viewers</b></div></div></div>
       <button class="btn violeta" id="ver-met">${ic("chart")} Ver métricas de ${esc(x.nombre)}</button>
-      <div class="bloque" style="margin-top:10px;background:linear-gradient(90deg,rgba(252,32,68,.12),transparent);border-color:rgba(252,32,68,.25)"><span style="font-size:20px;font-weight:800;font-style:italic" class="rojo">#${rk}</span> <span class="sub">en viewers en vivo ahora</span></div>
+      <div class="bloque" style="margin-top:10px;background:linear-gradient(90deg,rgba(56,189,248,.12),transparent);border-color:rgba(56,189,248,.25)"><span style="font-size:20px;font-weight:800;font-style:italic" class="rojo">#${rk}</span> <span class="sub">en viewers en vivo ahora</span></div>
       <div class="sub" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:10.5px;margin:14px 0 8px">Categoría líder ahora</div>
       ${lc ? `<a class="bloque" style="display:flex;align-items:center" href="#/categorias"><div><b>${esc(lc[0])}</b><div class="sub">${K(lc[1].viewers)} viewers · ${lc[1].vivos} vivos</div></div><span class="chev" style="margin-left:auto">${ic("chev")}</span></a>` : ""}
       <div class="sub" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:10.5px;margin:14px 0 8px"><span class="dot vivo"></span> Top 3 en vivo</div>
@@ -578,7 +578,7 @@ V["en-vivo"] = async () => {
   const { tiempos, por } = await seriesRecientes(p, 6, top5);
   const paso = Math.max(1, Math.round(tiempos.length / 12)); const tt = tiempos.filter((_, i) => i % paso === 0 || i === tiempos.length - 1);
   grafLineas("g6", tt.map(horaH), top5.map((cid, i) => ({ nombre: can[cid]?.nombre, datos: tt.map((x) => por[cid]?.[x] ?? null), color: COL[i] })), { puntos: true, maxTicks: 7 });
-  grafDona("gc", co.map((x) => x[0]), co.map((x) => x[1]), co.map((x) => COL_CAT[x[0]] || "#6b7280"), { leyenda: true, cutout: "55%" });
+  grafDona("gc", co.map((x) => x[0]), co.map((x) => x[1]), co.map((x) => COL_CAT[x[0]] || "#8a9ab0"), { leyenda: true, cutout: "55%" });
 };
 
 /* ---------------- Pizarra en vivo (varios vivos a la vez) */
@@ -657,7 +657,7 @@ async function catLista() {
   if (!a || !can) return sinDatos();
   const cats = Object.entries(catStats(a, can, p)).sort((x, y) => y[1].viewers - x[1].viewers);
   $("#vista").innerHTML = `<div class="cab"><div><h1>${ic("cats")} Categorías en vivo</h1><div class="sub">Explorá los canales en vivo agrupados por categoría · <a href="#/dash" class="rojo">Ver resumen de ${esc(await nombrePais(p))}</a></div></div><div class="der">${await selectorPais()}</div></div>
-  <div class="grid-cats">${cats.map(([n, c]) => `<a class="cat-card" href="#/categorias/${encodeURIComponent(n)}" style="--c:${COL_CAT[n] || "#6b7280"}"><div class="cat-nom">${esc(n)}</div>
+  <div class="grid-cats">${cats.map(([n, c]) => `<a class="cat-card" href="#/categorias/${encodeURIComponent(n)}" style="--c:${COL_CAT[n] || "#8a9ab0"}"><div class="cat-nom">${esc(n)}</div>
     <div class="cat-l2"><span class="rojo">• ${c.vivos} en vivo</span> <b>${K(c.viewers)} viewers</b></div>${c.ayer ? delta(pct(c.viewers, c.ayer)) : '<span class="delta muted">sin datos de ayer</span>'}
     <div class="cat-lider">${av(can[c.lider.cid], "av28")}<div style="min-width:0"><div class="nom">${nom(can[c.lider.cid])}</div><div class="tt">${esc(c.lider.titulo)}</div></div></div></a>`).join("") || '<div class="tarjeta vacio">Nadie en vivo ahora</div>'}</div>`;
   alCambiarPais(ruta);
@@ -954,7 +954,7 @@ const marcasCanal = {
       if (s.fin < ts[0] || s.ini > ts[ts.length - 1]) return;
       const x1 = Math.max(ca.left, pos(s.ini)), x2 = Math.min(ca.right, pos(s.fin)); if (x2 - x1 < 1) return;
       if (op.vivos) { ctx.fillStyle = k % 2 ? "rgba(139,92,246,.08)" : "rgba(59,130,246,.08)"; ctx.fillRect(x1, ca.top, x2 - x1, ca.bottom - ca.top); }
-      if (op.programas && x2 - x1 > 40) { ctx.fillStyle = "#9ca3af"; ctx.font = "600 10px Inter, sans-serif"; let tx = s.titulo || ""; while (tx.length > 3 && ctx.measureText(tx).width > x2 - x1 - 6) tx = tx.slice(0, -2); ctx.fillText(tx + (tx === s.titulo ? "" : "…"), x1 + 3, ca.top + 11); }
+      if (op.programas && x2 - x1 > 40) { ctx.fillStyle = "#b4c2d4"; ctx.font = "600 10px Inter, sans-serif"; let tx = s.titulo || ""; while (tx.length > 3 && ctx.measureText(tx).width > x2 - x1 - 6) tx = tx.slice(0, -2); ctx.fillText(tx + (tx === s.titulo ? "" : "…"), x1 + 3, ca.top + 11); }
     });
     (op.notas || []).forEach((n) => {
       if (n.t < ts[0] || n.t > ts[ts.length - 1]) return;
@@ -1025,7 +1025,7 @@ V.canal = async (cid) => {
   /* pestañas de la derecha */
   let limiteVivos = 20;
   const tabs = {
-    vivos: () => { const todos = [...misLives.map((l) => ({ ...l, ahora: true })), ...misFin]; return (todos.slice(0, limiteVivos).map((x) => `<a class="vl" href="${ytv(x.vid)}" target="_blank" rel="noopener" style="${x.ahora ? "background:linear-gradient(90deg,rgba(252,32,68,.12),transparent);border-radius:10px" : ""}"><span class="mini" style="width:120px;height:68px"><img src="${x.ahora ? thumbLive(x.vid) : thumb(x.vid)}" onerror="this.onerror=null;this.src='${thumb(x.vid)}'" loading="lazy" alt="">${x.ahora ? '<span class="badge-live">LIVE</span>' : `<span class="badge-dur">${dur(x.dur)}</span>`}</span><div style="min-width:0"><div class="tit2">${esc(x.titulo)}</div><div class="sub" style="margin-top:3px">${x.ahora ? haceTxt(tAhora() - x.ini) : fechaHora(x.ini)}</div><div style="font-size:12px;margin-top:2px">${x.ahora ? `<b class="rojo">${K(x.viewers)} ahora</b>` : `<b class="rojo">pico ${K(x.pico)}</b> <span class="muted">prom ${K(x.prom)}</span>`}</div></div></a>`).join("") || '<div class="vacio">Todavía no registramos vivos de este canal</div>') + (todos.length > limiteVivos ? '<button class="btn gris mt" id="mas-vivos" style="width:100%;justify-content:center">Mostrar más vivos</button>' : ""); },
+    vivos: () => { const todos = [...misLives.map((l) => ({ ...l, ahora: true })), ...misFin]; return (todos.slice(0, limiteVivos).map((x) => `<a class="vl" href="${ytv(x.vid)}" target="_blank" rel="noopener" style="${x.ahora ? "background:linear-gradient(90deg,rgba(56,189,248,.12),transparent);border-radius:10px" : ""}"><span class="mini" style="width:120px;height:68px"><img src="${x.ahora ? thumbLive(x.vid) : thumb(x.vid)}" onerror="this.onerror=null;this.src='${thumb(x.vid)}'" loading="lazy" alt="">${x.ahora ? '<span class="badge-live">LIVE</span>' : `<span class="badge-dur">${dur(x.dur)}</span>`}</span><div style="min-width:0"><div class="tit2">${esc(x.titulo)}</div><div class="sub" style="margin-top:3px">${x.ahora ? haceTxt(tAhora() - x.ini) : fechaHora(x.ini)}</div><div style="font-size:12px;margin-top:2px">${x.ahora ? `<b class="rojo">${K(x.viewers)} ahora</b>` : `<b class="rojo">pico ${K(x.pico)}</b> <span class="muted">prom ${K(x.prom)}</span>`}</div></div></a>`).join("") || '<div class="vacio">Todavía no registramos vivos de este canal</div>') + (todos.length > limiteVivos ? '<button class="btn gris mt" id="mas-vivos" style="width:100%;justify-content:center">Mostrar más vivos</button>' : ""); },
     titulos: () => [...misLives, ...misFin].map((x) => `<div style="padding:8px 4px;border-bottom:1px solid var(--borde)"><div style="font-size:12.5px;font-weight:600">${esc(x.titulo)}</div><div class="sub">${fechaHora(x.ini)}</div></div>`).join("") || '<div class="vacio">—</div>',
     notas: () => { const ns = notasCanal(cid); return `<button class="btn gris" id="nota-nueva" style="width:100%;justify-content:center">📝 Nueva nota</button>` + (ns.length ? ns.slice().sort((x, y) => y.t - x.t).map((n, i) => `<div class="nota"><div class="sub">${fechaHora(n.t)}</div><div>${esc(n.txt)}</div><button class="icono-btn borrar-nota" data-t="${n.t}" title="Borrar">✕</button></div>`).join("") : '<div class="vacio">Sin notas. Las notas se marcan en el gráfico.</div>'); },
   };
@@ -1070,8 +1070,8 @@ V.canal = async (cid) => {
     grafLineas("gc", tiempos.map(largo ? fechaHora : horaDe), series, { area: true, maxTicks: 10, leyenda: false, plugins: [marcasCanal], pluginOpts: { marcasCanal: { tiempos, sesiones: ses, vivos: st.vivos, programas: st.programas, notas: st.notasOn ? notasCanal(cid) : [] } } });
     const g = graficos[graficos.length - 1];
     if (g && hayMg) {
-      g.data.datasets.push({ label: "MG (vivo)", data: tiempos.map((t) => mgT[t] ?? null), borderColor: "#e5e7eb", backgroundColor: "#e5e7eb", borderWidth: 1.5, pointRadius: 0, tension: 0.3, yAxisID: "y1", spanGaps: true, borderDash: [3, 3] });
-      g.options.scales.y1 = { position: "right", grid: { display: false }, ticks: { callback: (v) => K(v), color: "#6b7280" } };
+      g.data.datasets.push({ label: "MG (vivo)", data: tiempos.map((t) => mgT[t] ?? null), borderColor: "#e2e8f0", backgroundColor: "#e2e8f0", borderWidth: 1.5, pointRadius: 0, tension: 0.3, yAxisID: "y1", spanGaps: true, borderDash: [3, 3] });
+      g.options.scales.y1 = { position: "right", grid: { display: false }, ticks: { callback: (v) => K(v), color: "#8a9ab0" } };
       g.options.plugins.legend.display = true; g.options.plugins.legend.position = "top"; g.options.plugins.legend.align = "end";
     }
     if (g && hayMg) g.update("none");
