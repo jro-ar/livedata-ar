@@ -1548,7 +1548,31 @@ def prueba_chat3():
         except Exception as e: out.append({"canal": cid, "err": repr(e)[:200]})
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_plat2():
+    canales = leer("canales.json", {}); rec = leer("records.json", {})
+    top = sorted([cid for cid, c in canales.items() if c.get("pais") == "AR"], key=lambda k: -rec.get(k, 0))[:90]
+    cands = {}
+    for cid in top:
+        c = canales[cid]; n = re.sub(r"[^a-z0-9]", "", norm(c.get("nombre") or ""))
+        h = (c.get("handle") or "").lstrip("@").lower()
+        l = [x for x in {h, n, n + "tv", n + "oficial", n + "ok", n + "envivo", n + "stream"} if re.fullmatch(r"[a-z0-9_]{3,25}", x)]
+        cands[cid] = l
+    tw = {}
+    try: tw = twitch_gql(sorted({x for l in cands.values() for x in l}))
+    except Exception: traceback.print_exc()
+    kk = {}
+    def k1(x):
+        try: return x, kick_canal(x)
+        except Exception as e: return x, repr(e)[:60]
+    with ThreadPoolExecutor(4) as ex:
+        for x, r in ex.map(k1, sorted({x for l in cands.values() for x in l})): kk[x] = r
+    out = []
+    for cid in top:
+        c = canales[cid]
+        out.append({"cid": cid, "nombre": c.get("nombre"), "rec": rec.get(cid), "tw": {x: tw[x]["seg"] for x in cands[cid] if x in tw}, "kk": {x: (r["seg"] if isinstance(r, dict) else r) for x in cands[cid] for r in [kk.get(x)] if isinstance(r, dict)}})
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
