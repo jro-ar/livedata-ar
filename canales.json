@@ -33,8 +33,7 @@
  {
   "nombre": "Telefe Noticias",
   "id": "UChxGASjdNEYHhVKpl667Huw",
-  "cat": "Televisión",
-  "twitch": "telefenoticias"
+  "cat": "Televisión"
  },
  {
   "nombre": "Infobae",
@@ -72,8 +71,7 @@
  {
   "nombre": "Telefe",
   "id": "UCHc3el42hXKKhjs_1vzWk9A",
-  "cat": "Televisión",
-  "twitch": "telefe"
+  "cat": "Televisión"
  },
  {
   "nombre": "eltrece",
@@ -127,14 +125,12 @@
  {
   "nombre": "LUZU TV",
   "id": "UCTHaNTsP7hsVgBxARZTuajw",
-  "cat": "Streaming",
-  "kick": "luzutv"
+  "cat": "Streaming"
  },
  {
   "nombre": "OLGA",
   "handle": "@olgaenvivo_",
-  "cat": "Streaming",
-  "twitch": "olgaenvivo"
+  "cat": "Streaming"
  },
  {
   "nombre": "BLENDER",
@@ -142,14 +138,12 @@
  },
  {
   "nombre": "LA CASA STREAMING",
-  "cat": "Streaming",
-  "twitch": "somoslacasa"
+  "cat": "Streaming"
  },
  {
   "nombre": "Vorterix",
   "handle": "@vorterixmedia",
-  "cat": "Streaming",
-  "twitch": "vorterixok"
+  "cat": "Streaming"
  },
  {
   "nombre": "Carnaval Stream",
@@ -168,15 +162,12 @@
  {
   "nombre": "Neura Media",
   "handle": "@NeuraMedia",
-  "cat": "Streaming",
-  "twitch": "neuramedia",
-  "kick": "neuramedia"
+  "cat": "Streaming"
  },
  {
   "nombre": "Carajo",
   "handle": "@CarajoStream",
-  "cat": "Streaming",
-  "twitch": "carajostream"
+  "cat": "Streaming"
  },
  {
   "nombre": "Futurock FM",
@@ -229,8 +220,7 @@
  {
   "nombre": "Urbana Play 104.3 FM",
   "id": "UCC1kfsMJko54AqxtcFECt-A",
-  "cat": "Radio",
-  "twitch": "urbanaplayfm"
+  "cat": "Radio"
  },
  {
   "nombre": "Radio Mitre",
@@ -318,14 +308,12 @@
  {
   "nombre": "La 100",
   "handle": "@La100",
-  "cat": "Radio",
-  "twitch": "la100oficial"
+  "cat": "Radio"
  },
  {
   "nombre": "TyC Sports",
   "handle": "@tycsports",
-  "cat": "Deportes",
-  "twitch": "tycsports"
+  "cat": "Deportes"
  },
  {
   "nombre": "Solo Deportes Oficial",
@@ -476,8 +464,7 @@
  },
  {
   "nombre": "Coscu",
-  "cat": "Streaming",
-  "twitch": "coscu"
+  "cat": "Streaming"
  },
  {
   "nombre": "Robleis",
@@ -485,13 +472,11 @@
  },
  {
   "nombre": "Spreen",
-  "cat": "Gaming y Esports",
-  "twitch": "spreen"
+  "cat": "Gaming y Esports"
  },
  {
   "nombre": "AZZ",
-  "cat": "Streaming",
-  "twitch": "somosazz"
+  "cat": "Streaming"
  },
  {
   "nombre": "RobleisIUTU",
@@ -509,26 +494,22 @@
  {
   "nombre": "El Canal de Boca",
   "id": "UCPlRurmY1Vn_lfwn-vKX6BQ",
-  "cat": "Deportes",
-  "twitch": "elcanaldeboca"
+  "cat": "Deportes"
  },
  {
   "nombre": "Radio Pasión y Deporte",
   "id": "UCyUge8JdXP2kkzKs3g6JAnQ",
-  "cat": "Radio",
-  "twitch": "radiopasionydeporte"
+  "cat": "Radio"
  },
  {
   "nombre": "BlanderStrudel StarCraft",
   "id": "UCowM9JTCNa9scY2D-23INeA",
-  "cat": "Streaming",
-  "twitch": "blanderstrudel"
+  "cat": "Streaming"
  },
  {
   "nombre": "D U K I",
   "id": "UCbjN0eImW94TUWJdxX3ffEw",
-  "cat": "Música",
-  "twitch": "duki"
+  "cat": "Música"
  },
  {
   "nombre": "RESUMIDO",

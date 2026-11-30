@@ -770,35 +770,43 @@ def candidatos(c):
     return [x for x in out if len(x) >= 5]
 
 def mapear_plataformas(canales):
-    """Una vez por dia: busca si cada canal argentino tambien transmite en Twitch o Kick (mismo nombre de usuario)."""
+    """Una vez por dia: vincula Twitch/Kick SOLO con prueba.
+    Prueba = el canal de YouTube (o su web oficial) enlaza a la cuenta, o la cuenta de Twitch enlaza al canal de YouTube."""
     cfg = {(c.get("id") or c.get("handle") or c["nombre"]): c for c in json.load(open(CANALES_CFG, encoding="utf-8"))}
     records = leer("records.json", {})
+    ar = {cid: c for cid, c in canales.items() if c.get("pais") == "AR" and (records.get(cid, 0) >= 300 or not c.get("auto"))}
+    def uno(cid):
+        try: return cid, redes_de_youtube(cid, con_web=records.get(cid, 0) >= 1500)
+        except Exception: return cid, None
+    redes = {}
+    with ThreadPoolExecutor(8) as ex:
+        for cid, r in ex.map(uno, list(ar)): redes[cid] = r
+    cands = {}
+    for cid, c in ar.items():
+        n = re.sub(r"[^a-z0-9]", "", norm(c.get("nombre") or "")); h = (c.get("handle") or "").lstrip("@").lower()
+        cands[cid] = {x for x in {h, n, n + "tv", n + "oficial", n + "envivo"} if re.fullmatch(r"[a-z0-9_]{4,25}", x)} | (redes[cid][0] if redes.get(cid) else set())
+    try: det = twitch_detalle(sorted({x for l in cands.values() for x in l}))
+    except Exception: traceback.print_exc(); det = {}
+    anterior = leer("plataformas.json", {})
     mapa = {}
-    ar = {cid: c for cid, c in canales.items() if c.get("pais") == "AR"}
-    cand = {cid: candidatos(c) for cid, c in ar.items()}
-    try:
-        tw = twitch_gql(sorted({x for l in cand.values() for x in l}))
-    except Exception: traceback.print_exc(); tw = {}
-    for cid, l in cand.items():
-        for x in l:
-            if tw.get(x, {}).get("seg", 0) >= 1000: mapa.setdefault(cid, {})["twitch"] = x; break
-    grandes = [cid for cid in ar if records.get(cid, 0) >= 1500]
-    def k1(par):
-        cid, x = par
-        try: return cid, x, kick_canal(x)
-        except Exception: return cid, x, None
-    pares = [(cid, x) for cid in grandes for x in cand.get(cid, [])]
-    with ThreadPoolExecutor(4) as ex:
-        for cid, x, r in ex.map(k1, pares):
-            if r and r["seg"] >= 1000 and "kick" not in mapa.get(cid, {}): mapa.setdefault(cid, {})["kick"] = x
-    for cid, c in ar.items():          # lo que se cargue a mano en canales.json manda
+    for cid in ar:
+        if redes.get(cid) is None:              # no se pudo leer YouTube hoy: conservar lo que ya estaba probado
+            if anterior.get(cid): mapa[cid] = anterior[cid]
+            continue
+        tw_yt, kk_yt = redes[cid]
+        por_yt = [x for x in tw_yt if x in det]
+        por_tw = [x for x in cands[cid] if x in det and apunta_a_youtube(det[x]["redes"], cid, canales[cid].get("handle"))]
+        elegidos = sorted(set(por_yt + por_tw), key=lambda x: -det[x]["seg"])
+        if elegidos: mapa.setdefault(cid, {})["twitch"] = elegidos[0]
+        if kk_yt: mapa.setdefault(cid, {})["kick"] = sorted(kk_yt)[0]
+    for cid, c in canales.items():          # lo cargado a mano en canales.json manda ("" = no tiene)
         m = cfg.get(c.get("cfg_key")) or {}
         for k in ("twitch", "kick"):
             if m.get(k): mapa.setdefault(cid, {})[k] = m[k]
             if m.get(k) == "": mapa.get(cid, {}).pop(k, None)
     mapa = {k: v for k, v in mapa.items() if v}
     escribir("plataformas.json", mapa)
-    log("multiplataforma:", len(mapa), "canales con Twitch o Kick")
+    log("multiplataforma (con prueba):", len(mapa), "canales")
     return mapa
 
 def medir_plataformas(t):
@@ -1383,7 +1391,7 @@ def vuelta_completa(canales):
     except Exception: traceback.print_exc()
     try:
         firma = json.dumps(sorted([(e.get("nombre"), e.get("twitch"), e.get("kick")) for e in json.load(open(CANALES_CFG, encoding="utf-8")) if "twitch" in e or "kick" in e]))
-        firma += "v2"   # cambia cuando cambian las reglas de deteccion
+        firma += "v3"   # cambia cuando cambian las reglas de deteccion
         if time.time() - ctrl.get("plat", 0) > 86400 or ctrl.get("plat_firma") != firma:
             mapear_plataformas(canales); ctrl["plat"] = time.time(); ctrl["plat_firma"] = firma; escribir("ciclos.json", ctrl)
         medir_plataformas(t)
