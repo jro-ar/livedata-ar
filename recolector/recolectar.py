@@ -1148,6 +1148,19 @@ def vuelta_rapida(canales):
     guardar_rapido(canales, activos, t)
     log("rapida:", len(det), "vivos AR")
 
+def hay_codigo_nuevo():
+    sha = os.environ.get("GITHUB_SHA")
+    if not sha: return False
+    try:
+        r = subprocess.run(["git", "ls-remote", "origin", "refs/heads/main"], cwd=RAIZ, capture_output=True, text=True, timeout=30)
+        nuevo = (r.stdout.split() or [""])[0]
+        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/", "canales.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
+    except Exception: return False
+
+def fetch_main():
+    try: return subprocess.run(["git", "fetch", "-q", "--depth=50", "origin", "main"], cwd=RAIZ, capture_output=True, timeout=60).returncode == 0
+    except Exception: return False
+
 def main():
     modo = sys.argv[1] if len(sys.argv) > 1 else "0"
     if modo in MODOS_PRUEBA: return MODOS_PRUEBA[modo]()
@@ -1167,6 +1180,8 @@ def main():
         except Exception:
             traceback.print_exc()
         n += 1
+        if n % 5 == 0 and hay_codigo_nuevo():
+            log("hay una version nueva del recolector: termino esta tanda para que arranque la nueva"); break
         espera = TICK_MIN * 60 - (time.time() - inicio)
         if time.time() + max(espera, 0) > fin: break
         time.sleep(max(espera, 5))
