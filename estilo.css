@@ -436,7 +436,7 @@ html,body{overflow-x:clip;max-width:100%}
 .od-uno>div{min-width:0}
 .od-uno .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ===================== DISEÑO PORTADA (propio de vivosAR) ===================== */
+/* ===================== DISEÑO PORTADA (propio de RankingStream) ===================== */
 :root{--r:6px;--tabs-h:44px;--cinta-h:34px;--cab-total:calc(var(--topbar-h) + var(--tabs-h) + var(--cinta-h));
   --font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html,body{font-family:var(--font);font-size:14.5px}
@@ -860,3 +860,5 @@ html,body{background:var(--bg-body);font-size:14.5px}
 html,body,button,select,input{font-family:var(--font)}
 h1,h2,h3,.logo,.m-num,.stat b,.d-num,.d-nom,.s-num,.lv,.ficha h1,.ficha-stats b,.rk-pos,.cifras b,.kpi .num,.num,.fila-rk .v,.fila-rk .n,.fila-asc .g,.fila-od b,.medio .l1 span,.pp-prog .nums b,.cifra-pral,.vv,.lider-card .lv,.standings b,.hoy-cab h1,.sec-cab h2,.rk-cab h1,.informe h1,.informe h2,.logo-inf{font-family:var(--disp);font-stretch:100%}
 h1,.hoy-cab h1,.rk-cab h1,.ficha h1,.d-num,.stat b{letter-spacing:-.035em}
+.logo span:last-child{letter-spacing:-.04em}
+@media (max-width:420px){.logo{font-size:18px;gap:6px}.logo-i svg{width:22px;height:22px}#barra{gap:8px}}

@@ -1,4 +1,4 @@
-/* vivosAR — panel de audiencias de vivos de YouTube */
+/* RankingStream — el ranking del streaming en vivo */
 "use strict";
 const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
@@ -522,7 +522,7 @@ V.notificaciones = async () => {
   $("#b-cfg").onclick = abrirConfigAvisos;
 };
 const EN_APP = /vivosARApp/.test(navigator.userAgent);
-const APK = "https://github.com/jro-ar/livedata-ar/releases/latest/download/vivosAR.apk";
+const APK = "https://github.com/jro-ar/livedata-ar/releases/latest/download/RankingStream.apk";
 V.perfil = async () => {
   const n = S.nombre;
   $("#vista").innerHTML = `<div style="max-width:640px;margin:0 auto"><div class="cab"><h1>Mi perfil</h1></div>
@@ -1171,7 +1171,7 @@ V.canal = async (cid) => {
 
 /* ============================================================ navegación */
 
-/* ============================================================ NUEVAS SECCIONES (propias de vivosAR) */
+/* ============================================================ NUEVAS SECCIONES (propias de RankingStream) */
 const PERIODOS = [["hoy", "Hoy"], ["ayer", "Ayer"], ["d7", "7 días"], ["d30", "30 días"], ["mes", "Este mes"], ["mes_ant", "Mes anterior"]];
 const fechaCorta = (f) => (f ? f.split("-").reverse().slice(0, 2).join("/") : "—");
 const hsVistas = (n) => (n == null ? "—" : K(n) + " h");
@@ -1253,7 +1253,7 @@ V.informe = async (per) => {
   $("#vista").innerHTML = `
   <div class="no-imprimir" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">${pestanasPer(per, PERIODOS, "per")}<button class="btn" id="b-pdf" style="margin-left:auto">⤓ Descargar PDF</button></div>
   <article class="informe">
-    <header class="inf-cab"><div class="logo-inf">vivos<b>AR</b></div><div><div class="volanta">Informe ${titulo}</div><h1>Audiencias de streaming en vivo · Argentina</h1>
+    <header class="inf-cab"><div class="logo-inf">Ranking<b>Stream</b></div><div><div class="volanta">Informe ${titulo}</div><h1>Audiencias de streaming en vivo · Argentina</h1>
       <div class="sub">${P.dias ? `Del ${fechaCorta(P.desde)} al ${fechaCorta(P.hasta)}` : "Sin datos"} · generado el ${esc(generado)}</div></div></header>
     <div class="cifras"><div><span class="et">Horas vistas</span><b>${K(totHv)}</b></div><div><span class="et">Canales medidos</span><b>${P.canales.length}</b></div>
       <div><span class="et">Mirando al generar</span><b>${a ? K(a.paises?.AR?.total) : "—"}</b></div></div>
@@ -1268,7 +1268,7 @@ V.informe = async (per) => {
       <tbody>${progs.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(nomProg(x))}</b></td><td>${nom(can[x.cid])}</td><td class="n">${miles(x.prom)}</td><td class="n">${miles(x.pico)}</td><td class="n">${miles(x.hv)}</td></tr>`).join("") || '<tr><td colspan="6">Sin datos</td></tr>'}</tbody></table>
     ${po?.pico_vivo7?.length ? `<h2>Vivos con más espectadores de la semana</h2><table class="tabla-inf"><tbody>${po.pico_vivo7.map((x, i) => `<tr><td>${i + 1}</td><td><b>${nom(can[x.cid])}</b><br><small>${esc(x.titulo)}</small></td><td class="n">${miles(x.v)}</td></tr>`).join("")}</tbody></table>` : ""}
     ${po?.subs7?.length ? `<h2>Más suscriptores ganados en 7 días</h2><table class="tabla-inf"><tbody>${po.subs7.map((x, i) => `<tr><td>${i + 1}</td><td><b>${nom(can[x.cid])}</b></td><td class="n">+${miles(x.v)}</td></tr>`).join("")}</tbody></table>` : ""}
-    <p class="nota-al-pie">Fuente: vivosAR, con datos públicos de YouTube tomados cada 2 a 10 minutos. Horas vistas = espectadores promedio × tiempo al aire.</p>
+    <p class="nota-al-pie">Fuente: RankingStream, con datos públicos de YouTube tomados cada 2 a 10 minutos. Horas vistas = espectadores promedio × tiempo al aire.</p>
   </article>`;
   alPestana("per", (k) => (location.hash = "#/informe/" + k));
   $("#b-pdf").onclick = () => window.print();
@@ -1325,7 +1325,7 @@ V.ranking = async (pais, cat, per) => {
   const hayPrev = !!R.prev_desde;
   const paises = Object.entries(paisesN || {}).filter(([k]) => todos.some((f) => f.c.pais === k)).sort((a, b) => a[1].localeCompare(b[1]));
   const nombrePais = pais === "GL" ? "Global" : (paisesN || {})[pais] || pais;
-  const titulo = `Ranking de YouTube · ${nombrePais}${cat !== "todas" ? " · " + cat : ""} · ${R.nombre}`;
+  const titulo = `RankingStream · YouTube ${nombrePais}${cat !== "todas" ? " · " + cat : ""} · ${R.nombre}`;
   const enlace = `${URL_PUBLICA}#/ranking/${pais}/${encodeURIComponent(cat)}/${per}`;
   const cambio = (f, i) => { if (!hayPrev) return ""; const p = posP[f.cid]; if (!p) return '<span class="pos-n">nuevo</span>'; const d = p - (i + 1); return d > 0 ? `<span class="pos-s">▲ ${d}</span>` : d < 0 ? `<span class="pos-b">▼ ${-d}</span>` : '<span class="pos-i">=</span>'; };
   const varp = (f) => (f.vp ? Math.round(((f.v - f.vp) / f.vp) * 100) : null);
@@ -1360,7 +1360,7 @@ V.ranking = async (pais, cat, per) => {
 };
 
 async function ruta() {
-  limpiarGraficos(); clearInterval(pzTimer); document.title = "vivosAR - Panel";
+  limpiarGraficos(); clearInterval(pzTimer); document.title = "RankingStream · audiencias del streaming en vivo";
   $$(".modal-fondo,.pop-barra").forEach((x) => x.remove());
   const [r, arg, arg2] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
   $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));

@@ -35,9 +35,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk vivosAR.apk
-          ls -la vivosAR.apk
+          cp android/app/build/outputs/apk/release/app-release.apk RankingStream.apk
+          ls -la RankingStream.apk
           gh release view app -R "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create app -R "${{ github.repository }}" --title "App vivosAR para Android" --notes "Descargá vivosAR.apk e instalalo en el celular."
-          gh release upload app vivosAR.apk -R "${{ github.repository }}" --clobber
-          gh release edit app -R "${{ github.repository }}" --notes "Versión 1.${{ github.run_number }} — Descargá vivosAR.apk e instalalo en el celular."
+            gh release create app -R "${{ github.repository }}" --title "App RankingStream para Android" --notes "Descargá RankingStream.apk e instalalo en el celular."
+          gh release upload app RankingStream.apk -R "${{ github.repository }}" --clobber
+          gh release edit app -R "${{ github.repository }}" --notes "Versión 1.${{ github.run_number }} — Descargá RankingStream.apk e instalalo en el celular."
