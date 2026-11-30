@@ -1665,7 +1665,21 @@ def prueba_plat3():
                     "comun": {x: sorted(REDES_YT.get(cid, set()) & det[x]["soc"]) for x in por_tw}})
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_proximos():
+    out = {}
+    for cid in ["UCTHaNTsP7hsVgBxARZTuajw", "UC7mJ2EDXFomeDIRFu5FtEbA", "UCWSfXECGo1qK_H7SXRaUSMg", "UCvCTWHCbBC0b9UIeLeNs8ug", "UCj6PcyLvpnIRT_2W_mwa9Aw", "UCR9120YBAqMfntqgRTKmkjQ"]:
+        try:
+            r = yt("browse", browseId=cid, params=P_STREAMS); lst = []
+            for d in recorrer(r):
+                for k in ("videoRenderer", "gridVideoRenderer", "lockupViewModel"):
+                    if k in d:
+                        s = json.dumps(d[k])
+                        if "UPCOMING" in s or "upcoming" in s.lower() or "Scheduled" in s or "Programad" in s: lst.append(s[:2500])
+            out[cid] = lst[:3]
+        except Exception as e: out[cid] = str(e)
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
