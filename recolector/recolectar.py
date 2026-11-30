@@ -709,8 +709,8 @@ def candidatos(c):
     h = (c.get("handle") or "").lstrip("@").lower()
     if re.fullmatch(r"[a-z0-9_]{3,25}", h): out.append(h)
     n = re.sub(r"[^a-z0-9]", "", norm(c.get("nombre") or ""))
-    if 3 <= len(n) <= 25 and n not in out: out.append(n)
-    return out
+    if 7 <= len(n) <= 25 and n not in out: out.append(n)      # nombres cortos y comunes ("mate", "aura") traen cuentas ajenas
+    return [x for x in out if len(x) >= 5]
 
 def mapear_plataformas(canales):
     """Una vez por dia: busca si cada canal argentino tambien transmite en Twitch o Kick (mismo nombre de usuario)."""
@@ -739,6 +739,7 @@ def mapear_plataformas(canales):
         for k in ("twitch", "kick"):
             if m.get(k): mapa.setdefault(cid, {})[k] = m[k]
             if m.get(k) == "": mapa.get(cid, {}).pop(k, None)
+    mapa = {k: v for k, v in mapa.items() if v}
     escribir("plataformas.json", mapa)
     log("multiplataforma:", len(mapa), "canales con Twitch o Kick")
     return mapa
@@ -1325,6 +1326,7 @@ def vuelta_completa(canales):
     except Exception: traceback.print_exc()
     try:
         firma = json.dumps(sorted([(e.get("nombre"), e.get("twitch"), e.get("kick")) for e in json.load(open(CANALES_CFG, encoding="utf-8")) if "twitch" in e or "kick" in e]))
+        firma += "v2"   # cambia cuando cambian las reglas de deteccion
         if time.time() - ctrl.get("plat", 0) > 86400 or ctrl.get("plat_firma") != firma:
             mapear_plataformas(canales); ctrl["plat"] = time.time(); ctrl["plat_firma"] = firma; escribir("ciclos.json", ctrl)
         medir_plataformas(t)
