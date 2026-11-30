@@ -1667,14 +1667,14 @@ def prueba_plat3():
 
 def prueba_proximos():
     out = {}
-    for cid in ["UCTHaNTsP7hsVgBxARZTuajw", "UC7mJ2EDXFomeDIRFu5FtEbA", "UCWSfXECGo1qK_H7SXRaUSMg", "UCvCTWHCbBC0b9UIeLeNs8ug", "UCj6PcyLvpnIRT_2W_mwa9Aw", "UCR9120YBAqMfntqgRTKmkjQ"]:
+    for cid in ["UCTHaNTsP7hsVgBxARZTuajw", "UCba3hpU7EFBSk817y9qZkiA", "UCFgk2Q2mVO1BklRQhSv6p0w", "UC7mJ2EDXFomeDIRFu5FtEbA", "UCWSfXECGo1qK_H7SXRaUSMg", "UCvCTWHCbBC0b9UIeLeNs8ug", "UCj6PcyLvpnIRT_2W_mwa9Aw", "UCR9120YBAqMfntqgRTKmkjQ"]:
         try:
             r = yt("browse", browseId=cid, params=P_STREAMS); lst = []
             for d in recorrer(r):
                 for k in ("videoRenderer", "gridVideoRenderer", "lockupViewModel"):
                     if k in d:
                         s = json.dumps(d[k])
-                        if "UPCOMING" in s or "upcoming" in s.lower() or "Scheduled" in s or "Programad" in s: lst.append(s[:2500])
+                        if "UPCOMING" in s or "Upcoming" in s: lst.append({"id": d[k].get("contentId") or d[k].get("videoId"), "txt": re.findall(r'"(?:content|simpleText|text|startTime)": "([^"]{2,120})"', s)[:30], "ut": re.findall(r'"upcomingEventData": \{[^}]*\}', s)})
             out[cid] = lst[:3]
         except Exception as e: out[cid] = str(e)
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
