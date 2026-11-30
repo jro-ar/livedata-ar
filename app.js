@@ -1012,16 +1012,25 @@ V.canal = async (cid) => {
   const compFrec = historialComparaciones().filter((x) => (x.a === cid || x.b === cid) && can[x.a] && can[x.b]).sort((x, y) => y.n - x.n)[0];
   const vids = info.videos || [];
   const st = { rango: "12h", d1: "", d2: "", vivos: false, programas: false, zoom: null, notasOn: true };
-  $("#vista").innerHTML = `<div class="canal-cab">${av(c, "av56 " + (ahoraV ? "anillo" : ""))}<div style="min-width:0"><h1 style="margin:0;font-size:22px;display:flex;align-items:center;gap:8px">${nom(c)} ${c.verificado ? '<span class="verif">✓</span>' : ""} ${bandera(c.pais, "f18")}</h1>
-    <div class="sub" style="display:flex;align-items:center;gap:8px;margin-top:3px">${esc(c.cat)}${ahoraV ? ` · <span class="dot vivo"></span><b class="rojo" style="font-size:17px">${K(ahoraV)}</b> en vivo` : ""}</div></div>
-    <div class="der canal-btns"><button class="btn gris ${S.esFav(cid) ? "fav-on" : ""}" id="b-fav">${ic("star")} ${S.esFav(cid) ? "Quitar" : "Favorito"}</button><a class="btn gris" href="#/comparar/${cid}">${ic("bars")} Comparar canal</a><button class="btn gris" id="b-fechas">${ic("clock")} Comparar fechas</button><button class="btn gris" id="b-exp">⤓ Exportar</button><a class="btn gris" href="https://www.youtube.com/channel/${cid}" target="_blank" rel="noopener">▶ Abrir en YouTube</a></div></div>
-  <div class="grid-kpi5">
-    <div class="tarjeta k5"><div class="mini-lbl">VISTAS</div><div class="num">${K(ult[1])}</div><div class="sub">Últimos 30d: ${d30(1) != null ? "+" + K(d30(1)) : "—"}</div>${vsPrev(1)}</div>
-    <div class="tarjeta k5 clic" id="k-p30"><div class="mini-lbl">PICO ÚLTIMOS 30D</div><div class="num">${pico30 ? miles(pico30.v) : "—"}</div><div class="sub">${pico30 ? pico30.f.split("-").reverse().join("/") : ""}</div><div class="sub" style="font-size:10.5px">Ver ese día en el gráfico de abajo</div></div>
-    <div class="tarjeta k5"><div class="mini-lbl">PICO MÁXIMO</div><div class="num">${rec?.[cid] ? miles(rec[cid]) : "—"}</div><div class="sub">desde que lo seguimos</div></div>
-    <div class="tarjeta k5"><div class="mini-lbl">SUSCRIPTORES</div><div class="num">${K(ult[0])}</div><div class="sub">Últimos 30d: ${d30(0) != null ? "+" + K(d30(0)) : "—"}</div>${vsPrev(0)}</div>
-    <div class="tarjeta k5"><div class="mini-lbl">VIDEOS</div><div class="num">${miles(ult[2])}</div><div class="sub">Últimos 30d: ${d30(2) != null ? "+" + miles(d30(2)) : "—"}</div>${vsPrev(2)}</div>
-  </div>
+  const miVivo = misLives.sort((x, y) => y.viewers - x.viewers)[0];
+  $("#vista").innerHTML = `<section class="ficha">
+    <div class="ficha-fondo" style="${c.imagen ? `background-image:url('${esc(c.imagen)}')` : ""}"></div>
+    <div class="ficha-cont">
+      <div class="ficha-id">${av(c, "av96")}<div style="min-width:0">
+        <div class="ficha-et">${bandera(c.pais, "f18")} ${esc(c.cat)}${ahoraV ? ' · <span class="live">LIVE</span>' : ""}</div>
+        <h1>${nom(c)} ${c.verificado ? '<span class="verif">✓</span>' : ""}</h1>
+        ${miVivo ? `<div class="ficha-vivo"><b>${miles(ahoraV)}</b> mirando ahora · <span class="muted">${esc(miVivo.titulo)}</span></div>` : '<div class="ficha-vivo muted">No está en vivo ahora</div>'}
+      </div></div>
+      <div class="ficha-acc"><button class="acc ${S.esFav(cid) ? "fav-on" : ""}" id="b-fav">${ic("star")}<span>${S.esFav(cid) ? "Siguiendo" : "Seguir"}</span></button><a class="acc" href="#/comparar/${cid}">${ic("bars")}<span>Comparar</span></a><button class="acc" id="b-fechas">${ic("clock")}<span>Fechas</span></button><button class="acc" id="b-exp">${ic("film")}<span>Exportar</span></button><a class="acc" href="https://www.youtube.com/channel/${cid}" target="_blank" rel="noopener">${ic("video")}<span>YouTube</span></a></div>
+    </div>
+    <div class="ficha-stats">
+      <div><span>Suscriptores</span><b>${K(ult[0])}</b><small>${d30(0) != null ? "+" + K(d30(0)) + " en 30 días" : "—"}</small>${vsPrev(0)}</div>
+      <div><span>Vistas totales</span><b>${K(ult[1])}</b><small>${d30(1) != null ? "+" + K(d30(1)) + " en 30 días" : "—"}</small>${vsPrev(1)}</div>
+      <div class="clic" id="k-p30"><span>Récord 30 días</span><b>${pico30 ? K(pico30.v) : "—"}</b><small>${pico30 ? pico30.f.split("-").reverse().slice(0, 2).join("/") + " · ver en el gráfico" : ""}</small></div>
+      <div><span>Récord histórico</span><b>${rec?.[cid] ? K(rec[cid]) : "—"}</b><small>desde que lo medimos</small></div>
+      <div><span>Videos</span><b>${miles(ult[2])}</b><small>${d30(2) != null ? "+" + miles(d30(2)) + " en 30 días" : "—"}</small>${vsPrev(2)}</div>
+    </div>
+  </section>
   <div class="grid g-dash mt">
     <div style="min-width:0">
       <div class="tarjeta" id="card-graf"><div class="tarjeta-cab"><h3>Espectadores en vivo</h3><div class="der"><div class="menu-wrap"><button class="icono-btn" id="b-mas" title="Más opciones">⋯</button><div class="menu-pop oculto" id="pop-mas"><button id="b-nota">📝 Nueva nota</button><button id="b-notas-ver">👁 Mostrar/ocultar notas</button></div></div><button class="icono-btn" id="b-ampliar" title="Ampliar">⛶</button></div></div>

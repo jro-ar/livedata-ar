@@ -1276,7 +1276,22 @@ def prueba_plat():
     m = leer("multi.json", {})
     with open("diag.json", "w") as f: json.dump({"mapa": leer("plataformas.json", {}), "multi": m}, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"prueba": prueba, "extra": explorar_extra, "plat": prueba_plat}
+def prueba_dominios():
+    nombres = [x.strip() for x in open(os.path.join(RAIZ, "recolector", "diag_pedido.txt")).read().splitlines()[1:] if x.strip()]
+    out = {}
+    def uno(n):
+        r = {}
+        for tld, url in (("com", f"https://rdap.verisign.com/com/v1/domain/{n}.com"), ("app", f"https://pubapi.registry.google/rdap/domain/{n}.app"), ("io", f"https://rdap.identitydigital.services/rdap/domain/{n}.io")):
+            try:
+                urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=15).read(); r[tld] = "ocupado"
+            except urllib.error.HTTPError as e: r[tld] = "libre" if e.code == 404 else f"? {e.code}"
+            except Exception as e: r[tld] = "?"
+        return n, r
+    with ThreadPoolExecutor(6) as ex:
+        for n, r in ex.map(uno, nombres): out[n] = r
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
