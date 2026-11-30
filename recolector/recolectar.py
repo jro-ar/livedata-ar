@@ -1415,7 +1415,25 @@ def prueba_dominios():
         for n, r in ex.map(uno, nombres): out[n] = r
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_chat():
+    out = []
+    for cid in ("UCTHaNTsP7hsVgBxARZTuajw", "UCj6PcyLvpnIRT_2W_mwa9Aw", "UC7mJ2EDXFomeDIRFu5FtEbA"):
+        try:
+            vs = vivos_del_canal(cid)
+            if not vs: out.append({"cid": cid, "sin_vivo": True}); continue
+            vid = vs[0]["vid"]
+            mg, cont = megustas(vid, con_chat=True)
+            info = {"vid": vid, "mg": mg, "cont": (cont or "")[:25]}
+            if cont:
+                try:
+                    r = ritmo_chat(cont)
+                    info["chat"] = r[0]; info["n_textos"] = len(r[1]); info["ej"] = r[1][:3]
+                except Exception: info["error"] = traceback.format_exc()[-600:]
+            out.append(info)
+        except Exception: out.append({"cid": cid, "error": traceback.format_exc()[-600:]})
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"chat": prueba_chat, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
