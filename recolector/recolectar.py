@@ -711,6 +711,11 @@ def actualizar_activos(vivos, t, completo):
             if vid in vistos: continue
             a = activos[vid]; a["faltas"] = a.get("faltas", 0) + 1
             if a["faltas"] >= 2 or t - a.get("ult", t) > 60:
+                rf = {"vid": vid, "cid": a["cid"], "titulo": a["titulo"], "ini": a["ini"], "fin": a.get("ult", t),
+                      "dur": a.get("ult", t) - a["ini"], "pico": a["pico"], "pico_t": a["pico_t"],
+                      "prom": round(a["suma"] / max(a["n"], 1)), "mg": a.get("mg"), "ultv": a.get("viewers")}
+                hc = leer(f"vivos/{a['cid']}.json", [])
+                escribir(f"vivos/{a['cid']}.json", [rf] + [x for x in hc if x["vid"] != vid][:299])
                 fin.insert(0, {"vid": vid, "cid": a["cid"], "titulo": a["titulo"], "ini": a["ini"], "fin": a.get("ult", t),
                                "dur": a.get("ult", t) - a["ini"], "pico": a["pico"], "pico_t": a["pico_t"],
                                "prom": round(a["suma"] / max(a["n"], 1)), "mg": a.get("mg"), "ultv": a.get("viewers")})

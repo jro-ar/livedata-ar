@@ -967,6 +967,7 @@ V.canal = async (cid) => {
   const c = can?.[cid];
   if (!c) return ($("#vista").innerHTML = '<div class="tarjeta vacio">Canal no encontrado</div>');
   const info = (await cargar(`canal/${cid}.json`, 30)) || { serie: {}, videos: [] };
+  const hist = (await cargar(`vivos/${cid}.json`, 5)) || [];
   const serie = Object.entries(info.serie || {}).sort((x, y) => x[0].localeCompare(y[0]));
   const ult = serie[serie.length - 1]?.[1] || [], hace30 = serie.filter(([f]) => f <= hoyAR(30)).pop()?.[1], hace60 = serie.filter(([f]) => f <= hoyAR(60)).pop()?.[1];
   const d30 = (k) => (hace30 && ult[k] != null && hace30[k] != null ? ult[k] - hace30[k] : null);
@@ -976,9 +977,10 @@ V.canal = async (cid) => {
   let pico30 = null; Object.entries(res).filter(([f]) => f >= hoyAR(30)).forEach(([f, r]) => { if (r[cid] && (!pico30 || r[cid].pico > pico30.v)) pico30 = { v: r[cid].pico, f }; });
   const ahoraV = a?.por_canal?.[cid] || 0;
   const misLives = (a?.lives || []).filter((l) => l.cid === cid);
-  const misFin = (fin || []).filter((f) => f.cid === cid);
-  const ses = sesiones(cid, a, fin);
-  const prog = programacion(cid, a, fin);
+  const vistos = new Set(); const finC = [...hist, ...(fin || []).filter((f) => f.cid === cid)].filter((f) => !vistos.has(f.vid) && vistos.add(f.vid)).sort((x, y) => y.fin - x.fin);
+  const misFin = finC;
+  const ses = sesiones(cid, a, finC);
+  const prog = programacion(cid, a, finC);
   const compFrec = historialComparaciones().filter((x) => (x.a === cid || x.b === cid) && can[x.a] && can[x.b]).sort((x, y) => y.n - x.n)[0];
   const vids = info.videos || [];
   const st = { rango: "12h", d1: "", d2: "", vivos: false, programas: false, zoom: null, notasOn: true };
