@@ -1,0 +1,25 @@
+name: Reiniciar recolector
+on:
+  push:
+    branches: [main]
+    paths: ["recolector/reiniciar.txt"]
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  reiniciar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Cortar las tandas viejas
+        run: |
+          for id in $(gh run list -R "${{ github.repository }}" --workflow recolector.yml --limit 20 --json databaseId,status -q '.[] | select(.status=="queued" or .status=="in_progress" or .status=="pending" or .status=="waiting") | .databaseId'); do
+            echo "cancelando $id"; gh run cancel "$id" -R "${{ github.repository }}" || true
+          done
+      - name: Arrancar una tanda nueva con el código de hoy
+        run: |
+          sleep 45
+          gh workflow run recolector.yml -R "${{ github.repository }}" --ref main -f minutos=345
