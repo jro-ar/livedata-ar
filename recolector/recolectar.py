@@ -690,7 +690,7 @@ def generar_programas_y_audiencia(canales):
 _RX_TW = re.compile(r"twitch\.tv/(?:#!/)?([A-Za-z0-9_]{3,25})", re.I)
 _RX_KK = re.compile(r"kick\.com/([A-Za-z0-9_\-]{3,30})", re.I)
 _NO_LOGIN = {"videos", "directory", "settings", "p", "search", "downloads", "jobs", "turbo", "prime", "subs", "popout", "embed"}
-def redes_de_youtube(cid):
+def redes_de_youtube(cid, con_web=False):
     """Cuentas de Twitch y Kick que el propio canal de YouTube enlaza en su pagina (Acerca de / descripcion)."""
     r = yt("browse", browseId=cid, params=P_STREAMS)
     textos = [json.dumps(r.get("metadata", {}))]
@@ -702,6 +702,16 @@ def redes_de_youtube(cid):
     t = urllib.parse.unquote(" ".join(textos))
     tw = {m.lower() for m in _RX_TW.findall(t)} - _NO_LOGIN
     kk = {m.lower() for m in _RX_KK.findall(t)} - _NO_LOGIN
+    if con_web:
+        # tercera prueba: la web oficial que el canal enlaza (las redes del pie de pagina)
+        sitios = {m.rstrip("/.,") for m in re.findall(r"https?://(?:www\.)?([a-z0-9\-]+\.(?:com\.ar|com|ar|tv|fm|net|org|live|media)(?:/[^\s\"\\]*)?)", t, re.I)
+                  if not re.search(r"youtube|youtu\.be|google|instagram|facebook|twitter|x\.com|tiktok|twitch|kick\.com|spotify|apple|whatsapp|t\.me|linktr|ggpht|ytimg|gstatic|schema", m, re.I)}
+        for sitio in sorted(sitios, key=len)[:2]:
+            try:
+                h = urllib.parse.unquote(http("https://" + sitio.split("/")[0]))
+                tw |= {m.lower() for m in _RX_TW.findall(h)} - _NO_LOGIN
+                kk |= {m.lower() for m in _RX_KK.findall(h)} - _NO_LOGIN
+            except Exception: pass
     return tw, kk
 
 def twitch_detalle(logins):
@@ -1618,7 +1628,7 @@ def prueba_plat3():
     canales = leer("canales.json", {}); rec = leer("records.json", {})
     top = sorted([cid for cid, c in canales.items() if c.get("pais") == "AR"], key=lambda k: -rec.get(k, 0))[:150]
     def uno(cid):
-        try: return cid, redes_de_youtube(cid)
+        try: return cid, redes_de_youtube(cid, con_web=True)
         except Exception as e: return cid, (set(), set())
     redes = {}
     with ThreadPoolExecutor(8) as ex:
