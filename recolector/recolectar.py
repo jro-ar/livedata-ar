@@ -901,6 +901,11 @@ def preparar():
 def vuelta_completa(canales):
     t = tmin_ahora()
     ctrl = leer("ciclos.json", {"desc_ar": 0, "desc_otros": 0, "stats": 0})
+    if not ctrl.get("vivos_mig"):      # una sola vez: historial por canal desde los finalizados existentes
+        por = {}
+        for f in leer("finalizados.json", []): por.setdefault(f["cid"], []).append(f)
+        for cid, l in por.items(): escribir(f"vivos/{cid}.json", l[:300])
+        ctrl["vivos_mig"] = 1
     if ctrl.get("cat_v") != 2:      # nueva forma de clasificar: se recalcula todo una vez
         ctrl["stats"] = 0; ctrl["cat_v"] = 2
     if time.time() - ctrl["desc_ar"] > 1800:
