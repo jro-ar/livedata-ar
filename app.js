@@ -35,6 +35,8 @@ const IC = {
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 };
 const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${IC[n] || ""}</svg>`;
 
@@ -86,7 +88,9 @@ const S = {
   set pais(v) { try { localStorage.setItem("vz_pais", v); } catch {} },
   favs() { try { return JSON.parse(localStorage.getItem("vz_favs") || "[]"); } catch { return []; } },
   esFav(id) { return this.favs().includes(id); },
-  alternarFav(id) { let f = this.favs(); f = f.includes(id) ? f.filter((x) => x !== id) : [...f, id]; try { localStorage.setItem("vz_favs", JSON.stringify(f)); } catch {} return f.includes(id); },
+  alternarFav(id) { let f = this.favs(); f = f.includes(id) ? f.filter((x) => x !== id) : [...f, id]; try { localStorage.setItem("vz_favs", JSON.stringify(f)); } catch {} clearTimeout(this._pub); this._pub = setTimeout(() => publicarConfig(), 1500); return f.includes(id); },
+  get nombre() { try { return localStorage.getItem("vz_nombre") || "Jorge"; } catch { return "Jorge"; } },
+  set nombre(v) { try { localStorage.setItem("vz_nombre", v); } catch {} },
 };
 
 /* ------------------------------------------------------------ utilidades */
@@ -184,16 +188,16 @@ Chart.defaults.font.family = "Inter, system-ui, sans-serif"; Chart.defaults.font
 function grafLineas(id, etiquetas, series, op = {}) {
   const el = document.getElementById(id); if (!el) return;
   const g = new Chart(el, {
-    type: "line",
+    type: "line", plugins: op.plugins || [],
     data: { labels: etiquetas, datasets: series.map((s, i) => { const c = s.color || COL[i % COL.length]; return { label: s.nombre, data: s.datos, borderColor: c,
       backgroundColor: op.area ? (ctx) => { const ch = ctx.chart; const gr = ch.ctx.createLinearGradient(0, 0, 0, ch.height); gr.addColorStop(0, c + "40"); gr.addColorStop(1, c + "00"); return gr; } : c,
       fill: !!op.area, tension: 0.4, cubicInterpolationMode: "monotone", pointRadius: op.puntos ? 3 : etiquetas.length < 4 ? 3 : 0, pointHoverRadius: 4, borderWidth: 2, spanGaps: op.spanGaps ?? true }; }) },
     options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, animation: { duration: 350 },
-      plugins: { legend: { display: op.leyenda !== false && series.length > 1, position: op.leyendaPos || "bottom", align: op.leyendaPos === "top" ? "end" : "center", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 14, color: "#9ca3af" } },
+      plugins: { ...(op.pluginOpts || {}), legend: { display: op.leyenda !== false && series.length > 1, position: op.leyendaPos || "bottom", align: op.leyendaPos === "top" ? "end" : "center", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 14, color: "#9ca3af" } },
         tooltip: { backgroundColor: "#1a1e26", borderColor: "rgba(255,255,255,.1)", borderWidth: 1, padding: 10, callbacks: { label: (c) => ` ${c.dataset.label}: ${miles(c.parsed.y)}` } } },
       scales: { x: { ticks: op.horas ? { autoSkip: false, maxRotation: 0, callback: function (v, i) { const t = op.horas[i], tp = op.horas[i - 1]; if (t == null) return ""; const h = horaH(t); return i === 0 || (tp != null && horaH(tp) !== h) ? (op.cadaHoras && (+h.slice(0, 2)) % op.cadaHoras ? "" : h) : ""; } } : { maxTicksLimit: op.maxTicks || 12, maxRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { beginAtZero: true, ticks: { callback: (v) => (v >= 1000 ? Math.round(v / 1000) + "K" : v), maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,.04)" } } },
+        y: { beginAtZero: true, ticks: { callback: (v) => K(v), maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,.04)" } } },
     },
   });
   graficos.push(g);
@@ -282,7 +286,7 @@ V.dash = async () => {
   const p = S.pais;
   const [a, can] = await Promise.all([D.ahora(), D.canales()]);
   if (!a || !can) return sinDatos();
-  const dp = datosPais(a, p), np = await nombrePais(p);
+  const dp = datosPais(a, p), np = await nombrePais(p), paisesN = await D.paises();
   const lives = a.lives.filter(enPais(p));
   const pc = {}; lives.forEach((l) => (pc[l.cid] = (pc[l.cid] || 0) + l.viewers));
   const s12 = await seriesRecientes(p, 12);
@@ -332,7 +336,9 @@ V.dash = async () => {
       <div class="filas-cat">${cats.slice(0, 9).map(([n, c]) => `<div class="fila-cat"><div><span class="nom">${esc(n)}</span><span class="v">${K(c.viewers)}<small>TOTAL</small></span></div>${c.lider ? `<a class="lider" href="#/canal/${c.lider}">${av(can[c.lider], "av18")}<span>${nom(can[c.lider])}</span><b>${K(c.lider_v)}</b></a>` : ""}</div>`).join("")}</div></div></div>
   </div>
   <div class="tarjeta mt"><div class="tarjeta-cab"><h3>On demand · últimos 7 días</h3></div>
-    <div class="grid g3">${odCard("Vistas acumuladas en 7 días", od("vistas"))}${odCard("Suscriptores ganados en 7 días", od("subs"))}${odCard("Videos publicados en 7 días", od("videos"))}</div></div>`;
+    <div class="grid g3">${odCard("Vistas acumuladas en 7 días", od("vistas"))}${odCard("Suscriptores ganados en 7 días", od("subs"))}${odCard("Videos publicados en 7 días", od("videos"))}</div></div>
+  ${p === "GL" ? `<div class="tarjeta mt"><div class="tarjeta-cab"><h3>Países más vistos</h3></div><div class="grid-paises">${Object.entries(a.paises || {}).filter(([, x]) => x.vivos).sort((x, y) => y[1].total - x[1].total).map(([k, x], i) => `<a class="pp" href="javascript:void 0" data-pais="${k}"><span class="r">${i + 1}</span>${bandera(k)}<div style="min-width:0;flex:1"><div class="nom">${esc((paisesN || {})[k] || k)}</div><div class="l2"><span class="rojo">•${x.vivos} en vivo</span> <b>${K(x.total)} viewers</b></div><div class="l3">${av(can[x.top], "av18")}<span>${nom(can[x.top])}</span></div></div></a>`).join("")}</div></div>` : ""}`;
+  $$("[data-pais]").forEach((el) => (el.onclick = () => { S.pais = el.dataset.pais; ruta(); }));
   alCambiarPais(ruta);
   // como el original: un punto por hora (promedio de esa hora), curva suave
   const fin12 = tAhora(), h0 = Math.floor((fin12 - 11 * 60 + 180) / 60) * 60 - 180;
@@ -354,14 +360,19 @@ V.explorar = async (detalle) => {
   const gcat = datosPais(a, "GL").categorias;
   $("#vista").innerHTML = `<div class="cab"><div><h1>${ic("globe")} Explorar por países</h1><div class="sub">Mapa en vivo · tocá un país para ver detalle y navegar</div></div>
     <div class="der"><span style="display:flex;align-items:center;gap:6px;font-weight:800"><span class="dot vivo"></span>${vivos} <span class="sub">en vivo</span></span><span style="font-weight:800;font-size:15px">${miles(tot)} <span class="sub">viewers</span></span>
-    <button class="btn gris" id="btn-cg">${ic("cats")} Categorías globales ▾</button></div></div>
-    <div id="cg" class="tarjeta oculto" style="margin-bottom:14px"><div class="filas-cat" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${Object.entries(gcat).sort((x, y) => y[1].viewers - x[1].viewers).map(([n, c]) => `<div class="fila-cat"><div><span class="nom">${esc(n)}</span><span class="v">${K(c.viewers)}<small>TOTAL</small></span></div>${c.lider ? `<a class="lider" href="#/canal/${c.lider}">${av(can?.[c.lider], "av18")}<span>${nom(can?.[c.lider])}</span><b>${K(c.lider_v)}</b></a>` : ""}</div>`).join("")}</div></div>
+</div></div>
     <div class="layout-mapa"><div id="mapa"></div><div class="panel-paises" id="panel"></div></div>`;
-  $("#btn-cg").onclick = () => $("#cg").classList.toggle("oculto");
+
   const panelLista = () => {
-    $("#panel").innerHTML = `<div class="tarjeta-cab"><h3>Países en vivo</h3><span class="der muted">${lista.length} países</span></div>` + lista.map((x, i) => `<div class="pp" data-p="${x.k}"><span class="r">${i + 1}</span>${bandera(x.k)}<div style="min-width:0;flex:1"><div class="nom">${esc(x.nombre)}</div>
+    $("#panel").innerHTML = `<div class="pestanas" id="ex-tabs" style="display:flex;margin-bottom:12px"><button class="activo" style="flex:1">Países</button><button style="flex:1" id="ex-cats">Categorías globales</button></div><div class="tarjeta-cab"><h3>Países en vivo</h3><span class="der muted">${lista.length} países</span></div>` + lista.map((x, i) => `<div class="pp" data-p="${x.k}"><span class="r">${i + 1}</span>${bandera(x.k)}<div style="min-width:0;flex:1"><div class="nom">${esc(x.nombre)}</div>
       <div class="l2"><span class="rojo">•${x.vivos} en vivo</span> <b>${K(x.total)} viewers</b></div><div class="l3">${av(can?.[x.top], "av18")}<span>${nom(can?.[x.top])}</span></div></div><span class="chev">${ic("chev")}</span></div>`).join("");
     $$(".pp").forEach((el) => (el.onclick = () => panelPais(el.dataset.p)));
+    $("#ex-cats").onclick = panelCats;
+  };
+  const panelCats = () => {
+    $("#panel").innerHTML = `<div class="pestanas" style="display:flex;margin-bottom:12px"><button style="flex:1" id="ex-pais">Países</button><button class="activo" style="flex:1">Categorías globales</button></div><div class="tarjeta-cab"><h3>Categorías en vivo</h3><span class="der muted">todo el mundo</span></div>
+      <div class="filas-cat">${Object.entries(gcat).sort((x, y) => y[1].viewers - x[1].viewers).map(([n, c]) => `<div class="fila-cat"><div><div class="nom">${esc(n)}</div><span class="v" style="margin-left:0">${K(c.viewers)}<small>VIEWERS</small></span> <span class="sub">${c.vivos} vivos</span></div>${c.lider ? `<a class="lider" href="#/canal/${c.lider}">${av(can?.[c.lider], "av18")}<span>${nom(can?.[c.lider])}</span><b>${K(c.lider_v)}</b></a>` : ""}</div>`).join("")}</div>`;
+    $("#ex-pais").onclick = panelLista;
   };
   const panelPais = (k) => {
     const x = lista.find((y) => y.k === k); if (!x) return panelLista();
@@ -400,6 +411,16 @@ V.explorar = async (detalle) => {
 
 /* ---------------- Favoritos */
 let ocultarGraf = false;
+const TIPOS_AVISO = [["ascenso", "En ascenso de viewers"], ["record", "Cerca del récord"], ["recien", "Recién arrancó en vivo"], ["mg", "MG al rojo"]];
+function historialComparaciones() { try { return JSON.parse(localStorage.getItem("vz_cmp_hist") || "[]"); } catch { return []; } }
+function guardarComparacion(A, B) {
+  if (!A || !B) return;
+  let h = historialComparaciones().filter((x) => !(x.a === A && x.b === B) && !(x.a === B && x.b === A));
+  const prev = historialComparaciones().find((x) => (x.a === A && x.b === B) || (x.a === B && x.b === A));
+  const igual = historialComparaciones()[0]; const misma = igual && ((igual.a === A && igual.b === B) || (igual.a === B && igual.b === A));
+  h.unshift({ a: A, b: B, n: (prev?.n || 0) + (misma ? 0 : 1), t: Date.now() });
+  try { localStorage.setItem("vz_cmp_hist", JSON.stringify(h.slice(0, 30))); } catch {}
+}
 V.favoritos = async () => {
   const [a, can, fin] = await Promise.all([D.ahora(), D.canales(), D.fin()]);
   if (!can) return sinDatos();
@@ -409,24 +430,88 @@ V.favoritos = async () => {
   const totalV = enVivo.reduce((s, id) => s + pc[id], 0);
   const ult = {}; (fin || []).forEach((f) => { if (ids.includes(f.cid) && !ult[f.cid]) ult[f.cid] = f; });
   const top5 = enVivo.slice().sort((x, y) => pc[y] - pc[x]).slice(0, 5);
+  const comps = historialComparaciones().filter((x) => can[x.a] && can[x.b] && (ids.includes(x.a) || ids.includes(x.b))).slice(0, 8);
+  const handle = (c) => (c.handle ? (c.handle.startsWith("@") ? c.handle : "@" + c.handle) : "");
   $("#vista").innerHTML = `<div style="max-width:860px;margin:0 auto">
     <div class="cab"><div><h1>Mis favoritos</h1><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="chip">${ids.length} canales</span><span class="chip azul"><span class="dot" style="background:#7aa7ff"></span> ${enVivo.length} en vivo</span><span class="chip rojo">${K(totalV)} viewers</span></div></div>
-    <div class="der"><button class="ojo" id="ojo" title="Mostrar u ocultar gráfico">${ic("eye")}</button></div></div>
+    <div class="der"><button class="ojo" id="ojo" title="${ocultarGraf ? "Mostrar gráfico" : "Ocultar gráfico"}">${ic("eye")}</button></div></div>
     ${ids.length ? `<div id="bloque-g" class="${ocultarGraf ? "oculto" : ""}"><div class="tarjeta-cab" style="margin-bottom:8px"><div><h3 style="font-size:15px">Espectadores — últimas 12 h</h3><div class="h3sub">Top 5 canales por espectadores actuales</div></div><div class="der"><span class="verde" style="display:flex;align-items:center;gap:5px;font-weight:600"><span class="dot verde"></span>En vivo</span><span class="muted">actualizado ${a ? horaDe(a.t) : "—"}</span></div></div>
     <div class="tarjeta">${top5.length ? '<div class="lienzo l260"><canvas id="gf"></canvas></div>' : '<div class="vacio">Ninguno de tus favoritos está en vivo ahora</div>'}</div></div>
     <h3 style="font-size:15px;margin:22px 0 10px">Canales</h3>
     <div class="tarjeta" style="padding:6px 8px">${tabla([
-      { t: "Canal", v: (id) => can[id].nombre, h: (id) => `<div style="display:flex;align-items:center;gap:6px">${estrella(id)}${linkCanal(can[id])}</div>` },
-      { t: "Estado", v: (id) => pc[id] || 0, h: (id) => (pc[id] ? `<span class="estado"><span class="dot vivo"></span><span class="rojo">En vivo · ${K(pc[id])}</span></span>` : '<span class="estado muted"><span class="dot" style="background:#4b5563"></span>Offline</span>') },
-      { t: "Último vivo", n: 1, v: (id) => (pc[id] ? 1e12 : ult[id]?.fin || 0), h: (id) => (pc[id] ? '<span class="rojo">Ahora</span>' : ult[id] ? `<span class="sub">${fechaHora(ult[id].fin)}</span>` : '<span class="muted">—</span>') },
-    ], ids, { orden: 1 })}</div>` : `<div class="tarjeta vacio" style="padding:46px">${ic("star")}<div style="margin-top:10px">Todavía no marcaste favoritos.<br>Tocá la ☆ en la página de cualquier canal.</div></div>`}</div>`;
-  const o = $("#ojo"); if (o) o.onclick = () => { ocultarGraf = !ocultarGraf; $("#bloque-g")?.classList.toggle("oculto", ocultarGraf); };
+      { t: "Canal", v: (id) => can[id].nombre, h: (id) => `<div style="display:flex;align-items:center;gap:6px">${estrella(id)}<a class="celda-canal" href="#/canal/${id}">${av(can[id], "av28")}<div style="min-width:0"><span style="display:block">${nom(can[id])}</span><span class="sub" style="font-weight:400">${esc(handle(can[id]))}</span></div></a></div>` },
+      { t: "Estado", v: (id) => pc[id] || 0, h: (id) => (pc[id] ? `<span class="estado"><span class="dot vivo"></span><b class="rojo">${K(pc[id]).toLowerCase()}</b> <span class="muted">en curso</span></span>` : '<span class="chip" style="font-size:10px">OFFLINE</span>') },
+      { t: "Último vivo", n: 1, v: (id) => (pc[id] ? 1e12 : ult[id]?.fin || 0), h: (id) => (pc[id] ? '<span class="rojo">Ahora</span>' : ult[id] ? `<span>Pico <b>${K(ult[id].pico).toLowerCase()}</b> · <span class="muted">${haceTxt(tAhora() - ult[id].fin)}</span></span><div class="sub">en su últ. vivo</div>` : '<span class="muted">—</span>') },
+    ], ids, { orden: 1 })}</div>
+    <h3 style="font-size:15px;margin:22px 0 4px">Tus comparaciones</h3><div class="sub" style="margin-bottom:10px">Comparaciones realizadas con tus canales favoritos</div>
+    <div class="tarjeta">${comps.length ? comps.map((x) => `<a class="fila-comp" href="#/comparar/${x.a}/${x.b}">${av(can[x.a], "av28")}<span>${nom(can[x.a])}</span><span class="vs">vs</span>${av(can[x.b], "av28")}<span>${nom(can[x.b])}</span><span class="chev" style="margin-left:auto">${ic("chev")}</span></a>`).join("") : '<div class="vacio">Todavía no comparaste canales. Probá en <a class="rojo" href="#/comparar">Comparar canales</a>.</div>'}</div>
+    <div class="tarjeta mt" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>Notificaciones</h3><div class="sub" style="margin-top:4px">Avisos al celular cuando tus favoritos estén en tendencia</div></div><button class="btn" id="b-notif">${ic("bell")} Configurar notificaciones</button></div>`
+    : `<div class="tarjeta vacio" style="padding:46px">${ic("star")}<div style="margin-top:10px">Todavía no marcaste favoritos.<br>Tocá la ☆ en la página de cualquier canal.</div></div>`}</div>`;
+  const o = $("#ojo"); if (o) o.onclick = () => { ocultarGraf = !ocultarGraf; $("#bloque-g")?.classList.toggle("oculto", ocultarGraf); o.title = ocultarGraf ? "Mostrar gráfico" : "Ocultar gráfico"; };
+  const bn = $("#b-notif"); if (bn) bn.onclick = abrirConfigAvisos;
   if (top5.length) {
     const p = top5.every((id) => can[id].pais === "AR") ? "AR" : "GL";
     const { tiempos, por } = await seriesRecientes(p, 12, top5);
-    grafLineas("gf", tiempos.map(horaH), top5.map((id, i) => ({ nombre: can[id].handle || can[id].nombre, datos: tiempos.map((t) => por[id]?.[t] ?? null), color: COL[i] })), { area: true, leyendaPos: "top", maxTicks: 7 });
+    grafLineas("gf", tiempos.map(horaH), top5.map((id, i) => ({ nombre: handle(can[id]) || can[id].nombre, datos: tiempos.map((t) => por[id]?.[t] ?? null), color: COL[i] })), { area: true, leyendaPos: "top", horas: tiempos, cadaHoras: 2 });
   }
 };
+
+/* ---------------- Avisos (notificaciones al celular con ntfy) */
+const NTFY = "https://ntfy.sh", TOPICO_CFG = "vivosar-cfg-904bb5d3cd2b", TOPICO_ALERTAS = "vivosar-377c0f4512c7";
+function cfgAvisos() { try { return JSON.parse(localStorage.getItem("vz_avisos") || "null") || { tipos: { ascenso: true, record: true, recien: true, mg: true }, solo1: false }; } catch { return { tipos: { ascenso: true, record: true, recien: true, mg: true }, solo1: false }; } }
+async function publicarConfig() {
+  const c = cfgAvisos();
+  const msg = JSON.stringify({ favs: S.favs(), tipos: c.tipos, solo1: c.solo1 });
+  try { await fetch(NTFY, { method: "POST", body: JSON.stringify({ topic: TOPICO_CFG, message: msg }) }); } catch {}
+}
+function modal(html) {
+  const m = document.createElement("div"); m.className = "modal-fondo"; m.innerHTML = `<div class="modal">${html}</div>`;
+  m.onclick = (e) => { if (e.target === m) m.remove(); };
+  document.body.appendChild(m); return m;
+}
+function abrirConfigAvisos() {
+  const c = cfgAvisos();
+  const m = modal(`<h3 style="margin:0 0 4px">Notificaciones</h3><div class="sub" style="margin-bottom:14px">Te aviso al celular cuando uno de tus favoritos esté en tendencia.</div>
+    ${TIPOS_AVISO.map(([k, t]) => `<label class="check"><input type="checkbox" data-k="${k}" ${c.tipos[k] !== false ? "checked" : ""}> ${t}</label>`).join("")}
+    <label class="check" style="margin-top:6px;border-top:1px solid var(--borde);padding-top:10px"><input type="checkbox" id="solo1" ${c.solo1 ? "checked" : ""}> Notificarme solo cuando sea tendencia #1</label>
+    <div class="bloque mt" style="font-size:12.5px;line-height:1.5"><b>Para recibirlos en el celular</b> (una sola vez):<br>1. Instalá la app gratis <b>ntfy</b> (<a class="rojo" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a> · <a class="rojo" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>).<br>2. Tocá <b>+</b> y suscribite al tema <b class="copiar" title="Tocá para copiar">${TOPICO_ALERTAS}</b>.<br>En la compu también podés recibirlos desde <a class="rojo" href="${NTFY}/${TOPICO_ALERTAS}" target="_blank" rel="noopener">esta página</a>.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn gris" id="m-cancel">Cancelar</button><button class="btn" id="m-ok">Guardar</button></div>`);
+  $(".copiar", m).onclick = () => navigator.clipboard?.writeText(TOPICO_ALERTAS);
+  $("#m-cancel", m).onclick = () => m.remove();
+  $("#m-ok", m).onclick = async () => {
+    const tipos = {}; $$("input[data-k]", m).forEach((x) => (tipos[x.dataset.k] = x.checked));
+    try { localStorage.setItem("vz_avisos", JSON.stringify({ tipos, solo1: $("#solo1", m).checked })); } catch {}
+    await publicarConfig(); m.remove(); aviso("Notificaciones guardadas");
+  };
+}
+function aviso(txt) { const d = document.createElement("div"); d.className = "toast"; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+/* ---------------- Notificaciones (historial) y perfil */
+const TXT_TIPO = { ascenso: "En ascenso", record: "Cerca del récord", recien: "Recién arrancó", mg: "MG al rojo" };
+V.notificaciones = async () => {
+  const [al, can] = await Promise.all([cargar("alertas.json", 2), D.canales()]);
+  const lista = (al || []).filter((x) => can?.[x.cid]);
+  $("#vista").innerHTML = `<div style="max-width:760px;margin:0 auto"><div class="cab"><h1>${ic("bell")} Notificaciones</h1><div class="der"><button class="btn gris" id="b-cfg">Configurar</button></div></div>
+    <div class="tarjeta" style="padding:6px 10px">${lista.length ? lista.map((x) => `<a class="fila-notif" href="#/canal/${x.cid}">${av(can[x.cid], "av36")}<div style="min-width:0;flex:1"><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div></div><div style="text-align:right"><span class="chip">${TXT_TIPO[x.tipo] || x.tipo}</span><div class="sub" style="margin-top:4px">${haceTxt(tAhora() - x.t)}</div></div></a>`).join("") : '<div class="vacio">No tenés notificaciones.<br>Cuando tus favoritos estén en tendencia, las vas a ver acá.</div>'}</div></div>`;
+  $("#b-cfg").onclick = abrirConfigAvisos;
+};
+V.perfil = async () => {
+  const n = S.nombre;
+  $("#vista").innerHTML = `<div style="max-width:640px;margin:0 auto"><div class="cab"><h1>Mi perfil</h1></div>
+    <div class="tarjeta"><h3>Datos personales</h3><div class="sub" style="margin:4px 0 12px">Nombre visible arriba a la derecha.</div><div style="display:flex;gap:8px"><input class="inp" id="p-nom" value="${esc(n)}" style="flex:1"><button class="btn" id="p-guardar">Guardar</button></div></div>
+    <div class="tarjeta mt"><h3>Notificaciones push</h3><div class="sub" style="margin:4px 0 12px">Avisos aunque no tengas el panel abierto (en el celular, con la app ntfy).</div><button class="btn" id="p-notif">Configurar notificaciones</button>
+      <button class="btn gris" id="p-nav" style="margin-left:6px">Avisos en este navegador</button></div>
+    <div class="tarjeta mt"><h3>Mis datos</h3><div class="sub" style="margin:4px 0 12px">Favoritos, notas y comparaciones se guardan en este dispositivo. Podés pasarlos a otro.</div>
+      <button class="btn gris" id="p-exp">⤓ Exportar</button> <label class="btn gris" style="margin-left:6px">⤒ Importar<input type="file" id="p-imp" accept=".json" style="display:none"></label></div>
+    <div class="tarjeta mt"><h3>Instalar la app</h3><div class="sub" style="margin:4px 0 12px">En el celular: menú del navegador → "Agregar a la pantalla de inicio".</div><button class="btn gris" id="p-inst">Instalar</button></div></div>`;
+  $("#p-guardar").onclick = () => { S.nombre = $("#p-nom").value.trim() || "Jorge"; $(".usuario-n").textContent = S.nombre; aviso("Guardado"); };
+  $("#p-notif").onclick = abrirConfigAvisos;
+  $("#p-nav").onclick = async () => { if (!("Notification" in window)) return aviso("Este navegador no permite avisos"); const r = await Notification.requestPermission(); aviso(r === "granted" ? "Listo: te aviso mientras el panel esté abierto" : "No se activaron"); };
+  $("#p-exp").onclick = () => { const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("vz_")) d[k] = localStorage.getItem(k); } const u = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })); const el = document.createElement("a"); el.href = u; el.download = "vivosar-mis-datos.json"; el.click(); };
+  $("#p-imp").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); Object.entries(d).forEach(([k, v]) => k.startsWith("vz_") && localStorage.setItem(k, v)); publicarConfig(); aviso("Datos importados"); } catch { aviso("Archivo inválido"); } };
+  $("#p-inst").onclick = () => { if (window.__instalar) { window.__instalar.prompt(); } else aviso("Usá el menú del navegador → Agregar a la pantalla de inicio"); };
+};
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.__instalar = e; });
 
 /* ---------------- Tendencias */
 V.tendencias = async () => {
@@ -456,13 +541,14 @@ V.tendencias = async () => {
   alCambiarPais(ruta);
 };
 
-/* ---------------- Canales en vivo */
+/* ---------------- Canales en vivo (pestañas: canales / transmisiones) */
 let ocultarGrafVivo = false;
 V["en-vivo"] = async () => {
   const p = S.pais;
   const [a, can] = await Promise.all([D.ahora(), D.canales()]);
   if (!a || !can) return sinDatos();
   const cat = sessionStorage.getItem("vz_cat") || "";
+  const vista = sessionStorage.getItem("vz_vvista") || "canales";
   const lives = a.lives.filter(enPais(p)).filter((l) => !cat || can[l.cid]?.cat === cat);
   const pc = {}; lives.forEach((l) => (pc[l.cid] = (pc[l.cid] || 0) + l.viewers));
   const orden = Object.entries(pc).sort((x, y) => y[1] - x[1]);
@@ -471,17 +557,20 @@ V["en-vivo"] = async () => {
   const co = Object.entries(cats).sort((x, y) => y[1] - x[1]);
   const todasCats = [...new Set(Object.values(can).map((c) => c.cat))].sort();
   $("#vista").innerHTML = `<div class="layout-vivo"><div style="min-width:0">
-    <div class="cab"><div><h1><span class="dot vivo"></span> Canales en vivo</h1><div class="sub">${orden.length} canal${orden.length === 1 ? "" : "es"} en vivo · <b class="rojo">${miles(tot)}</b> viewers</div></div><div class="der"><button class="ojo" id="ojo" title="Ocultar gráficos">${ic("eye")}</button></div></div>
+    <div class="cab"><div><h1><span class="dot vivo"></span> Canales en vivo</h1><div class="sub">${orden.length} canal${orden.length === 1 ? "" : "es"} en vivo · <b class="rojo">${miles(tot)}</b> viewers</div></div><div class="der"><button class="ojo" id="ojo" title="${ocultarGrafVivo ? "Mostrar gráficos" : "Ocultar gráficos"}">${ic("eye")}</button></div></div>
     <div class="filtros" style="justify-content:flex-end"><span class="etq">País</span>${await selectorPais(true, true)}<span class="etq">Categoría</span><span class="select"><select id="sel-cat"><option value="">Todas</option>${todasCats.map((c) => `<option ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></span></div>
     <div id="graf-vivo" class="grid ${ocultarGrafVivo ? "oculto" : ""}" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin-bottom:14px">
       <div class="tarjeta"><div class="tarjeta-cab"><h3 style="font-size:12.5px">Top 5 en vivo · últimas 6 horas</h3></div><div class="lienzo l220"><canvas id="g6"></canvas></div></div>
       <div class="tarjeta"><div class="tarjeta-cab"><h3 style="font-size:12.5px">Categorías en vivo</h3></div><div class="lienzo l220"><canvas id="gc"></canvas></div></div></div>
-    <div class="grid-canales">${orden.map(([cid, n], i) => `<a class="cc ${i < 5 ? "top" : ""}" style="--c:${COL[i] || "transparent"}" href="#/canal/${cid}">${S.esFav(cid) ? '<span class="fav">★</span>' : ""}${av(can[cid], "av44")}<div style="min-width:0"><div class="nom">${nom(can[cid])}</div><div class="v">${K(n)}</div></div></a>`).join("") || '<div class="vacio">Nadie en vivo con este filtro</div>'}</div>
+    <div class="pestanas" id="vv" style="margin-bottom:12px"><button data-v="canales" class="${vista === "canales" ? "activo" : ""}">Canales en vivo</button><button data-v="trans" class="${vista === "trans" ? "activo" : ""}">Transmisiones</button></div>
+    ${vista === "canales" ? `<div class="grid-canales">${orden.map(([cid, n], i) => `<a class="cc ${i < 5 ? "top" : ""}" style="--c:${COL[i] || "transparent"}" href="#/canal/${cid}">${S.esFav(cid) ? '<span class="fav">★</span>' : ""}${av(can[cid], "av44")}<div style="min-width:0"><div class="nom">${nom(can[cid])}</div><div class="v">${K(n)}</div></div></a>`).join("") || '<div class="vacio">Nadie en vivo con este filtro</div>'}</div>`
+    : `<div class="grid-fin">${lives.map((l) => `<a class="fin-card" href="${ytv(l.vid)}" target="_blank" rel="noopener"><div class="th"><img src="${thumbLive(l.vid)}" onerror="this.onerror=null;this.src='${thumb(l.vid)}'" loading="lazy" alt=""><span class="badge-live" style="bottom:6px;left:6px">LIVE</span><span class="badge-dur">${dur(a.t - l.ini)}</span></div><div class="cuerpo"><div class="linea-canal">${av(can[l.cid], "av18")}<span>${nom(can[l.cid])}</span></div><div class="tit2" style="margin:4px 0 8px">${esc(l.titulo)}</div><div class="pie-fin"><div><div class="mini-lbl">VIEWERS</div><b class="rojo">${miles(l.viewers)}</b></div><span class="muted">pico ${K(l.pico)}</span></div></div></a>`).join("") || '<div class="vacio">Nadie en vivo</div>'}</div>`}
   </div>
   <div class="tarjeta lateral"><div class="tarjeta-cab"><h3><span class="dot vivo"></span> Vivos ahora <span class="chip rojo" style="font-size:9.5px;padding:1px 6px">EN VIVO</span></h3><span class="der chip">${Math.min(100, lives.length)}</span></div>
     <div class="lista-vivos" style="gap:0">${lives.slice(0, 100).map((l) => `<a class="vl" href="${ytv(l.vid)}" target="_blank" rel="noopener"><span class="mini"><img src="${thumbLive(l.vid)}" onerror="this.onerror=null;this.src='${thumb(l.vid)}'" loading="lazy" alt=""><span class="badge-dur">${dur(a.t - l.ini)}</span></span><div style="min-width:0"><div class="tit2">${esc(l.titulo)}</div><div style="margin-top:3px"><span class="vv">${K(l.viewers)}</span><span class="pico">pico ${K(l.pico)}</span></div></div></a>`).join("")}</div></div></div>`;
   alCambiarPais(ruta);
   $("#sel-cat").onchange = (e) => { sessionStorage.setItem("vz_cat", e.target.value); ruta(); };
+  $("#vv").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; sessionStorage.setItem("vz_vvista", b.dataset.v); ruta(); };
   $("#ojo").onclick = () => { ocultarGrafVivo = !ocultarGrafVivo; $("#graf-vivo").classList.toggle("oculto", ocultarGrafVivo); };
   const top5 = orden.slice(0, 5).map((x) => x[0]);
   const { tiempos, por } = await seriesRecientes(p, 6, top5);
@@ -601,31 +690,35 @@ async function catDetalle(cat) {
   grafLineas("gcat12", tiempos.map(horaDe), top5.map((cid, i) => ({ nombre: can[cid]?.nombre, datos: tiempos.map((t) => por[cid]?.[t] ?? null), color: COL[i] })), { maxTicks: 13 });
 }
 
-/* ---------------- Vivos finalizados */
+/* ---------------- Vivos finalizados (con "más vivos finalizados") */
 function haceTxt(min) { if (min < 60) return `hace ${Math.max(1, Math.round(min))} min`; if (min < 1440) return `hace ${Math.floor(min / 60)} h`; return `hace ${Math.floor(min / 1440)} d`; }
+let finLimite = 60;
 V.finalizados = async () => {
   const p = S.pais;
   const [fin, can, a] = await Promise.all([D.fin(), D.canales(), D.ahora()]);
   if (!fin || !can) return sinDatos();
   const res = p === "GL" ? null : await D.resumen(p);
   const cat = sessionStorage.getItem("vz_fcat") || "";
-  const lista = fin.filter((f) => (p === "GL" || can[f.cid]?.pais === p) && (!cat || can[f.cid]?.cat === cat)).slice(0, 200);
+  const todos = fin.filter((f) => (p === "GL" || can[f.cid]?.pais === p) && (!cat || can[f.cid]?.cat === cat));
+  const lista = todos.slice(0, finLimite);
   const hoyR = res?.[hoyAR()] || {};
   const titulos = {}; [...(a?.lives || []), ...fin].forEach((x) => { if (!titulos[x.cid]) titulos[x.cid] = x.titulo; });
   const hoyLista = Object.entries(hoyR).filter(([cid]) => can[cid] && (!cat || can[cid].cat === cat)).sort((x, y) => y[1].pico - x[1].pico);
   const todasCats = [...new Set(Object.values(can).map((c) => c.cat))].sort();
   const at = tAhora();
   $("#vista").innerHTML = `<div class="layout-vivo"><div style="min-width:0">
-    <div class="cab"><div><h1>${ic("tv")} Vivos finalizados</h1><div class="sub">${lista.length} vivos finalizados</div></div>
+    <div class="cab"><div><h1>${ic("tv")} Vivos finalizados</h1><div class="sub">${todos.length} vivos finalizados</div></div>
       <div class="der"><span class="etq">País</span>${await selectorPais(false, true)}<span class="etq">Categoría</span><span class="select"><select id="f-cat"><option value="">Todas</option>${todasCats.map((c) => `<option ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></span></div></div>
     <div class="grid-fin">${lista.map((f) => `<a class="fin-card" href="${ytv(f.vid)}" target="_blank" rel="noopener"><div class="th"><img src="${thumb(f.vid)}" loading="lazy" alt=""><span class="badge-dur">${dur(f.dur)}</span></div>
       <div class="cuerpo"><div class="linea-canal">${av(can[f.cid], "av18")}<span>${nom(can[f.cid])}</span></div><div class="tit2" style="margin:4px 0 8px">${esc(f.titulo)}</div>
       <div class="pie-fin"><div><div class="mini-lbl">TERMINÓ CON</div><b class="rojo">${miles(f.ultv ?? f.prom)}</b></div><span class="muted">${haceTxt(at - f.fin)}</span></div></div></a>`).join("") || '<div class="tarjeta vacio" style="grid-column:1/-1">Todavía no terminó ningún vivo con estos filtros</div>'}</div>
+    ${todos.length > finLimite ? '<div style="text-align:center;margin-top:16px"><button class="btn gris" id="mas-fin">Más vivos finalizados</button></div>' : ""}
   </div>
   <div class="tarjeta lateral"><div class="tarjeta-cab"><h3>Canales que transmitieron hoy</h3><span class="der chip">${hoyLista.length}</span></div>
     <div class="lista-vivos" style="gap:0">${hoyLista.map(([cid, r]) => `<a class="vl" href="#/canal/${cid}">${av(can[cid], "av36")}<div style="min-width:0"><b style="font-size:13px">${nom(can[cid])}</b><div class="tit2" style="font-weight:500;color:var(--t2);font-size:12px">${esc(titulos[cid] || "")}</div><div style="margin-top:3px;font-size:12px"><b class="rojo">pico ${K(r.pico)}</b> <span class="muted">prom ${K(r.prom)}</span></div></div></a>`).join("") || '<div class="vacio">—</div>'}</div></div></div>`;
-  alCambiarPais(ruta);
-  $("#f-cat").onchange = (e) => { sessionStorage.setItem("vz_fcat", e.target.value); ruta(); };
+  alCambiarPais(() => { finLimite = 60; ruta(); });
+  $("#f-cat").onchange = (e) => { sessionStorage.setItem("vz_fcat", e.target.value); finLimite = 60; ruta(); };
+  const mf = $("#mas-fin"); if (mf) mf.onclick = () => { finLimite += 60; ruta(); };
 };
 
 /* ---------------- Informes */
@@ -664,23 +757,27 @@ V.videos = () => informe("videos", "Videos nuevos", "video");
 function tarjetaVideo(x, can, extra = "") {
   const url = x.short ? `https://www.youtube.com/shorts/${x.vid}` : ytv(x.vid);
   return `<a class="vid-c ${x.short ? "short" : ""}" style="width:auto" href="${url}" target="_blank" rel="noopener"><div class="th"><img src="${x.short ? `https://i.ytimg.com/vi/${x.vid}/oar2.jpg` : thumb(x.vid)}" onerror="this.onerror=null;this.src='${thumb(x.vid)}'" loading="lazy" alt=""></div>
-    <div class="cuerpo">${extra}<div class="tit3">${esc(x.titulo)}</div><div class="linea-canal" style="margin-top:6px">${av(can[x.cid], "av18")}<span>${nom(can[x.cid])}</span></div><div class="sub" style="margin-top:4px">${K(x.vistas)} vistas · ${(x.publicado || "").slice(0, 10)}</div></div></a>`;
+    <div class="cuerpo">${extra}<div class="tit3">${esc(x.titulo)}</div><div class="linea-canal" style="margin-top:6px">${av(can[x.cid], "av18")}<span>${nom(can[x.cid])}</span></div><div class="sub" style="margin-top:4px">${K(x.vistas)} vistas · ${x.publicado ? haceTxt((Date.now() - Date.parse(x.publicado)) / 60000) : ""}</div></div></a>`;
 }
 V.contenido = async () => {
-  const p = S.pais;
-  const [vt, can] = await Promise.all([cargar(`videos_top/${p}.json`, 30), D.canales()]);
+  const p = sessionStorage.getItem("vz_cpais") || "GL";
+  const [vt, can, ps] = await Promise.all([cargar(`videos_top/${p}.json`, 30), D.canales(), D.paises()]);
   if (!can) return sinDatos();
-  let tipo = sessionStorage.getItem("vz_ctipo") || "v", per = sessionStorage.getItem("vz_cper") || "d7";
-  $("#vista").innerHTML = `<div class="cab"><div><h1>${ic("film")} Contenido visto</h1><div class="sub">Videos y shorts ordenados por actividad</div></div><div class="der">${await selectorPais(false, true)}</div></div>
-  <div class="filtros"><div class="pestanas" id="tipo"><button data-v="v">Videos</button><button data-v="s">Shorts</button></div><div class="pestanas" id="per"><button data-v="d1">24 horas</button><button data-v="d7">7 días</button><button data-v="d30">30 días</button></div></div><div id="cont"></div>`;
+  let tipo = sessionStorage.getItem("vz_ctipo") || "v", orden = sessionStorage.getItem("vz_cord") || "rec";
+  const ORD = [["rec", "Más recientes"], ["d7", "Más vistos (7 días)"], ["d30", "Más vistos (30 días)"], ["d90", "Más vistos (90 días)"]];
+  $("#vista").innerHTML = `<div class="cab"><div><h1>${ic("film")} Contenido visto</h1><div class="sub">Videos y shorts ordenados por actividad · <span id="cuenta"></span></div></div></div>
+  <div class="filtros"><div class="pestanas" id="tipo"><button data-v="v">Videos</button><button data-v="s">Shorts</button></div>
+  <span class="select"><select id="c-pais"><option value="GL">Todos los países</option>${Object.entries(ps || {}).map(([k, v]) => `<option value="${k}" ${k === p ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></span>
+  <span class="select"><select id="c-ord">${ORD.map(([k, t]) => `<option value="${k}" ${k === orden ? "selected" : ""}>${t}</option>`).join("")}</select></span></div><div id="cont"></div>`;
   const pintar = () => {
-    $$("#tipo button").forEach((b) => b.classList.toggle("activo", b.dataset.v === tipo)); $$("#per button").forEach((b) => b.classList.toggle("activo", b.dataset.v === per));
-    const lista = (vt?.[per] || []).filter((x) => (tipo === "s") === !!x.short);
+    $$("#tipo button").forEach((b) => b.classList.toggle("activo", b.dataset.v === tipo));
+    const lista = (vt?.[orden] || []).filter((x) => (tipo === "s") === !!x.short && can[x.cid]);
+    $("#cuenta").textContent = `${lista.length} ${tipo === "s" ? "shorts" : "videos"}`;
     $("#cont").innerHTML = lista.length ? `<div class="${tipo === "s" ? "grid-shorts" : "grid-videos"}">${lista.map((x) => tarjetaVideo(x, can)).join("")}</div>` : '<div class="tarjeta vacio">No se encontró contenido con los filtros seleccionados.</div>';
   };
   $("#tipo").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tipo = b.dataset.v; sessionStorage.setItem("vz_ctipo", tipo); pintar(); };
-  $("#per").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; per = b.dataset.v; sessionStorage.setItem("vz_cper", per); pintar(); };
-  alCambiarPais(ruta);
+  $("#c-ord").onchange = (e) => { orden = e.target.value; sessionStorage.setItem("vz_cord", orden); pintar(); };
+  $("#c-pais").onchange = (e) => { sessionStorage.setItem("vz_cpais", e.target.value); ruta(); };
   pintar();
 };
 
@@ -712,12 +809,12 @@ V.podios = async () => {
 };
 
 /* ---------------- Comparar canales */
-V.comparar = async (pre) => {
+V.comparar = async (pre, pre2) => {
   const [can, a] = await Promise.all([D.canales(), D.ahora()]);
   if (!can) return sinDatos();
   const opts = Object.values(can).sort((x, y) => (a?.por_canal?.[y.id] || 0) - (a?.por_canal?.[x.id] || 0) || (x.nombre || "").localeCompare(y.nombre || ""));
   let guard = []; try { guard = JSON.parse(sessionStorage.getItem("vz_cmp") || "[]"); } catch {}
-  let A = pre && can[pre] ? pre : guard[0] || "", B = guard[1] && guard[1] !== A ? guard[1] : "";
+  let A = pre && can[pre] ? pre : guard[0] || "", B = pre2 && can[pre2] ? pre2 : guard[1] && guard[1] !== A ? guard[1] : "";
   let per = sessionStorage.getItem("vz_cmp_per") || "7";
   const sel = (id, val, lbl) => `<div class="cmp-col"><div class="mini-lbl">${lbl}</div><div style="display:flex;gap:6px"><span class="select" style="flex:1"><select id="${id}" style="width:100%"><option value="">Seleccioná un canal</option>${opts.map((c) => `<option value="${c.id}" ${c.id === val ? "selected" : ""}>${nom(c)}${a?.por_canal?.[c.id] ? " · 🔴 " + K(a.por_canal[c.id]) : ""}</option>`).join("")}</select></span><button class="btn gris" data-limpiar="${id}" style="padding:6px 10px">×</button></div></div>`;
   $("#vista").innerHTML = `<div class="cab"><h1>${ic("bars")} Comparar canales</h1></div>
@@ -732,6 +829,7 @@ V.comparar = async (pre) => {
     $("#rango-p").classList.toggle("oculto", per !== "p");
     const ids = [A, B].filter(Boolean);
     if (ids.length < 2) return ($("#comp").innerHTML = '<div class="tarjeta vacio">Seleccioná dos canales para comparar</div>');
+    guardarComparacion(A, B);
     $("#comp").innerHTML = '<div class="cargando">Cargando…</div>';
     const dias = (await D.dias()) || {};
     let fechas;
@@ -771,11 +869,104 @@ V.comparar = async (pre) => {
 };
 
 /* ---------------- Página de canal */
+const RANGOS = [["12h", "12 horas"], ["24h", "24 horas"], ["hoy", "Hoy"], ["ayer", "Ayer"], ["7d", "7 días"], ["30d", "30 días"], ["mes", "Este mes"], ["p", "Personalizado"]];
+function notasCanal(cid) { try { return JSON.parse(localStorage.getItem("vz_notas_" + cid) || "[]"); } catch { return []; } }
+function guardarNotas(cid, n) { try { localStorage.setItem("vz_notas_" + cid, JSON.stringify(n)); } catch {} }
+const tDeFecha = (f, hhmm = "00:00") => Math.floor(Date.parse(`${f}T${hhmm}:00-03:00`) / 60000);
+const hhmmDe = (t) => horaDe(t);
+const minDelDia = (t) => { const s = horaDe(t); return +s.slice(0, 2) * 60 + +s.slice(3, 5); };
+const diaSemana = (t) => (new Date(t * 60000 - 3 * 3600e3).getUTCDay() + 6) % 7;
+
+/* espectadores y me gusta del canal en un rango (desde/hasta en minutos) */
+async function serieCanal(c, desde, hasta, altaRes) {
+  const cid = c.id;
+  const fechas = []; for (let t = desde - 1440; t <= hasta + 1440; t += 1440) fechas.push(fechaDe(t));
+  const dias = ((await D.dias()) || {})[c.pais] || [];
+  const usar = [...new Set(fechas)].filter((f) => dias.includes(f));
+  const archivos = (await Promise.all(usar.map((f) => D.dia(c.pais, f)))).filter(Boolean);
+  const vals = {}, mgVid = {};
+  for (const dia of archivos) for (const m of dia.m) {
+    if (m.t < desde || m.t > hasta) continue;
+    let n = 0, hay = false;
+    for (const [vid, x] of Object.entries(m.d)) if (dia.vids[vid]?.cid === cid) { n += x; hay = true; }
+    vals[m.t] = hay ? n : 0;
+    if (m.g) for (const [vid, g] of Object.entries(m.g)) if (dia.vids[vid]?.cid === cid) { const o = (mgVid[vid] ||= {}); o[m.t] = g; }
+  }
+  if (altaRes && c.pais === "AR") {
+    const r = await D.reciente();
+    if (r && r.c[cid]) r.t.forEach((t, i) => { if (t >= desde && t <= hasta) vals[t] = r.c[cid][i] ?? 0; });
+    else if (r) r.t.forEach((t) => { if (t >= desde && t <= hasta && vals[t] == null) vals[t] = 0; });
+  }
+  const tiempos = Object.keys(vals).map(Number).sort((x, y) => x - y);
+  let mgGan = 0; const mgTot = {};
+  for (const o of Object.values(mgVid)) { const ks = Object.keys(o).map(Number).sort((x, y) => x - y); if (ks.length > 1) mgGan += o[ks[ks.length - 1]] - o[ks[0]]; ks.forEach((k) => (mgTot[k] = (mgTot[k] || 0) + o[k])); }
+  return { tiempos, vals: tiempos.map((t) => vals[t]), mgGan, mgTot };
+}
+function rangoMinutos(r, d1, d2) {
+  const ahora = tAhora(), hoy = hoyAR();
+  if (r === "12h") return [ahora - 720, ahora];
+  if (r === "24h") return [ahora - 1440, ahora];
+  if (r === "hoy") return [tDeFecha(hoy), ahora];
+  if (r === "ayer") return [tDeFecha(hoyAR(1)), tDeFecha(hoy) - 1];
+  if (r === "7d") return [ahora - 7 * 1440, ahora];
+  if (r === "30d") return [ahora - 30 * 1440, ahora];
+  if (r === "mes") return [tDeFecha(hoy.slice(0, 8) + "01"), ahora];
+  return [tDeFecha(d1 || hoyAR(7)), d2 ? tDeFecha(d2) + 1439 : ahora];
+}
+/* sesiones en vivo del canal (para marcar en el grafico) */
+function sesiones(cid, a, fin) {
+  const s = (fin || []).filter((f) => f.cid === cid).map((f) => ({ ini: f.ini, fin: f.fin, titulo: f.titulo }));
+  (a?.lives || []).filter((l) => l.cid === cid).forEach((l) => s.push({ ini: Math.max(l.ini, tAhora() - 2 * 1440), fin: tAhora(), titulo: l.titulo, vivo: true }));
+  return s;
+}
+/* programación: se deduce de lo que el canal transmitió los días anteriores */
+function programacion(cid, a, fin) {
+  const t = tAhora(), md = minDelDia(t), ds = diaSemana(t);
+  const hist = (fin || []).filter((f) => f.cid === cid && f.fin >= t - 21 * 1440 && f.dur >= 20 && f.dur <= 600);
+  if (!hist.length) return null;
+  const mismoDia = hist.filter((f) => diaSemana(f.ini) === ds);
+  const base = mismoDia.length >= 2 ? mismoDia : hist;
+  const vivo = (a?.lives || []).filter((l) => l.cid === cid).sort((x, y) => y.viewers - x.viewers)[0];
+  let actual = null, luego = null;
+  if (vivo) {
+    const ini = minDelDia(Math.max(vivo.ini, t - 600));
+    const similares = base.filter((f) => Math.abs(minDelDia(f.ini) - ini) <= 45);
+    const fines = similares.map((f) => minDelDia(f.fin)).sort((x, y) => x - y);
+    const finMd = fines.length ? fines[Math.floor(fines.length / 2)] : null;
+    actual = { titulo: vivo.titulo, termina: finMd != null && finMd > md ? finMd : null };
+  }
+  const desde = actual?.termina ?? md;
+  const prox = base.map((f) => ({ f, ini: minDelDia(f.ini) })).filter((x) => x.ini > desde + 5).sort((x, y) => x.ini - y.ini)[0];
+  if (prox) luego = { titulo: prox.f.titulo, ini: prox.ini };
+  return { actual, luego, md };
+}
+const hhmmMd = (m) => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+/* plugin: marca vivos, programas y notas sobre el grafico */
+const marcasCanal = {
+  id: "marcasCanal",
+  beforeDatasetsDraw(ch, args, op) {
+    const { ctx, chartArea: ca, scales: { x } } = ch; const ts = op.tiempos || []; if (!ts.length) return;
+    const pos = (t) => { let i = ts.findIndex((v) => v >= t); if (i < 0) i = ts.length - 1; return x.getPixelForValue(i); };
+    ctx.save();
+    if (op.vivos || op.programas) (op.sesiones || []).forEach((s, k) => {
+      if (s.fin < ts[0] || s.ini > ts[ts.length - 1]) return;
+      const x1 = Math.max(ca.left, pos(s.ini)), x2 = Math.min(ca.right, pos(s.fin)); if (x2 - x1 < 1) return;
+      if (op.vivos) { ctx.fillStyle = k % 2 ? "rgba(139,92,246,.08)" : "rgba(59,130,246,.08)"; ctx.fillRect(x1, ca.top, x2 - x1, ca.bottom - ca.top); }
+      if (op.programas && x2 - x1 > 40) { ctx.fillStyle = "#9ca3af"; ctx.font = "600 10px Inter, sans-serif"; let tx = s.titulo || ""; while (tx.length > 3 && ctx.measureText(tx).width > x2 - x1 - 6) tx = tx.slice(0, -2); ctx.fillText(tx + (tx === s.titulo ? "" : "…"), x1 + 3, ca.top + 11); }
+    });
+    (op.notas || []).forEach((n) => {
+      if (n.t < ts[0] || n.t > ts[ts.length - 1]) return;
+      const xx = pos(n.t); ctx.strokeStyle = "#f59e0b"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xx, ca.top); ctx.lineTo(xx, ca.bottom); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#f59e0b"; ctx.font = "600 10px Inter, sans-serif"; ctx.fillText("📝 " + (n.txt || "").slice(0, 24), xx + 4, ca.bottom - 6);
+    });
+    ctx.restore();
+  },
+};
 V.canal = async (cid) => {
-  const [can, a, fin, rec, idx] = await Promise.all([D.canales(), D.ahora(), D.fin(), D.records(), D.statsIdx()]);
+  const [can, a, fin, rec] = await Promise.all([D.canales(), D.ahora(), D.fin(), D.records()]);
   const c = can?.[cid];
   if (!c) return ($("#vista").innerHTML = '<div class="tarjeta vacio">Canal no encontrado</div>');
-  const info = (await cargar(`canal/${cid}.json`, 30)) || { serie: {}, recientes: [], top_videos: [], top_shorts: [] };
+  const info = (await cargar(`canal/${cid}.json`, 30)) || { serie: {}, videos: [] };
   const serie = Object.entries(info.serie || {}).sort((x, y) => x[0].localeCompare(y[0]));
   const ult = serie[serie.length - 1]?.[1] || [], hace30 = serie.filter(([f]) => f <= hoyAR(30)).pop()?.[1], hace60 = serie.filter(([f]) => f <= hoyAR(60)).pop()?.[1];
   const d30 = (k) => (hace30 && ult[k] != null && hace30[k] != null ? ult[k] - hace30[k] : null);
@@ -786,83 +977,170 @@ V.canal = async (cid) => {
   const ahoraV = a?.por_canal?.[cid] || 0;
   const misLives = (a?.lives || []).filter((l) => l.cid === cid);
   const misFin = (fin || []).filter((f) => f.cid === cid);
-  let notas = ""; try { notas = localStorage.getItem("vz_nota_" + cid) || ""; } catch {}
+  const ses = sesiones(cid, a, fin);
+  const prog = programacion(cid, a, fin);
+  const compFrec = historialComparaciones().filter((x) => (x.a === cid || x.b === cid) && can[x.a] && can[x.b]).sort((x, y) => y.n - x.n)[0];
+  const vids = info.videos || [];
+  const st = { rango: "12h", d1: "", d2: "", vivos: false, programas: false, zoom: null, notasOn: true };
   $("#vista").innerHTML = `<div class="canal-cab">${av(c, "av56 " + (ahoraV ? "anillo" : ""))}<div style="min-width:0"><h1 style="margin:0;font-size:22px;display:flex;align-items:center;gap:8px">${nom(c)} ${c.verificado ? '<span class="verif">✓</span>' : ""} ${bandera(c.pais, "f18")}</h1>
     <div class="sub" style="display:flex;align-items:center;gap:8px;margin-top:3px">${esc(c.cat)}${ahoraV ? ` · <span class="dot vivo"></span><b class="rojo" style="font-size:17px">${K(ahoraV)}</b> en vivo` : ""}</div></div>
-    <div class="der canal-btns"><button class="btn gris ${S.esFav(cid) ? "fav-on" : ""}" id="b-fav">${ic("star")} ${S.esFav(cid) ? "Quitar" : "Favorito"}</button><a class="btn gris" href="#/comparar/${cid}">${ic("bars")} Comparar canal</a><button class="btn gris" id="b-exp">⤓ Exportar</button><a class="btn gris" href="https://www.youtube.com/channel/${cid}" target="_blank" rel="noopener">▶ Abrir en YouTube</a></div></div>
+    <div class="der canal-btns"><button class="btn gris ${S.esFav(cid) ? "fav-on" : ""}" id="b-fav">${ic("star")} ${S.esFav(cid) ? "Quitar" : "Favorito"}</button><a class="btn gris" href="#/comparar/${cid}">${ic("bars")} Comparar canal</a><button class="btn gris" id="b-fechas">${ic("clock")} Comparar fechas</button><button class="btn gris" id="b-exp">⤓ Exportar</button><a class="btn gris" href="https://www.youtube.com/channel/${cid}" target="_blank" rel="noopener">▶ Abrir en YouTube</a></div></div>
   <div class="grid-kpi5">
     <div class="tarjeta k5"><div class="mini-lbl">VISTAS</div><div class="num">${K(ult[1])}</div><div class="sub">Últimos 30d: ${d30(1) != null ? "+" + K(d30(1)) : "—"}</div>${vsPrev(1)}</div>
-    <div class="tarjeta k5"><div class="mini-lbl">PICO ÚLTIMOS 30D</div><div class="num">${pico30 ? miles(pico30.v) : "—"}</div><div class="sub">${pico30 ? pico30.f.slice(8, 10) + "/" + pico30.f.slice(5, 7) + "/" + pico30.f.slice(0, 4) : ""}</div></div>
+    <div class="tarjeta k5 clic" id="k-p30"><div class="mini-lbl">PICO ÚLTIMOS 30D</div><div class="num">${pico30 ? miles(pico30.v) : "—"}</div><div class="sub">${pico30 ? pico30.f.split("-").reverse().join("/") : ""}</div><div class="sub" style="font-size:10.5px">Ver ese día en el gráfico de abajo</div></div>
     <div class="tarjeta k5"><div class="mini-lbl">PICO MÁXIMO</div><div class="num">${rec?.[cid] ? miles(rec[cid]) : "—"}</div><div class="sub">desde que lo seguimos</div></div>
     <div class="tarjeta k5"><div class="mini-lbl">SUSCRIPTORES</div><div class="num">${K(ult[0])}</div><div class="sub">Últimos 30d: ${d30(0) != null ? "+" + K(d30(0)) : "—"}</div>${vsPrev(0)}</div>
     <div class="tarjeta k5"><div class="mini-lbl">VIDEOS</div><div class="num">${miles(ult[2])}</div><div class="sub">Últimos 30d: ${d30(2) != null ? "+" + miles(d30(2)) : "—"}</div>${vsPrev(2)}</div>
   </div>
   <div class="grid g-dash mt">
     <div style="min-width:0">
-      <div class="tarjeta"><div class="tarjeta-cab"><h3>Espectadores en vivo</h3></div><div class="filtros" style="margin-bottom:8px"><span class="etq">Rango</span><span class="select"><select id="rango"><option value="12">12 horas</option><option value="24">24 horas</option><option value="168">7 días</option><option value="720">30 días</option></select></span></div>
+      <div class="tarjeta" id="card-graf"><div class="tarjeta-cab"><h3>Espectadores en vivo</h3><div class="der"><div class="menu-wrap"><button class="icono-btn" id="b-mas" title="Más opciones">⋯</button><div class="menu-pop oculto" id="pop-mas"><button id="b-nota">📝 Nueva nota</button><button id="b-notas-ver">👁 Mostrar/ocultar notas</button></div></div><button class="icono-btn" id="b-ampliar" title="Ampliar">⛶</button></div></div>
+        <div class="filtros" style="margin-bottom:8px"><span class="etq">Rango</span><span class="select"><select id="rango">${RANGOS.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></span>
+          <span id="r-pers" class="oculto" style="display:inline-flex;gap:6px;align-items:center"><span class="etq">Desde:</span><input type="date" id="d1" class="inp"><span class="etq">Hasta:</span><input type="date" id="d2" class="inp"><button class="btn gris" id="b-aplicar">Aplicar</button></span>
+          <span style="display:inline-flex;gap:4px"><button class="btn gris zb" data-z="-">−</button><button class="btn gris zb" data-z="+">+</button><button class="btn gris zb" data-z="0">⟲</button></span>
+          <label class="sw"><input type="checkbox" id="t-prog"><span></span> Programas</label><label class="sw"><input type="checkbox" id="t-vivos"><span></span> Vivos</label></div>
         <div class="lienzo"><canvas id="gc"></canvas></div><div class="grid-kpi4" id="kpi-r"></div></div>
-      <div class="tarjeta mt"><div class="tarjeta-cab"><h3>Métricas recientes</h3></div><div class="pestanas" id="met"><button data-k="1" class="activo">Vistas 30d</button><button data-k="0">Suscriptores 30d</button><button data-k="2">Videos 30d</button></div>
-        <div class="lienzo l220 mt"><canvas id="gm"></canvas></div><div id="met-res"></div></div>
+      <div id="metricas"></div>
     </div>
-    <div class="tarjeta" style="display:flex;flex-direction:column"><div class="tarjeta-cab"><h3>Programación</h3></div>
-      <div class="pestanas" id="tabs" style="width:100%"><button data-t="vivos" class="activo" style="flex:1">Vivos</button><button data-t="titulos" style="flex:1">Títulos</button><button data-t="notas" style="flex:1">Notas</button></div>
-      <div id="tab-c" class="mt" style="flex:1;overflow:auto;max-height:620px"></div></div>
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div class="tarjeta"><div class="tarjeta-cab"><h3>Programación</h3></div>
+        ${prog && (prog.actual || prog.luego) ? `${prog.actual ? `<div style="font-size:12.5px;margin-bottom:6px"><b class="amarillo">Programa actual</b> · ${esc(prog.actual.titulo)}${prog.actual.termina ? ` · termina ${hhmmMd(prog.actual.termina)} <span class="muted">(faltan ${dur(prog.actual.termina - prog.md)})</span>` : ""}</div>` : ""}
+          ${prog.luego ? `<div style="font-size:12.5px"><b class="amarillo">Luego</b> · ${esc(prog.luego.titulo)} a las ${hhmmMd(prog.luego.ini)} <span class="muted">(en ${dur(prog.luego.ini - prog.md)})</span></div>` : ""}` : '<div class="sub">Se arma sola con lo que el canal transmite cada día.</div>'}
+        <div class="pestanas mt" id="tabs" style="width:100%;display:flex"><button data-t="vivos" class="activo" style="flex:1">Vivos</button><button data-t="titulos" style="flex:1">Títulos</button><button data-t="notas" style="flex:1">Notas</button></div>
+        <div id="tab-c" class="mt" style="max-height:560px;overflow:auto"></div></div>
+      ${compFrec ? `<div class="tarjeta"><div class="mini-lbl">COMPARACIÓN FRECUENTE</div><div style="display:flex;align-items:center;justify-content:space-around;margin:12px 0;text-align:center">${[compFrec.a, compFrec.b].map((x) => `<div>${av(can[x], "av44")}<div style="font-weight:700;font-size:12.5px;margin-top:4px">${nom(can[x])}</div><div class="sub">Prom. hoy ${K(res[hoyAR()]?.[x]?.prom || 0)}</div></div>`).join('<span class="vs">vs</span>')}</div><a class="rojo" style="display:block;text-align:center;font-weight:700;font-size:12.5px" href="#/comparar/${compFrec.a}/${compFrec.b}">Ver comparación completa →</a></div>` : ""}
+    </div>
   </div>
-  <div class="tarjeta mt"><div class="tarjeta-cab"><h3>Videos más vistos</h3><a class="der rojo" href="https://www.youtube.com/channel/${cid}/videos" target="_blank" rel="noopener">Ver más videos de ${nom(c)}</a></div><div class="fila-h">${info.top_videos.map((x) => tarjetaVideo({ ...x, cid }, can).replace('style="width:auto"', 'style="width:200px"')).join("") || '<div class="vacio">—</div>'}</div></div>
-  <div class="tarjeta mt"><div class="tarjeta-cab"><h3>Shorts más vistos</h3><a class="der rojo" href="https://www.youtube.com/channel/${cid}/shorts" target="_blank" rel="noopener">Ver más shorts de ${nom(c)}</a></div><div class="fila-h">${info.top_shorts.map((x) => tarjetaVideo({ ...x, cid }, can).replace('style="width:auto"', 'style="width:160px"')).join("") || '<div class="vacio">—</div>'}</div></div>`;
-  // favorito
+  ${["Videos", "Shorts"].map((tipo) => `<div class="tarjeta mt"><div class="tarjeta-cab"><h3>${tipo} más vistos</h3><div class="der"><span class="select"><select class="ord-v" data-tipo="${tipo}"><option value="g7">Populares (últimos 7 días)</option><option value="g30" selected>Populares (últimos 30 días)</option><option value="vistas">Más vistos históricamente</option><option value="pub">Más recientes</option></select></span></div></div>
+    <div class="fila-h" id="fila-${tipo}"></div><a class="rojo ver-mas" data-tipo="${tipo}" style="display:inline-block;margin-top:8px;font-weight:700;font-size:12.5px;cursor:pointer">Ver más ${tipo.toLowerCase()} de ${nom(c)}</a></div>`).join("")}`;
+
+  /* favorito y exportar */
   $("#b-fav").onclick = () => { const on = S.alternarFav(cid); $("#b-fav").innerHTML = `${ic("star")} ${on ? "Quitar" : "Favorito"}`; $("#b-fav").classList.toggle("fav-on", on); };
-  // pestañas
+  let datosExp = [];
+  $("#b-exp").onclick = () => { const csv = "fecha,espectadores\n" + datosExp.map((r) => r.join(",")).join("\n"); const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const el = document.createElement("a"); el.href = u; el.download = `${(c.nombre || cid).replace(/[^\w]+/g, "_")}_espectadores.csv`; el.click(); };
+  /* pestañas de la derecha */
+  let limiteVivos = 20;
   const tabs = {
-    vivos: () => [...misLives.map((l) => ({ ...l, ahora: true })), ...misFin.slice(0, 40)].map((x) => `<a class="vl" href="${ytv(x.vid)}" target="_blank" rel="noopener" style="${x.ahora ? "background:linear-gradient(90deg,rgba(252,32,68,.12),transparent);border-radius:10px" : ""}"><span class="mini" style="width:120px;height:68px"><img src="${x.ahora ? thumbLive(x.vid) : thumb(x.vid)}" onerror="this.onerror=null;this.src='${thumb(x.vid)}'" loading="lazy" alt="">${x.ahora ? '<span class="badge-live">LIVE</span>' : `<span class="badge-dur">${dur(x.dur)}</span>`}</span><div style="min-width:0"><div class="tit2">${esc(x.titulo)}</div><div class="sub" style="margin-top:3px">${x.ahora ? `hace ${dur(tAhora() - x.ini)}` : fechaHora(x.ini)}</div><div style="font-size:12px;margin-top:2px">${x.ahora ? `<b class="rojo">${K(x.viewers)} ahora</b>` : `<b class="rojo">pico ${K(x.pico)}</b> <span class="muted">prom ${K(x.prom)}</span>`}</div></div></a>`).join("") || '<div class="vacio">Todavía no registramos vivos de este canal</div>',
+    vivos: () => { const todos = [...misLives.map((l) => ({ ...l, ahora: true })), ...misFin]; return (todos.slice(0, limiteVivos).map((x) => `<a class="vl" href="${ytv(x.vid)}" target="_blank" rel="noopener" style="${x.ahora ? "background:linear-gradient(90deg,rgba(252,32,68,.12),transparent);border-radius:10px" : ""}"><span class="mini" style="width:120px;height:68px"><img src="${x.ahora ? thumbLive(x.vid) : thumb(x.vid)}" onerror="this.onerror=null;this.src='${thumb(x.vid)}'" loading="lazy" alt="">${x.ahora ? '<span class="badge-live">LIVE</span>' : `<span class="badge-dur">${dur(x.dur)}</span>`}</span><div style="min-width:0"><div class="tit2">${esc(x.titulo)}</div><div class="sub" style="margin-top:3px">${x.ahora ? haceTxt(tAhora() - x.ini) : fechaHora(x.ini)}</div><div style="font-size:12px;margin-top:2px">${x.ahora ? `<b class="rojo">${K(x.viewers)} ahora</b>` : `<b class="rojo">pico ${K(x.pico)}</b> <span class="muted">prom ${K(x.prom)}</span>`}</div></div></a>`).join("") || '<div class="vacio">Todavía no registramos vivos de este canal</div>') + (todos.length > limiteVivos ? '<button class="btn gris mt" id="mas-vivos" style="width:100%;justify-content:center">Mostrar más vivos</button>' : ""); },
     titulos: () => [...misLives, ...misFin].map((x) => `<div style="padding:8px 4px;border-bottom:1px solid var(--borde)"><div style="font-size:12.5px;font-weight:600">${esc(x.titulo)}</div><div class="sub">${fechaHora(x.ini)}</div></div>`).join("") || '<div class="vacio">—</div>',
-    notas: () => `<textarea id="nota" class="inp" style="width:100%;min-height:220px;resize:vertical" placeholder="Escribí notas sobre este canal (quedan guardadas en este dispositivo)">${esc(notas)}</textarea>`,
+    notas: () => { const ns = notasCanal(cid); return `<button class="btn gris" id="nota-nueva" style="width:100%;justify-content:center">📝 Nueva nota</button>` + (ns.length ? ns.slice().sort((x, y) => y.t - x.t).map((n, i) => `<div class="nota"><div class="sub">${fechaHora(n.t)}</div><div>${esc(n.txt)}</div><button class="icono-btn borrar-nota" data-t="${n.t}" title="Borrar">✕</button></div>`).join("") : '<div class="vacio">Sin notas. Las notas se marcan en el gráfico.</div>'); },
   };
-  const abrir = (t) => { $$("#tabs button").forEach((b) => b.classList.toggle("activo", b.dataset.t === t)); $("#tab-c").innerHTML = tabs[t](); const n = $("#nota"); if (n) n.oninput = () => { try { localStorage.setItem("vz_nota_" + cid, n.value); } catch {} }; };
+  const abrir = (t) => {
+    $$("#tabs button").forEach((b) => b.classList.toggle("activo", b.dataset.t === t)); $("#tab-c").innerHTML = tabs[t]();
+    const mv = $("#mas-vivos"); if (mv) mv.onclick = () => { limiteVivos += 20; abrir("vivos"); };
+    const nn = $("#nota-nueva"); if (nn) nn.onclick = nuevaNota;
+    $$(".borrar-nota").forEach((b) => (b.onclick = () => { guardarNotas(cid, notasCanal(cid).filter((n) => n.t !== +b.dataset.t)); abrir("notas"); graf(); }));
+  };
   $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) abrir(b.dataset.t); };
   abrir("vivos");
-  // grafico de espectadores con rango
-  let datosExp = [];
-  const graf = async () => {
-    const horas = +$("#rango").value;
+  /* notas */
+  const nuevaNota = () => {
+    const ahoraLocal = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 16);
+    const m = modal(`<h3 style="margin:0 0 10px">Nueva nota</h3><div class="sub" style="margin-bottom:6px">Queda marcada en el gráfico en ese momento.</div><input type="datetime-local" id="n-t" class="inp" value="${ahoraLocal}" style="width:100%"><textarea id="n-txt" class="inp mt" style="width:100%;min-height:90px" placeholder="Ej: arrancó el debate, invitado especial…"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn gris" id="n-c">Cancelar</button><button class="btn" id="n-ok">Guardar</button></div>`);
+    $("#n-c", m).onclick = () => m.remove();
+    $("#n-ok", m).onclick = () => { const v = $("#n-t", m).value, txt = $("#n-txt", m).value.trim(); if (!txt) return; const t = Math.floor(Date.parse(v + ":00-03:00") / 60000); guardarNotas(cid, [...notasCanal(cid), { t, txt }]); m.remove(); abrir("notas"); graf(); };
+  };
+  $("#b-mas").onclick = (e) => { e.stopPropagation(); $("#pop-mas").classList.toggle("oculto"); };
+  document.addEventListener("click", () => $("#pop-mas")?.classList.add("oculto"), { once: true });
+  $("#b-nota").onclick = () => { $("#pop-mas").classList.add("oculto"); nuevaNota(); };
+  $("#b-notas-ver").onclick = () => { st.notasOn = !st.notasOn; $("#pop-mas").classList.add("oculto"); graf(); };
+  $("#b-ampliar").onclick = () => { const el = $("#card-graf"); document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.(); };
+  /* grafico principal */
+  let datos = null;
+  const graf = async (recargar = true) => {
+    if (recargar || !datos) {
+      const [d0, d1] = rangoMinutos(st.rango, st.d1, st.d2);
+      datos = await serieCanal(c, d0, d1, ["12h", "24h", "hoy"].includes(st.rango));
+      st.zoom = null;
+    }
     graficos.splice(0).forEach((g) => { if (g.canvas.id === "gc") g.destroy(); else graficos.push(g); });
-    let tiempos, por;
-    if (horas <= 24) ({ tiempos, por } = await seriesRecientes(c.pais, horas, [cid]));
-    else { const dias = (await D.dias()) || {}; ({ tiempos, por } = await seriesDias(c.pais, (dias[c.pais] || []).slice(-Math.ceil(horas / 24) - 1), tAhora() - horas * 60)); }
-    const vals = tiempos.map((t) => por[cid]?.[t] ?? 0);
+    let { tiempos, vals } = datos;
+    if (st.zoom) { tiempos = tiempos.slice(st.zoom[0], st.zoom[1] + 1); vals = vals.slice(st.zoom[0], st.zoom[1] + 1); }
     datosExp = tiempos.map((t, i) => [fechaHora(t), vals[i]]);
     const enAire = vals.filter((v) => v > 0); const paso = tiempos.length > 1 ? (tiempos[tiempos.length - 1] - tiempos[0]) / (tiempos.length - 1) : 10;
-    $("#kpi-r").innerHTML = [["PICO MÁXIMO", miles(Math.max(0, ...vals))], ["PROMEDIO ESPECTADORES", miles(enAire.length ? enAire.reduce((s, v) => s + v, 0) / enAire.length : 0)], ["HORAS VISTAS", K(enAire.reduce((s, v) => s + v, 0) * paso / 60)], ["TIEMPO AL AIRE", dur(enAire.length * paso)]].map(([t, v]) => `<div class="k4"><div class="mini-lbl">${t}</div><b>${v}</b></div>`).join("");
-    grafLineas("gc", tiempos.map(horas > 24 ? fechaHora : horaDe), [{ nombre: "Espectadores", datos: vals, color: COL[0] }], { area: true, maxTicks: 10 });
+    const mx = Math.max(0, ...vals), imx = vals.indexOf(mx), prom = enAire.length ? enAire.reduce((s, v) => s + v, 0) / enAire.length : 0;
+    $("#kpi-r").innerHTML = [["PICO MÁXIMO", miles(mx), imx >= 0 && mx ? fechaHora(tiempos[imx]) : ""], ["PROMEDIO ESPECTADORES", miles(prom), "media del período (sin contar fuera del aire)"], ["MG GANADOS", datos.mgGan ? miles(datos.mgGan) : "—", "ganados en el período"], ["INTERACCIÓN REAL", datos.mgGan && prom ? (datos.mgGan / prom * 1000).toFixed(1).replace(".", ",") : "—", "likes c/1.000 esp. activos"]].map(([t, v, s]) => `<div class="k4"><div class="mini-lbl">${t}</div><b>${v}</b><div class="sub" style="font-size:10.5px">${s}</div></div>`).join("");
+    const largo = tiempos.length && tiempos[tiempos.length - 1] - tiempos[0] > 1440;
+    const series = [{ nombre: "Espectadores", datos: vals, color: COL[0] }];
+    const mgT = datos.mgTot; const hayMg = Object.keys(mgT).length > 1;
+    grafLineas("gc", tiempos.map(largo ? fechaHora : horaDe), series, { area: true, maxTicks: 10, leyenda: false, plugins: [marcasCanal], pluginOpts: { marcasCanal: { tiempos, sesiones: ses, vivos: st.vivos, programas: st.programas, notas: st.notasOn ? notasCanal(cid) : [] } } });
+    const g = graficos[graficos.length - 1];
+    if (g && hayMg) {
+      g.data.datasets.push({ label: "MG (vivo)", data: tiempos.map((t) => mgT[t] ?? null), borderColor: "#e5e7eb", backgroundColor: "#e5e7eb", borderWidth: 1.5, pointRadius: 0, tension: 0.3, yAxisID: "y1", spanGaps: true, borderDash: [3, 3] });
+      g.options.scales.y1 = { position: "right", grid: { display: false }, ticks: { callback: (v) => K(v), color: "#6b7280" } };
+      g.options.plugins.legend.display = true; g.options.plugins.legend.position = "top"; g.options.plugins.legend.align = "end";
+    }
+    if (g && hayMg) g.update("none");
   };
-  $("#rango").onchange = graf;
-  $("#b-exp").onclick = () => { const csv = "fecha,espectadores\n" + datosExp.map((r) => r.join(",")).join("\n"); const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const el = document.createElement("a"); el.href = u; el.download = `${(c.nombre || cid).replace(/[^\w]+/g, "_")}_espectadores.csv`; el.click(); };
+  $("#rango").onchange = (e) => { st.rango = e.target.value; $("#r-pers").classList.toggle("oculto", st.rango !== "p"); if (st.rango !== "p") graf(); };
+  $("#b-aplicar").onclick = () => { st.d1 = $("#d1").value; st.d2 = $("#d2").value; graf(); };
+  $$(".zb").forEach((b) => (b.onclick = () => {
+    const n = datos?.tiempos.length || 0; if (!n) return;
+    let [i0, i1] = st.zoom || [0, n - 1]; const w = i1 - i0, c0 = (i0 + i1) / 2;
+    if (b.dataset.z === "0") st.zoom = null;
+    else { const nw = b.dataset.z === "+" ? Math.max(6, Math.round(w / 2)) : Math.min(n - 1, w * 2); i0 = Math.max(0, Math.round(c0 - nw / 2)); i1 = Math.min(n - 1, i0 + nw); st.zoom = [i0, i1]; }
+    graf(false);
+  }));
+  $("#t-prog").onchange = (e) => { st.programas = e.target.checked; graf(false); };
+  $("#t-vivos").onchange = (e) => { st.vivos = e.target.checked; graf(false); };
+  $("#k-p30").onclick = () => { if (!pico30) return; st.rango = "p"; st.d1 = st.d2 = pico30.f; $("#rango").value = "p"; $("#d1").value = $("#d2").value = pico30.f; $("#r-pers").classList.remove("oculto"); graf(); $("#card-graf").scrollIntoView({ behavior: "smooth" }); };
   await graf();
-  // metricas recientes (diarias)
-  const met = (k) => {
-    graficos.splice(0).forEach((g) => { if (g.canvas.id === "gm") g.destroy(); else graficos.push(g); });
-    const s30 = serie.filter(([f]) => f >= hoyAR(31));
+  /* metricas recientes: vistas, suscriptores y videos de 30 dias */
+  const s30 = serie.filter(([f]) => f >= hoyAR(31));
+  $("#metricas").innerHTML = ["Vistas", "Suscriptores", "Videos"].map((tit, j) => `<div class="tarjeta mt"><div class="tarjeta-cab"><h3>${tit} 30d ›</h3><div class="der"><label class="sw"><input type="checkbox" class="acum" data-k="${[1, 0, 2][j]}"><span></span> Acumulado</label></div></div><div class="lienzo l200"><canvas id="gm${j}"></canvas></div><div id="mr${j}"></div></div>`).join("");
+  const met = (j, acum) => {
+    const k = [1, 0, 2][j];
+    graficos.splice(0).forEach((g) => { if (g.canvas.id === "gm" + j) g.destroy(); else graficos.push(g); });
     const diarios = s30.slice(1).map(([f, v], i) => [f, v[k] != null && s30[i][1][k] != null ? v[k] - s30[i][1][k] : null]);
     const total = diarios.reduce((s, x) => s + (x[1] || 0), 0);
-    grafLineas("gm", diarios.map(([f]) => f.slice(8, 10) + "/" + f.slice(5, 7)), [{ nombre: ["Suscriptores", "Vistas", "Videos"][k], datos: diarios.map((x) => x[1]), color: "#3b82f6" }], { area: true, maxTicks: 8 });
-    $("#met-res").innerHTML = diarios.length ? `<div class="bloque mt" style="border-left:3px solid var(--azul)"><b>${["Suscriptores ganados", "Vistas acumuladas", "Videos publicados"][k]} del período</b><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:4px"><span class="sub">${s30[0][0]} — ${s30[s30.length - 1][0]}</span><b style="font-size:20px">${miles(total)}</b></div><div class="sub">Promedio diario · ${miles(total / diarios.length)}</div></div>
-      <div class="tabla-wrap" style="max-height:240px;overflow:auto"><table><thead><tr><th>Fecha</th><th class="n">Del día</th><th class="n">Total acumulado</th></tr></thead><tbody>${s30.slice(1).reverse().map(([f, v], i, arr) => `<tr><td>${f}</td><td class="n">${miles(diarios[diarios.length - 1 - i][1])}</td><td class="n">${miles(v[k])}</td></tr>`).join("")}</tbody></table></div>` : '<div class="vacio">Se completa a medida que se juntan días de datos</div>';
+    grafLineas("gm" + j, (acum ? s30 : diarios).map(([f]) => f.slice(8, 10) + "/" + f.slice(5, 7)), [{ nombre: ["Vistas", "Suscriptores", "Videos"][j], datos: acum ? s30.map(([, v]) => v[k]) : diarios.map((x) => x[1]), color: "#3b82f6" }], { area: true, maxTicks: 8, leyenda: false });
+    if (acum) { const g = graficos[graficos.length - 1]; g.options.scales.y.beginAtZero = false; g.update("none"); }
+    $("#mr" + j).innerHTML = diarios.length ? `<div class="bloque mt" style="border-left:3px solid var(--azul)"><b>${["Vistas acumuladas", "Suscriptores ganados", "Videos publicados"][j]} del período</b><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:4px"><span class="sub">${s30[0][0].split("-").reverse().join("/")} — ${s30[s30.length - 1][0].split("-").reverse().join("/")}</span><b style="font-size:20px">${miles(total)}</b></div><div class="sub">Promedio diario · ${miles(total / diarios.length)}</div></div>
+      <div class="tabla-wrap" style="max-height:200px;overflow:auto"><table><thead><tr><th>Fecha</th><th class="n">Del día</th><th class="n">Total acumulado</th></tr></thead><tbody>${s30.slice(1).reverse().map(([f, v], i) => `<tr><td>${f}</td><td class="n">${miles(diarios[diarios.length - 1 - i][1])}</td><td class="n">${miles(v[k])}</td></tr>`).join("")}</tbody></table></div>` : '<div class="vacio">Se completa a medida que se juntan días de datos</div>';
   };
-  $("#met").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $$("#met button").forEach((x) => x.classList.toggle("activo", x === b)); met(+b.dataset.k); };
-  met(1);
+  [0, 1, 2].forEach((j) => met(j, false));
+  $$(".acum").forEach((x) => (x.onchange = () => met([1, 0, 2].indexOf(+x.dataset.k), x.checked)));
+  /* videos y shorts */
+  const ordenar = (lista, o) => lista.slice().sort((x, y) => (o === "pub" ? (y.publicado || "").localeCompare(x.publicado || "") : (y[o] ?? -1) - (x[o] ?? -1)));
+  const pintarV = (tipo) => { const o = $(`.ord-v[data-tipo="${tipo}"]`).value; const l = ordenar(vids.filter((v) => (tipo === "Shorts") === !!v.short), o).slice(0, 12);
+    $("#fila-" + tipo).innerHTML = l.map((x) => tarjetaVideo({ ...x, cid }, can, o === "g7" || o === "g30" ? (x[o] ? `<span class="gan">+${K(x[o])} en ${o.slice(1)}d</span>` : "") : "").replace('style="width:auto"', `style="width:${tipo === "Shorts" ? 160 : 200}px"`)).join("") || '<div class="vacio">—</div>'; };
+  $$(".ord-v").forEach((s) => { s.onchange = () => pintarV(s.dataset.tipo); pintarV(s.dataset.tipo); });
+  $$(".ver-mas").forEach((b) => (b.onclick = () => { const tipo = b.dataset.tipo; const l = ordenar(vids.filter((v) => (tipo === "Shorts") === !!v.short), "pub");
+    const m = modal(`<div style="display:flex;align-items:center"><h3 style="margin:0">${tipo} de ${nom(c)}</h3><button class="icono-btn" style="margin-left:auto" id="mx">✕</button></div><div class="${tipo === "Shorts" ? "grid-shorts" : "grid-videos"} mt" style="max-height:70vh;overflow:auto">${l.map((x) => tarjetaVideo({ ...x, cid }, can)).join("") || '<div class="vacio">—</div>'}</div>`);
+    m.querySelector(".modal").style.maxWidth = "980px"; $("#mx", m).onclick = () => m.remove(); }));
+  /* comparar fechas */
+  $("#b-fechas").onclick = () => {
+    const m = modal(`<div style="display:flex;align-items:center"><h3 style="margin:0">Comparar fechas · ${nom(c)}</h3><button class="icono-btn" style="margin-left:auto" id="mx">✕</button></div>
+      <div class="filtros mt"><span class="etq" style="color:${COL[0]}">Período A</span><input type="date" id="a1" class="inp" value="${hoyAR()}"><input type="date" id="a2" class="inp" value="${hoyAR()}">
+      <span class="etq" style="color:${COL[2]}">Período B</span><input type="date" id="b1" class="inp" value="${hoyAR(7)}"><input type="date" id="b2" class="inp" value="${hoyAR(7)}"><button class="btn" id="cf-ok">Comparar</button></div>
+      <div class="lienzo"><canvas id="gcf"></canvas></div><div class="grid-kpi4" id="cf-k"></div>`);
+    m.querySelector(".modal").style.maxWidth = "1000px"; $("#mx", m).onclick = () => m.remove();
+    const comp = async () => {
+      const rA = [tDeFecha($("#a1", m).value), tDeFecha($("#a2", m).value) + 1439], rB = [tDeFecha($("#b1", m).value), tDeFecha($("#b2", m).value) + 1439];
+      const [A, B] = await Promise.all([serieCanal(c, rA[0], rA[1]), serieCanal(c, rB[0], rB[1])]);
+      const rel = (S0, r0) => { const o = {}; S0.tiempos.forEach((t, i) => (o[Math.round((t - r0) / 10) * 10] = S0.vals[i])); return o; };
+      const oa = rel(A, rA[0]), ob = rel(B, rB[0]); const ks = [...new Set([...Object.keys(oa), ...Object.keys(ob)].map(Number))].sort((x, y) => x - y);
+      graficos.splice(0).forEach((g) => { if (g.canvas.id === "gcf") g.destroy(); else graficos.push(g); });
+      grafLineas("gcf", ks.map((k) => (k >= 1440 ? `día ${Math.floor(k / 1440) + 1} ` : "") + hhmmMd(k % 1440)), [{ nombre: "A: " + $("#a1", m).value, datos: ks.map((k) => oa[k] ?? null), color: COL[0] }, { nombre: "B: " + $("#b1", m).value, datos: ks.map((k) => ob[k] ?? null), color: COL[2] }], { maxTicks: 10 });
+      const kp = (S0) => { const on = S0.vals.filter((v) => v > 0); return { pico: Math.max(0, ...S0.vals), prom: on.length ? on.reduce((s, v) => s + v, 0) / on.length : 0, mg: S0.mgGan }; };
+      const ka = kp(A), kb = kp(B);
+      $("#cf-k", m).innerHTML = [["PICO", "pico"], ["PROMEDIO", "prom"], ["MG GANADOS", "mg"]].map(([t, k]) => `<div class="k4"><div class="mini-lbl">${t}</div><b style="color:${COL[0]}">${miles(ka[k])}</b> <b style="color:${COL[2]}">${miles(kb[k])}</b></div>`).join("");
+    };
+    $("#cf-ok", m).onclick = comp; comp();
+  };
 };
-
 
 /* ============================================================ navegación */
 async function ruta() {
   limpiarGraficos(); clearInterval(pzTimer);
-  const [r, arg] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
+  $$(".modal-fondo,.pop-barra").forEach((x) => x.remove());
+  const [r, arg, arg2] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
   $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
   $$("#abajo a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
   cerrarMenu();
   const y = window.scrollY, misma = ruta.ult === location.hash; ruta.ult = location.hash;
   if (!misma) { $("#vista").innerHTML = '<div class="cargando">Cargando…</div>'; window.scrollTo(0, 0); }
-  try { await (V[r] || V.dash)(arg); } catch (e) { console.error(e); $("#vista").innerHTML = '<div class="tarjeta vacio">No se pudo mostrar esta sección. Probá recargar.</div>'; }
+  try { await (V[r] || V.dash)(arg, arg2); } catch (e) { console.error(e); $("#vista").innerHTML = '<div class="tarjeta vacio">No se pudo mostrar esta sección. Probá recargar.</div>'; }
   if (misma) window.scrollTo(0, y);
   actualizado();
 }
@@ -889,11 +1167,31 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".buscador")) 
 
 /* notificaciones: avisa cuando un favorito sale en vivo (con el panel abierto) */
 let vivosAntes = null;
-$("#btn-notif").onclick = async () => {
-  if (!("Notification" in window)) return alert("Este navegador no permite notificaciones.");
-  const r = await Notification.requestPermission();
-  alert(r === "granted" ? "Listo: te aviso cuando uno de tus favoritos salga en vivo (mientras tengas el panel abierto)." : "No se activaron las notificaciones.");
+/* campana y menú de usuario */
+function cerrarPops() { $$(".pop-barra").forEach((x) => x.remove()); }
+function popBarra(btn, html) {
+  cerrarPops();
+  const r = btn.getBoundingClientRect(); const d = document.createElement("div"); d.className = "pop-barra";
+  d.style.top = r.bottom + 8 + "px"; d.style.right = Math.max(8, innerWidth - r.right) + "px"; d.innerHTML = html;
+  document.body.appendChild(d); setTimeout(() => document.addEventListener("click", function f(e) { if (!d.contains(e.target)) { d.remove(); document.removeEventListener("click", f); } }), 0);
+  return d;
+}
+$("#btn-notif").onclick = async (e) => {
+  e.stopPropagation();
+  const [al, can] = await Promise.all([cargar("alertas.json", 2), D.canales()]);
+  const l = (al || []).filter((x) => can?.[x.cid]).slice(0, 8);
+  try { localStorage.setItem("vz_notif_visto", String(l[0]?.t || 0)); } catch {} $("#btn-notif").classList.remove("con-punto");
+  popBarra($("#btn-notif"), `<div class="pop-cab"><b>Notificaciones</b><a href="#/notificaciones" class="rojo">Ver todas</a></div>${l.length ? l.map((x) => `<a class="fila-notif" href="#/canal/${x.cid}">${av(can[x.cid], "av28")}<div style="min-width:0;flex:1"><b style="font-size:12.5px">${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div></div><span class="sub">${haceTxt(tAhora() - x.t)}</span></a>`).join("") : '<div class="vacio">No tenés notificaciones</div>'}<button class="btn gris" id="pop-cfg" style="width:100%;justify-content:center;margin-top:8px">Configurar notificaciones</button>`);
+  $("#pop-cfg").onclick = () => { cerrarPops(); abrirConfigAvisos(); };
 };
+$("#btn-usuario").onclick = (e) => {
+  e.stopPropagation();
+  popBarra($("#btn-usuario"), `<div class="pop-cab" style="display:flex;gap:10px;align-items:center"><span class="usuario-i">${ic("user")}</span><div><b>${esc(S.nombre)}</b><div class="sub">Mi panel</div></div></div>
+    <a class="pop-item" href="#/perfil">${ic("user")} Mi perfil</a><a class="pop-item" href="#/notificaciones">${ic("bell")} Notificaciones</a><a class="pop-item" href="#/favoritos">${ic("star")} Favoritos</a><button class="pop-item" id="pop-inst">⤓ Instalar la app</button>`);
+  $("#pop-inst").onclick = () => { cerrarPops(); window.__instalar ? window.__instalar.prompt() : aviso("Usá el menú del navegador → Agregar a la pantalla de inicio"); };
+};
+$(".usuario-n").textContent = S.nombre;
+async function puntoNotif() { const al = await cargar("alertas.json", 2); let v = 0; try { v = +localStorage.getItem("vz_notif_visto") || 0; } catch {} $("#btn-notif").classList.toggle("con-punto", !!(al && al[0] && al[0].t > v)); }
 async function revisarFavoritos() {
   const [a, can] = await Promise.all([D.ahora(), D.canales()]);
   if (!a) return;
@@ -909,7 +1207,7 @@ setInterval(() => {
   if (document.hidden) return;
   const r = location.hash.replace(/^#\/?/, "").split("/")[0] || "dash";
   if (["dash", "en-vivo", "favoritos", "tendencias"].includes(r)) ruta(); else actualizado();
-  revisarFavoritos();
+  revisarFavoritos(); puntoNotif();
 }, 2 * 60000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-ruta(); revisarFavoritos();
+ruta(); revisarFavoritos(); puntoNotif();
