@@ -44,10 +44,10 @@ const MENU = [
   ["Principal", [["dash", "Portada", "dash"], ["explorar", "Explorar", "compass"], ["favoritos", "Favoritos", "star"], ["tendencias", "Tendencias", "trend"]]],
   ["En vivo", [["en-vivo", "Canales en vivo", "radio"], ["pizarra", "Pizarra en vivo", "board"], ["categorias", "Categorías", "cats"], ["finalizados", "Vivos finalizados", "tv"]]],
   ["Rankings", [["vistas", "Visualizaciones", "eye"], ["suscriptores", "Suscriptores", "userplus"], ["videos", "Nuevos videos", "video"]]],
-  ["Análisis", [["audiencia", "Audiencia acumulada", "clock"], ["programas", "Ranking de programas", "tv"], ["contenido", "Contenido visto", "film"], ["podios", "Podios globales", "podium"], ["comparar", "Comparar canales", "bars"], ["informe", "Informe en PDF", "chart"]]],
+  ["Análisis", [["audiencia", "Audiencia acumulada", "clock"], ["programas", "Ranking de programas", "tv"], ["multi", "Multiplataforma", "radio"], ["contenido", "Contenido visto", "film"], ["podios", "Podios globales", "podium"], ["comparar", "Comparar canales", "bars"], ["informe", "Informe en PDF", "chart"]]],
 ];
 document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Todas las secciones</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div>` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}">${ic(i)}${t}</a>`).join("")).join("");
-const SECCIONES = [["dash", "Portada"], ["en-vivo", "En vivo"], ["audiencia", "Audiencia"], ["programas", "Programas"], ["tendencias", "Tendencias"], ["pizarra", "Pizarra"], ["podios", "Rankings"], ["favoritos", "Favoritos"], ["informe", "Informe"], ["mas", "Más secciones"]];
+const SECCIONES = [["dash", "Portada"], ["en-vivo", "En vivo"], ["audiencia", "Audiencia"], ["programas", "Programas"], ["multi", "Multiplataforma"], ["tendencias", "Tendencias"], ["pizarra", "Pizarra"], ["podios", "Rankings"], ["favoritos", "Favoritos"], ["informe", "Informe"], ["mas", "Más secciones"]];
 document.getElementById("secciones").innerHTML = SECCIONES.map(([r, t]) => `<a href="${r === "mas" ? "javascript:void 0" : "#/" + r}" data-r="${r}">${t}${r === "mas" ? " ▾" : ""}</a>`).join("");
 
 /* ------------------------------------------------------------ datos */
@@ -282,6 +282,12 @@ function itemVivo(l, i, can, color) {
 const V = {};
 
 /* ---------------- Dashboard */
+const fmtChat = (c) => (c >= 100 ? Math.round(c) : String(c).replace(".", ",")) + " msj/min";
+function spark(v) {
+  if (!v || v.length < 2) return "";
+  const mx = Math.max(...v, 1), w = 60, h = 18;
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${v.map((x, i) => `${(i / (v.length - 1)) * w},${h - (x / mx) * (h - 2) - 1}`).join(" ")}"/></svg>`;
+}
 V.dash = async () => {
   const p = S.pais;
   const [a, can] = await Promise.all([D.ahora(), D.canales()]);
@@ -308,6 +314,7 @@ V.dash = async () => {
   const heatColor = (v) => { if (!v) return "rgba(255,255,255,.03)"; const x = v / maxH; const st = [[0, [17, 34, 64]], [0.45, [3, 105, 161]], [0.75, [14, 165, 233]], [1, [186, 230, 253]]]; let i = 1; while (i < st.length - 1 && x > st[i][0]) i++; const [a0, c0] = st[i - 1], [a1, c1] = st[i]; const f = Math.min(1, Math.max(0, (x - a0) / (a1 - a0))); return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * f)).join(",")})`; };
   const ordenDias = [6, 5, 4, 3, 2, 1, 0];
   const asc = lives.filter((l) => l.v1h > 0 && l.viewers - l.v1h > 0).map((l) => ({ l, g: l.viewers - l.v1h, pc: (l.viewers - l.v1h) / l.v1h * 100 })).sort((x, y) => y.g - x.g).slice(0, 5);
+  const chats = lives.filter((l) => l.chat > 0).sort((x, y) => y.chat - x.chat).slice(0, 5);
   const fecha = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" });
   const uno = lives[0];
   const big = (vid) => `https://i.ytimg.com/vi/${vid}/maxresdefault_live.jpg`;
@@ -328,7 +335,7 @@ V.dash = async () => {
         ${uno.ini ? `<div class="muted" style="font-size:12.5px">Al aire hace ${dur(a.t - uno.ini)} · pico ${K(uno.pico)}</div>` : ""}</div></a>` : '<div class="tarjeta vacio">Nadie en vivo ahora</div>'}
     <div class="ranking">
       <div class="volanta">Ranking en vivo <a href="#/en-vivo">ver todos ›</a></div>
-      ${lives.slice(1, 10).map((l, i) => `<a class="fila-rk" href="#/canal/${l.cid}"><span class="n">${i + 2}</span>${av(can[l.cid], "av28")}<span class="txt"><b>${nom(can[l.cid])}</b><small>${esc(l.titulo)}</small></span><span class="v">${K(l.viewers)}</span></a>`).join("")}
+      ${lives.slice(1, 10).map((l, i) => `<a class="fila-rk" href="#/canal/${l.cid}"><span class="n">${i + 2}</span>${av(can[l.cid], "av28")}<span class="txt"><b>${nom(can[l.cid])}</b><small>${l.chat ? `💬 ${fmtChat(l.chat)} · ` : ""}${esc(l.titulo)}</small></span><span class="v">${K(l.viewers)}</span></a>`).join("")}
     </div>
   </div>
   <section class="seccion"><div class="seccion-cab"><h2>Cómo se movió la audiencia</h2><span>Últimas 12 horas · los 5 canales más vistos · ${esc(np)}</span></div>
@@ -336,6 +343,8 @@ V.dash = async () => {
   <div class="tres">
     <section class="seccion"><div class="seccion-cab"><h2>Subiendo fuerte</h2><span>Más espectadores ganados en la última hora</span></div>
       ${asc.map((x) => `<a class="fila-asc" href="#/canal/${x.l.cid}">${av(can[x.l.cid], "av28")}<span class="nm">${nom(can[x.l.cid])}</span><span class="g">+${K(x.g)}</span><span class="pct">${x.pc >= 1000 ? "×" + (x.l.viewers / x.l.v1h).toFixed(0) : "+" + x.pc.toFixed(0) + "%"}</span></a>`).join("") || '<div class="vacio">Nadie creciendo ahora</div>'}</section>
+    ${chats.length ? `<section class="seccion"><div class="seccion-cab"><h2>Chat más activo</h2><span>Mensajes por minuto ahora · cuánto participa la gente</span></div>
+      ${chats.map((l) => `<a class="fila-asc" href="#/canal/${l.cid}">${av(can[l.cid], "av28")}<span class="nm">${nom(can[l.cid])}</span><span class="g" style="color:var(--primary)">${fmtChat(l.chat)}</span><span class="pct">${(l.chat / Math.max(1, l.viewers) * 1000).toFixed(1).replace(".", ",")} c/1000</span>${spark(l.chat_s)}</a>`).join("")}</section>` : ""}
     <section class="seccion"><div class="seccion-cab"><h2>Por categoría</h2><span>Espectadores ahora</span></div>
       ${cats.slice(0, 8).map(([n, c]) => `<a class="barra-cat" href="#/categorias/${encodeURIComponent(n)}"><div class="l1"><span>${esc(n)}</span><b>${K(c.viewers)}</b></div><div class="riel"><i style="width:${(c.viewers / maxCat * 100).toFixed(1)}%;background:${COL_CAT[n] || "#8a9ab0"}"></i></div>${c.lider ? `<div class="l2">Lidera ${nom(can[c.lider])} · ${K(c.lider_v)}</div>` : ""}</a>`).join("")}</section>
     <section class="seccion"><div class="seccion-cab"><h2>Mejores horarios</h2><span>Promedio de 30 días · hora argentina</span></div>
@@ -1243,6 +1252,36 @@ V.informe = async (per) => {
   </article>`;
   alPestana("per", (k) => (location.hash = "#/informe/" + k));
   $("#b-pdf").onclick = () => window.print();
+};
+
+/* ---------------- Multiplataforma: YouTube + Twitch + Kick */
+V.multi = async () => {
+  const [m, a, can, ms] = await Promise.all([cargar("multi.json", 5), D.ahora(), D.canales(), cargar("multi_serie.json", 10)]);
+  if (!m || !a || !can) return sinDatos("La medición de Twitch y Kick arranca con la próxima tanda del recolector (cada 10 minutos).");
+  const filas = Object.entries(m.canales).map(([cid, x]) => {
+    const yt = a.por_canal?.[cid] || 0, tw = x.tw?.vivo || 0, kk = x.kk?.vivo || 0;
+    return { cid, yt, tw, kk, tot: yt + tw + kk, x };
+  }).sort((p, q) => q.tot - p.tot || ((q.x.tw?.seg || 0) - (p.x.tw?.seg || 0)));
+  const vivos = filas.filter((f) => f.tw || f.kk);
+  const T = filas.reduce((s, f) => ({ yt: s.yt + f.yt, tw: s.tw + f.tw, kk: s.kk + f.kk }), { yt: 0, tw: 0, kk: 0 });
+  const chip = (txt, cls) => `<span class="plat ${cls}">${txt}</span>`;
+  $("#vista").innerHTML = `
+  <div class="cab"><div><h1>Multiplataforma</h1><div class="sub">Los canales argentinos que transmiten a la vez en YouTube, Twitch y Kick · medición cada 10 minutos</div></div></div>
+  <div class="cifras"><div><span class="et">YouTube (estos canales)</span><b>${K(T.yt)}</b></div><div><span class="et">Twitch</span><b style="color:#a970ff">${K(T.tw)}</b></div><div><span class="et">Kick</span><b style="color:#53fc18">${K(T.kk)}</b></div></div>
+  <section class="seccion"><div class="seccion-cab"><h2>Al aire fuera de YouTube</h2><span>${vivos.length} canales en vivo ahora en Twitch o Kick</span></div>
+    ${vivos.length ? vivos.map((f) => `<a class="fila-rk" href="#/canal/${f.cid}">${av(can[f.cid], "av28")}<span class="txt"><b>${nom(can[f.cid])}</b><small>${esc(f.x.tw?.titulo || f.x.kk?.titulo || "")}</small></span>
+      <span class="plats">${f.yt ? chip("YT " + K(f.yt), "yt") : ""}${f.tw ? chip("Twitch " + K(f.tw), "tw") : ""}${f.kk ? chip("Kick " + K(f.kk), "kk") : ""}</span></a>`).join("") : '<div class="vacio">Ahora nadie está en vivo en Twitch ni en Kick</div>'}</section>
+  <section class="seccion"><div class="seccion-cab"><h2>Hoy, plataforma por plataforma</h2><span>Espectadores totales de Argentina</span></div><div class="lienzo l260"><canvas id="g-multi"></canvas></div></section>
+  <section class="seccion"><div class="seccion-cab"><h2>Canales con cuenta en otras plataformas</h2><span>Se detectan solos por el mismo nombre de usuario; si alguno está mal, avisame y lo corrijo</span></div>
+  ${tabla([
+    { t: "Canal", v: (f) => can[f.cid]?.nombre || "", h: (f) => `<a class="celda-canal" href="#/canal/${f.cid}">${av(can[f.cid], "av28")}<span>${nom(can[f.cid])}<small>${esc(can[f.cid]?.cat || "")}</small></span></a>` },
+    { t: "YouTube", n: 1, v: (f) => f.yt, h: (f) => (f.yt ? `<b>${K(f.yt)}</b>` : '<span class="muted">—</span>') },
+    { t: "Twitch", n: 1, v: (f) => f.tw, h: (f) => (f.x.tw ? `<a href="https://twitch.tv/${f.x.tw.u}" target="_blank" rel="noopener" style="color:#a970ff">${f.tw ? K(f.tw) : "fuera"}</a>` : '<span class="muted">—</span>') },
+    { t: "Kick", n: 1, v: (f) => f.kk, h: (f) => (f.x.kk ? `<a href="https://kick.com/${f.x.kk.u}" target="_blank" rel="noopener" style="color:#53fc18">${f.kk ? K(f.kk) : "fuera"}</a>` : '<span class="muted">—</span>') },
+    { t: "Total", n: 1, v: (f) => f.tot, h: (f) => `<b>${K(f.tot)}</b>` },
+  ], filas, { orden: 4 })}</section>`;
+  const hoy = Object.keys(ms || {}).sort().pop(), serie = (ms || {})[hoy] || [];
+  if (serie.length) grafLineas("g-multi", serie.map((p) => horaDe(p[0])), [{ nombre: "YouTube", datos: serie.map((p) => p[1]), color: "#38bdf8" }, { nombre: "Twitch", datos: serie.map((p) => p[2]), color: "#a970ff" }, { nombre: "Kick", datos: serie.map((p) => p[3]), color: "#53fc18" }], { maxTicks: 12 });
 };
 
 async function ruta() {
