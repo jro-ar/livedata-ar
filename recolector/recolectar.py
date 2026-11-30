@@ -1451,7 +1451,35 @@ def prueba_chat2():
                     out.append(info)
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"chat": prueba_chat, "chat2": prueba_chat2, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_chat3():
+    out = []
+    for cid in ("UCj6PcyLvpnIRT_2W_mwa9Aw", "UC7mJ2EDXFomeDIRFu5FtEbA", "UCR9120YBAqMfntqgRTKmkjQ"):
+        vs = vivos_del_canal(cid)
+        if not vs: continue
+        vid = vs[0]["vid"]
+        try:
+            html = http(f"https://www.youtube.com/live_chat?is_popout=1&v={vid}")
+            m = re.search(r'(?:window\["ytInitialData"\]|var ytInitialData)\s*=\s*(\{.*?\});\s*</script>', html, re.S)
+            info = {"canal": cid, "html": len(html), "data": bool(m)}
+            if m:
+                data = json.loads(m.group(1))
+                for d in recorrer(data):
+                    if "sortFilterSubMenuRenderer" in d:
+                        for it in d["sortFilterSubMenuRenderer"].get("subMenuItems", []):
+                            cont = (it.get("continuation") or {}).get("reloadContinuationData", {}).get("continuation")
+                            x = {"titulo": it.get("title"), "cont": (cont or "")[:15]}
+                            if cont:
+                                try: r = ritmo_chat(cont); x["ritmo"] = r[0]; x["n"] = len(r[1])
+                                except Exception as e: x["err"] = repr(e)[:100]
+                            info.setdefault("modos", []).append(x)
+            mg, c0 = megustas(vid, con_chat=True)
+            if c0:
+                r = ritmo_chat(c0); info["por_defecto"] = {"ritmo": r[0], "n": len(r[1])}
+            out.append(info)
+        except Exception as e: out.append({"canal": cid, "err": repr(e)[:200]})
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
