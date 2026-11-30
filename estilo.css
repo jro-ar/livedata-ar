@@ -436,7 +436,7 @@ html,body{overflow-x:clip;max-width:100%}
 .od-uno>div{min-width:0}
 .od-uno .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ===================== DISEÑO PORTADA (propio de RankingStream) ===================== */
+/* ===================== DISEÑO PORTADA (propio de RatingStream) ===================== */
 :root{--r:6px;--tabs-h:44px;--cinta-h:34px;--cab-total:calc(var(--topbar-h) + var(--tabs-h) + var(--cinta-h));
   --font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html,body{font-family:var(--font);font-size:14.5px}

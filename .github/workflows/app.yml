@@ -35,9 +35,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk RankingStream.apk
-          ls -la RankingStream.apk
+          cp android/app/build/outputs/apk/release/app-release.apk RatingStream.apk
+          ls -la RatingStream.apk
           gh release view app -R "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create app -R "${{ github.repository }}" --title "App RankingStream para Android" --notes "Descargá RankingStream.apk e instalalo en el celular."
-          gh release upload app RankingStream.apk -R "${{ github.repository }}" --clobber
-          gh release edit app -R "${{ github.repository }}" --notes "Versión 1.${{ github.run_number }} — Descargá RankingStream.apk e instalalo en el celular."
+            gh release create app -R "${{ github.repository }}" --title "App RatingStream para Android" --notes "Descargá RatingStream.apk e instalalo en el celular."
+          gh release upload app RatingStream.apk -R "${{ github.repository }}" --clobber
+          gh release edit app -R "${{ github.repository }}" --notes "Versión 1.${{ github.run_number }} — Descargá RatingStream.apk e instalalo en el celular."
