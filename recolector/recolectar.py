@@ -1113,9 +1113,11 @@ def guardar_rapido(canales, activos, t):
     lives = []
     pc = {}
     for a in activos.values():
-        if t - a.get("ult", 0) > MUESTRA_MIN + 1: continue
         c = canales.get(a["cid"])
         if not c: continue
+        # Argentina se revisa cada 2 minutos: si un vivo no respondio en la ultima revision, ya termino (evita sumarlo dos veces)
+        limite = TICK_MIN + 1 if c.get("pais") == "AR" else MUESTRA_MIN + 1
+        if t - a.get("ult", 0) > limite: continue
         pc[a["cid"]] = pc.get(a["cid"], 0) + a["viewers"]
         s = a.get("serie", [])
         hace1h = min(s, key=lambda p: abs(p[0] - (t - 60))) if s else None
