@@ -495,6 +495,8 @@ V.notificaciones = async () => {
     <div class="tarjeta" style="padding:6px 10px">${lista.length ? lista.map((x) => `<a class="fila-notif" href="#/canal/${x.cid}">${av(can[x.cid], "av36")}<div style="min-width:0;flex:1"><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div></div><div style="text-align:right"><span class="chip">${TXT_TIPO[x.tipo] || x.tipo}</span><div class="sub" style="margin-top:4px">${haceTxt(tAhora() - x.t)}</div></div></a>`).join("") : '<div class="vacio">No tenés notificaciones.<br>Cuando tus favoritos estén en tendencia, las vas a ver acá.</div>'}</div></div>`;
   $("#b-cfg").onclick = abrirConfigAvisos;
 };
+const EN_APP = /vivosARApp/.test(navigator.userAgent);
+const APK = "https://github.com/jro-ar/livedata-ar/releases/latest/download/vivosAR.apk";
 V.perfil = async () => {
   const n = S.nombre;
   $("#vista").innerHTML = `<div style="max-width:640px;margin:0 auto"><div class="cab"><h1>Mi perfil</h1></div>
@@ -503,13 +505,13 @@ V.perfil = async () => {
       <button class="btn gris" id="p-nav" style="margin-left:6px">Avisos en este navegador</button></div>
     <div class="tarjeta mt"><h3>Mis datos</h3><div class="sub" style="margin:4px 0 12px">Favoritos, notas y comparaciones se guardan en este dispositivo. Podés pasarlos a otro.</div>
       <button class="btn gris" id="p-exp">⤓ Exportar</button> <label class="btn gris" style="margin-left:6px">⤒ Importar<input type="file" id="p-imp" accept=".json" style="display:none"></label></div>
-    <div class="tarjeta mt"><h3>Instalar la app</h3><div class="sub" style="margin:4px 0 12px">En el celular: menú del navegador → "Agregar a la pantalla de inicio".</div><button class="btn gris" id="p-inst">Instalar</button></div></div>`;
+    ${EN_APP ? "" : `<div class="tarjeta mt"><h3>App para Android</h3><div class="sub" style="margin:4px 0 12px">Descargá el archivo, abrilo y tocá "Instalar". Si el celular pregunta, permití instalar apps de esta fuente.</div><a class="btn" href="${APK}">⤓ Descargar app Android</a> <button class="btn gris" id="p-inst" style="margin-left:6px">Agregar a pantalla de inicio</button></div>`}</div>`;
   $("#p-guardar").onclick = () => { S.nombre = $("#p-nom").value.trim() || "Jorge"; $(".usuario-n").textContent = S.nombre; aviso("Guardado"); };
   $("#p-notif").onclick = abrirConfigAvisos;
   $("#p-nav").onclick = async () => { if (!("Notification" in window)) return aviso("Este navegador no permite avisos"); const r = await Notification.requestPermission(); aviso(r === "granted" ? "Listo: te aviso mientras el panel esté abierto" : "No se activaron"); };
   $("#p-exp").onclick = () => { const d = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("vz_")) d[k] = localStorage.getItem(k); } const u = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })); const el = document.createElement("a"); el.href = u; el.download = "vivosar-mis-datos.json"; el.click(); };
   $("#p-imp").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); Object.entries(d).forEach(([k, v]) => k.startsWith("vz_") && localStorage.setItem(k, v)); publicarConfig(); aviso("Datos importados"); } catch { aviso("Archivo inválido"); } };
-  $("#p-inst").onclick = () => { if (window.__instalar) { window.__instalar.prompt(); } else aviso("Usá el menú del navegador → Agregar a la pantalla de inicio"); };
+  if ($("#p-inst")) $("#p-inst").onclick = () => { if (window.__instalar) { window.__instalar.prompt(); } else aviso("Usá el menú del navegador → Agregar a la pantalla de inicio"); };
 };
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.__instalar = e; });
 
@@ -1212,4 +1214,15 @@ setInterval(() => {
   revisarFavoritos(); puntoNotif();
 }, 2 * 60000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-ruta(); revisarFavoritos(); puntoNotif();
+/* Si este dispositivo nunca guardó favoritos (por ej. la app recién instalada), los trae de la configuración guardada */
+async function sincronizarFavs() {
+  try {
+    if (localStorage.getItem("vz_favs") !== null) return;
+    const c = await cargar("notif_config.json", 0);
+    if (c && Array.isArray(c.favs)) {
+      localStorage.setItem("vz_favs", JSON.stringify(c.favs));
+      if (c.tipos) localStorage.setItem("vz_avisos", JSON.stringify({ tipos: c.tipos, solo1: !!c.solo1 }));
+    }
+  } catch {}
+}
+sincronizarFavs().finally(() => { ruta(); revisarFavoritos(); puntoNotif(); });
