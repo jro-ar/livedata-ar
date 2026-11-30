@@ -43,13 +43,13 @@ const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${IC[n] || 
 const MENU = [
   ["Principal", [["dash", "Portada", "dash"], ["explorar", "Explorar", "compass"], ["favoritos", "Favoritos", "star"], ["tendencias", "Tendencias", "trend"]]],
   ["En vivo", [["en-vivo", "Canales en vivo", "radio"], ["pizarra", "Pizarra en vivo", "board"], ["categorias", "Categorías", "cats"], ["finalizados", "Vivos finalizados", "tv"]]],
-  ["Rankings", [["vistas", "Visualizaciones", "eye"], ["suscriptores", "Suscriptores", "userplus"], ["videos", "Nuevos videos", "video"]]],
+  ["Rankings", [["ranking", "Ranking mensual público", "podium"], ["vistas", "Visualizaciones", "eye"], ["suscriptores", "Suscriptores", "userplus"], ["videos", "Nuevos videos", "video"]]],
   ["Análisis", [["audiencia", "Audiencia acumulada", "clock"], ["programas", "Ranking de programas", "tv"], ["multi", "Multiplataforma", "radio"], ["contenido", "Contenido visto", "film"], ["podios", "Podios globales", "podium"], ["comparar", "Comparar canales", "bars"], ["informe", "Informe en PDF", "chart"]]],
 ];
-document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Todas las secciones</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div>` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}">${ic(i)}${t}</a>`).join("")).join("");
-const SECCIONES = [["dash", "Hoy"], ["en-vivo", "En vivo"], ["audiencia", "Audiencia"], ["programas", "Programas"], ["multi", "Multiplataforma"], ["tendencias", "Tendencias"], ["pizarra", "Pizarra"], ["podios", "Rankings"], ["favoritos", "Favoritos"], ["informe", "Informe"], ["mas", "Más secciones"]];
-document.getElementById("tabbar").innerHTML = [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["audiencia", "Audiencia", "chart"], ["favoritos", "Favoritos", "star"], ["mas", "Más", "more"]]
-  .map(([r, t, i]) => `<a href="${r === "mas" ? "javascript:void 0" : "#/" + r}" data-r="${r}">${ic(i)}<span>${t}</span></a>`).join("");
+document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Explorar</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div><div class="mosaico">` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}"><span class="mi">${ic(i)}</span>${t}</a>`).join("") + "</div>").join("");
+const SECCIONES = [["dash", "Hoy"], ["en-vivo", "En vivo"], ["audiencia", "Audiencia"], ["ranking", "Ranking"], ["programas", "Programas"], ["multi", "Multiplataforma"], ["tendencias", "Tendencias"], ["pizarra", "Pizarra"], ["podios", "Rankings"], ["favoritos", "Favoritos"], ["informe", "Informe"], ["mas", "Más secciones"]];
+document.getElementById("tabbar").innerHTML = [["dash", "Hoy", "flame"], ["ranking", "Ranking", "podium"], ["mas", "", "dash"], ["programas", "Programas", "tv"], ["favoritos", "Mis canales", "star"]]
+  .map(([r, t, i]) => r === "mas" ? `<a href="javascript:void 0" data-r="mas" class="tb-centro" aria-label="Todas las secciones">${ic(i)}</a>` : `<a href="#/${r}" data-r="${r}">${ic(i)}<span>${t}</span></a>`).join("");
 document.getElementById("secciones").innerHTML = SECCIONES.map(([r, t]) => `<a href="${r === "mas" ? "javascript:void 0" : "#/" + r}" data-r="${r}">${t}${r === "mas" ? " ▾" : ""}</a>`).join("");
 
 /* ------------------------------------------------------------ datos */
@@ -192,14 +192,14 @@ function grafLineas(id, etiquetas, series, op = {}) {
   const g = new Chart(el, {
     type: "line", plugins: op.plugins || [],
     data: { labels: etiquetas, datasets: series.map((s, i) => { const c = s.color || COL[i % COL.length]; return { label: s.nombre, data: s.datos, borderColor: c,
-      backgroundColor: op.area ? (ctx) => { const ch = ctx.chart; const gr = ch.ctx.createLinearGradient(0, 0, 0, ch.height); gr.addColorStop(0, c + "40"); gr.addColorStop(1, c + "00"); return gr; } : c,
-      fill: !!op.area, tension: 0.4, cubicInterpolationMode: "monotone", pointRadius: op.puntos ? 3 : etiquetas.length < 4 ? 3 : 0, pointHoverRadius: 4, borderWidth: 2, spanGaps: op.spanGaps ?? true }; }) },
+      backgroundColor: op.area || series.length <= 2 ? (ctx) => { const ch = ctx.chart; const gr = ch.ctx.createLinearGradient(0, 0, 0, ch.height); gr.addColorStop(0, c + "40"); gr.addColorStop(1, c + "00"); return gr; } : c,
+      fill: !!op.area || series.length <= 2, tension: 0.4, cubicInterpolationMode: "monotone", pointRadius: op.puntos ? 3 : etiquetas.length < 4 ? 3 : 0, pointHoverRadius: 5, borderWidth: 2.5, spanGaps: op.spanGaps ?? true }; }) },
     options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, animation: { duration: 350 },
       plugins: { ...(op.pluginOpts || {}), legend: { display: op.leyenda !== false && series.length > 1, position: op.leyendaPos || "bottom", align: op.leyendaPos === "top" ? "end" : "center", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 14, color: "#b4c2d4" } },
-        tooltip: { backgroundColor: "#1a1e26", borderColor: "rgba(255,255,255,.1)", borderWidth: 1, padding: 10, callbacks: { label: (c) => ` ${c.dataset.label}: ${miles(c.parsed.y)}` } } },
+        tooltip: { backgroundColor: "#1d2027", borderColor: "rgba(255,255,255,.12)", borderWidth: 1, padding: 12, cornerRadius: 12, titleFont: { family: "Space Grotesk", weight: "700" }, callbacks: { label: (c) => ` ${c.dataset.label}: ${miles(c.parsed.y)}` } } },
       scales: { x: { ticks: op.horas ? { autoSkip: false, maxRotation: 0, callback: function (v, i) { const t = op.horas[i], tp = op.horas[i - 1]; if (t == null) return ""; const h = horaH(t); return i === 0 || (tp != null && horaH(tp) !== h) ? (op.cadaHoras && (+h.slice(0, 2)) % op.cadaHoras ? "" : h) : ""; } } : { maxTicksLimit: op.maxTicks || 12, maxRotation: 0, autoSkip: true }, grid: { display: false } },
-        y: { beginAtZero: true, ticks: { callback: (v) => K(v), maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,.04)" } } },
+        y: { beginAtZero: true, ticks: { callback: (v) => K(v), maxTicksLimit: 6 }, grid: { color: "rgba(255,255,255,.05)", drawTicks: false }, border: { display: false, dash: [3, 4] } } },
     },
   });
   graficos.push(g);
@@ -208,7 +208,7 @@ const etiquetasAfuera = {
   id: "etiquetasAfuera",
   afterDatasetsDraw(ch) {
     const meta = ch.getDatasetMeta(0), tot = ch.data.datasets[0].data.reduce((a, b) => a + b, 0), ctx = ch.ctx;
-    ctx.save(); ctx.font = "500 10.5px Inter, sans-serif"; ctx.fillStyle = "#b4c2d4"; ctx.strokeStyle = "rgba(156,163,175,.6)"; ctx.lineWidth = 1;
+    ctx.save(); ctx.font = "600 10.5px Manrope, sans-serif"; ctx.fillStyle = "#b4c2d4"; ctx.strokeStyle = "rgba(156,163,175,.6)"; ctx.lineWidth = 1;
     meta.data.forEach((arc, i) => {
       const v = ch.data.datasets[0].data[i]; if (!tot || v / tot < 0.025) return;
       const ang = (arc.startAngle + arc.endAngle) / 2, r = arc.outerRadius, cx = arc.x, cy = arc.y;
@@ -1054,7 +1054,7 @@ V.canal = async (cid) => {
     <div class="fila-h" id="fila-${tipo}"></div><a class="rojo ver-mas" data-tipo="${tipo}" style="display:inline-block;margin-top:8px;font-weight:700;font-size:12.5px;cursor:pointer">Ver más ${tipo.toLowerCase()} de ${nom(c)}</a></div>`).join("")}`;
 
   /* favorito y exportar */
-  $("#b-fav").onclick = () => { const on = S.alternarFav(cid); $("#b-fav").innerHTML = `${ic("star")} ${on ? "Quitar" : "Favorito"}`; $("#b-fav").classList.toggle("fav-on", on); };
+  $("#b-fav").onclick = () => { const on = S.alternarFav(cid); $("#b-fav").innerHTML = `${ic("star")}<span>${on ? "Siguiendo" : "Seguir"}</span>`; $("#b-fav").classList.toggle("fav-on", on); };
   let datosExp = [];
   $("#b-exp").onclick = () => { const csv = "fecha,espectadores\n" + datosExp.map((r) => r.join(",")).join("\n"); const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const el = document.createElement("a"); el.href = u; el.download = `${(c.nombre || cid).replace(/[^\w]+/g, "_")}_espectadores.csv`; el.click(); };
   /* pestañas de la derecha */
@@ -1304,8 +1304,63 @@ V.multi = async () => {
   if (serie.length) grafLineas("g-multi", serie.map((p) => horaDe(p[0])), [{ nombre: "YouTube", datos: serie.map((p) => p[1]), color: "#38bdf8" }, { nombre: "Twitch", datos: serie.map((p) => p[2]), color: "#a970ff" }, { nombre: "Kick", datos: serie.map((p) => p[3]), color: "#53fc18" }], { maxTicks: 12 });
 };
 
+/* ---------------- Ranking público mensual (vistas ganadas en YouTube) */
+const URL_PUBLICA = "https://jro-ar.github.io/livedata-ar/";
+V.ranking = async (pais, cat, per) => {
+  const [idx, can, paisesN] = await Promise.all([cargar("rankings/indice.json", 30), D.canales(), D.paises()]);
+  if (!idx || !idx.periodos?.length || !can) return sinDatos("El ranking se calcula una vez por hora con las estadísticas de YouTube.");
+  pais = pais || S.pais || "AR"; cat = decodeURIComponent(cat || "todas");
+  const meses = idx.periodos.filter((x) => /^\d{4}-\d{2}$/.test(x.clave));
+  per = per || (meses[0]?.clave || "semana");
+  const R = await cargar(`rankings/${per}.json`, 30);
+  if (!R) return sinDatos();
+  const fila = (cid, x) => ({ cid, v: x[0], vp: x[1], c: can[cid] });
+  const todos = Object.entries(R.c).map(([cid, x]) => fila(cid, x)).filter((f) => f.c);
+  const glob = todos.slice().sort((a, b) => b.v - a.v); const gpos = {}; glob.forEach((f, i) => (gpos[f.cid] = i + 1));
+  const globP = todos.filter((f) => f.vp > 0).sort((a, b) => b.vp - a.vp); const gposP = {}; globP.forEach((f, i) => (gposP[f.cid] = i + 1));
+  const enPaisF = todos.filter((f) => pais === "GL" || f.c.pais === pais);
+  const cuentaCat = {}; enPaisF.forEach((f) => (cuentaCat[f.c.cat] = (cuentaCat[f.c.cat] || 0) + 1));
+  const lista = enPaisF.filter((f) => cat === "todas" || f.c.cat === cat).sort((a, b) => b.v - a.v);
+  const prevOrden = lista.filter((f) => f.vp > 0).slice().sort((a, b) => b.vp - a.vp); const posP = {}; prevOrden.forEach((f, i) => (posP[f.cid] = i + 1));
+  const hayPrev = !!R.prev_desde;
+  const paises = Object.entries(paisesN || {}).filter(([k]) => todos.some((f) => f.c.pais === k)).sort((a, b) => a[1].localeCompare(b[1]));
+  const nombrePais = pais === "GL" ? "Global" : (paisesN || {})[pais] || pais;
+  const titulo = `Ranking de YouTube · ${nombrePais}${cat !== "todas" ? " · " + cat : ""} · ${R.nombre}`;
+  const enlace = `${URL_PUBLICA}#/ranking/${pais}/${encodeURIComponent(cat)}/${per}`;
+  const cambio = (f, i) => { if (!hayPrev) return ""; const p = posP[f.cid]; if (!p) return '<span class="pos-n">nuevo</span>'; const d = p - (i + 1); return d > 0 ? `<span class="pos-s">▲ ${d}</span>` : d < 0 ? `<span class="pos-b">▼ ${-d}</span>` : '<span class="pos-i">=</span>'; };
+  const varp = (f) => (f.vp ? Math.round(((f.v - f.vp) / f.vp) * 100) : null);
+  const parcial = R.desde && R.hasta && (new Date(R.hasta) - new Date(R.desde)) / 864e5 < (per === "semana" ? 7 : per === "d30" ? 30 : 27);
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">Ranking público · gratis</div><h1>Los canales de YouTube más vistos</h1>
+    <p>Cuántas vistas sumó cada canal en el período, cuánto creció contra el período anterior y cómo cambió su puesto.</p></div>
+  <div class="rk-filtros">
+    <span class="select"><select id="rk-pais"><option value="GL" ${pais === "GL" ? "selected" : ""}>🌎 Global</option>${paises.map(([k, n]) => `<option value="${k}" ${k === pais ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></span>
+    <span class="select"><select id="rk-cat"><option value="todas">Todas las categorías (${enPaisF.length})</option>${Object.entries(cuentaCat).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<option value="${esc(k)}" ${k === cat ? "selected" : ""}>${esc(k)} (${n})</option>`).join("")}</select></span>
+    <span class="select"><select id="rk-per">${idx.periodos.map((x) => `<option value="${x.clave}" ${x.clave === per ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select></span>
+    <div class="rk-acc"><button class="btn gris" id="rk-pdf">⤓ PDF</button><a class="btn gris" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(titulo + " " + enlace)}">WhatsApp</a><a class="btn gris" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(titulo)}&url=${encodeURIComponent(enlace)}">X</a><a class="btn gris" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(enlace)}">Facebook</a><button class="btn gris" id="rk-copiar">🔗 Copiar link</button></div>
+  </div>
+  <div class="rk-periodo">${esc(titulo)} <span class="muted">· del ${fechaCorta(R.desde)} al ${fechaCorta(R.hasta)}${parcial ? " · período parcial: medimos desde el " + fechaCorta(R.desde) : ""}</span></div>
+  <div class="card rk-tabla"><table class="standings"><thead><tr><th>#</th><th>Canal</th><th class="n">Vistas</th><th class="n">${hayPrev ? "vs anterior" : ""}</th><th class="n">Puesto</th><th class="n ocultar-movil">Global</th></tr></thead><tbody>
+    ${lista.slice(0, 100).map((f, i) => { const vp = varp(f); return `<tr onclick="location.hash='#/canal/${f.cid}'"><td class="rk-pos">${i + 1}</td>
+      <td><span class="celda-canal">${av(f.c, "av36")}<span>${nom(f.c)}<small>${f.c.handle ? "@" + esc(f.c.handle.replace(/^@/, "")) + " · " : ""}${bandera(f.c.pais, "f14")} ${esc(f.c.cat || "")}</small></span></span></td>
+      <td class="n"><b>${K(f.v)}</b></td><td class="n">${vp == null ? "" : `<span class="pill ${vp >= 0 ? "sube" : "baja"}">${vp >= 0 ? "+" : ""}${vp}%</span>`}</td><td class="n">${cambio(f, i)}</td>
+      <td class="n ocultar-movil muted">#${gpos[f.cid]}${hayPrev && gposP[f.cid] && gposP[f.cid] !== gpos[f.cid] ? ` <small>(${gposP[f.cid] > gpos[f.cid] ? "+" : ""}${gposP[f.cid] - gpos[f.cid]})</small>` : ""}</td></tr>`; }).join("") || '<tr><td colspan="6" class="vacio">Sin canales para este filtro</td></tr>'}
+  </tbody></table></div>
+  <div class="card mt metodo"><h3>Cómo se mide</h3>
+    <p><b>Vistas</b> = cuántas reproducciones nuevas sumó el canal en YouTube durante el período (videos, vivos y shorts). Se calcula restando el total de vistas públicas del canal al final del período menos el total al inicio.</p>
+    <p><b>vs anterior</b> = cuánto más o menos vistas sumó comparado con el período anterior de igual duración. <b>Puesto</b> = cuántos lugares subió (▲) o bajó (▼) en este mismo ranking. <b>Global</b> = su lugar entre todos los canales que medimos en ${idx.periodos.length ? "los 16 países" : "todos los países"}.</p>
+    <p>Datos públicos de YouTube tomados varias veces por día. Podés citar este ranking mencionando la fuente.</p></div>`;
+  const ir = (p, c, r) => (location.hash = `#/ranking/${p}/${encodeURIComponent(c)}/${r}`);
+  $("#rk-pais").onchange = (e) => ir(e.target.value, "todas", per);
+  $("#rk-cat").onchange = (e) => ir(pais, e.target.value, per);
+  $("#rk-per").onchange = (e) => ir(pais, cat, e.target.value);
+  $("#rk-pdf").onclick = () => window.print();
+  $("#rk-copiar").onclick = async () => { try { await navigator.clipboard.writeText(enlace); aviso("Link copiado"); } catch { aviso(enlace); } };
+  document.title = titulo;
+};
+
 async function ruta() {
-  limpiarGraficos(); clearInterval(pzTimer);
+  limpiarGraficos(); clearInterval(pzTimer); document.title = "vivosAR - Panel";
   $$(".modal-fondo,.pop-barra").forEach((x) => x.remove());
   const [r, arg, arg2] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
   $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));

@@ -553,8 +553,47 @@ def generar_derivados(canales):
             "pico_vivo7": [{"vid": f["vid"], "cid": f["cid"], "titulo": f["titulo"], "v": f["pico"]} for f in pico7],
             "vivo_largo": largos[:5], "mas_vivos30": [{"cid": c, "v": n} for c, n in sorted(cuenta.items(), key=lambda x: -x[1])[:5]],
             "salto": salto[:5], "short7": sh})
+    try: generar_rankings(st, ult)
+    except Exception: traceback.print_exc()
     log("derivados listos")
 
+
+
+# ---------------------------------------------------------------- ranking publico (vistas ganadas por periodo)
+MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
+def generar_rankings(st, ult):
+    """Vistas ganadas por cada canal en la semana, los 30 dias y cada mes, con el periodo anterior para comparar."""
+    if len(ult) < 2: return
+    def en_o_antes(f): c = [x for x in ult if x <= f]; return c[-1] if c else None
+    def en_o_despues(f): c = [x for x in ult if x >= f]; return c[0] if c else None
+    def ganado(a, b):
+        if not a or not b or a >= b: return {}
+        A, B = st[a], st[b]; out = {}
+        for cid, x in B.items():
+            y = A.get(cid)
+            if y and x.get("vistas") is not None and y.get("vistas") is not None:
+                out[cid] = max(0, x["vistas"] - y["vistas"])
+        return out
+    d = lambda f, n: (datetime.strptime(f, "%Y-%m-%d") + timedelta(days=n)).strftime("%Y-%m-%d")
+    fin = ult[-1]; periodos = []
+    def armar(clave, nombre, a, b, pa, pb):
+        cur, prev = ganado(a, b), ganado(pa, pb)
+        c = {cid: [v, prev.get(cid)] for cid, v in cur.items() if v > 0}
+        escribir(f"rankings/{clave}.json", {"clave": clave, "nombre": nombre, "desde": a, "hasta": b, "prev_desde": pa if prev else None, "prev_hasta": pb if prev else None, "c": c})
+        periodos.append({"clave": clave, "nombre": nombre, "desde": a, "hasta": b, "dias": (datetime.strptime(b, "%Y-%m-%d") - datetime.strptime(a, "%Y-%m-%d")).days})
+    for clave, nombre, n in (("semana", "Últimos 7 días", 7), ("d30", "Últimos 30 días", 30)):
+        a = en_o_antes(d(fin, -n)) or ult[0]
+        pa = en_o_antes(d(a, -n)); armar(clave, nombre, a, fin, pa, a if pa else None)
+    meses = sorted({f[:7] for f in ult}, reverse=True)
+    for m in meses:
+        y, mm = int(m[:4]), int(m[5:])
+        ini = f"{m}-01"; sig = f"{y + (mm == 12)}-{(mm % 12) + 1:02d}-01"
+        a = en_o_antes(ini) or en_o_despues(ini); b = en_o_antes(sig)
+        if not a or not b or a >= b: continue
+        ant = f"{y - (mm == 1)}-{((mm - 2) % 12) + 1:02d}-01"
+        pa = en_o_antes(ant); pb = a if pa and pa < a else None
+        armar(m, f"{MESES[mm - 1]} {y}" + ("" if b >= d(sig, -1) else " (en curso)"), a, b, pa, pb)
+    escribir("rankings/indice.json", {"generado": tmin_ahora(), "periodos": periodos})
 
 # ---------------------------------------------------------------- programas y audiencia acumulada
 _QUITAR = re.compile(r"\[?\(?\b(en vivo|en directo|live|ao vivo|envivo)\b\)?\]?", re.I)

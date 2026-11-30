@@ -783,3 +783,80 @@ html,body{background:var(--bg-body);font-size:14.5px}
 @media print{#marcadores,#tabbar{display:none!important}}
 .baja{color:#ff6b7a}
 .m-num i.baja{color:#ff6b7a}
+/* ranking publico */
+.rk-cab{margin-bottom:16px}
+.rk-cab h1{margin:4px 0 6px;font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1.05}
+.rk-cab p{margin:0;color:var(--t2);max-width:640px}
+.rk-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.rk-acc{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.rk-acc .btn{padding:7px 12px;font-size:12.5px}
+.rk-periodo{font-weight:800;margin:6px 0 12px;font-size:14px}
+.rk-tabla{padding:6px 8px}
+.rk-pos{font-weight:900;font-size:18px;color:var(--t3);width:34px}
+.pos-s{color:var(--verde);font-weight:800;font-size:12.5px}
+.pos-b{color:#ff6b7a;font-weight:800;font-size:12.5px}
+.pos-i{color:var(--t3);font-weight:800}
+.pos-n{color:var(--primary);font-weight:800;font-size:11.5px;text-transform:uppercase}
+.f14{width:14px;height:10px;vertical-align:-1px}
+.metodo p{color:var(--t2);font-size:13px;line-height:1.55;margin:8px 0 0}
+@media (max-width:760px){.rk-cab h1{font-size:27px}.rk-acc{margin-left:0}.standings td,.standings th{padding:8px 5px}}
+@media print{.rk-filtros{display:none!important}.rk-cab p{color:#333}.standings td{border-color:#ddd}}
+/* ficha de canal (perfil tipo jugador) */
+.av96{width:96px;height:96px}
+.ficha{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--borde);background:var(--card);margin-bottom:16px}
+.ficha-fondo{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.4);opacity:.45}
+.ficha::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,.1),rgba(10,11,14,.85) 70%,var(--card));z-index:0}
+.ficha-cont{position:relative;z-index:1;padding:22px 22px 10px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.ficha-id{display:flex;align-items:center;gap:16px;min-width:0;flex:1}
+.ficha-id .avatar{border:3px solid rgba(255,255,255,.9);flex:none}
+.ficha-et{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12.5px;font-weight:700}
+.ficha h1{margin:4px 0;font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1.05;display:flex;align-items:center;gap:8px}
+.ficha-vivo{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:560px}
+.ficha-vivo b{color:var(--primary);font-size:18px}
+.ficha-acc{display:flex;gap:8px;flex-wrap:wrap}
+.acc{display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:9px 12px;min-width:66px;color:var(--t1);font-size:11px;font-weight:700;cursor:pointer}
+.acc:hover{background:rgba(255,255,255,.14)}
+.acc svg{width:19px;height:19px}
+.acc.fav-on{background:rgba(245,158,11,.18);color:#fbbf24}
+.acc.fav-on svg{fill:currentColor}
+.ficha-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--borde)}
+.ficha-stats>div{padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ficha-stats>div+div{border-left:1px solid var(--borde)}
+.ficha-stats span{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--t3)}
+.ficha-stats b{font-size:26px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ficha-stats small{color:var(--t3);font-size:11.5px}
+.ficha-stats .clic{cursor:pointer}
+.ficha-stats .clic:hover{background:rgba(255,255,255,.03)}
+/* menú: mosaico de accesos */
+#menu{width:380px;right:-400px;padding:10px 14px 30px}
+#menu .grupo{padding:14px 4px 8px}
+.mosaico{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mosaico a{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;background:var(--card);border:1px solid var(--borde);border-radius:14px!important;padding:11px 10px!important;margin:0!important;font-size:12px!important;font-weight:700!important;color:var(--t1)!important;min-height:78px;line-height:1.2}
+.mosaico a:hover{background:var(--card2)}
+.mosaico a.activo{border-color:var(--primary);background:rgba(56,189,248,.08)}
+.mi{width:30px;height:30px;border-radius:9px;background:rgba(56,189,248,.14);color:var(--primary);display:grid;place-items:center}
+.mi svg{width:17px;height:17px}
+@media (max-width:900px){
+  /* barra flotante tipo cápsula */
+  #tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:62px;padding:0 6px;border-radius:22px;border:1px solid var(--borde2);box-shadow:0 10px 30px rgba(0,0,0,.5);background:rgba(22,24,30,.88)}
+  #tabbar a{gap:3px;font-size:10px}
+  #tabbar a svg{width:21px;height:21px}
+  #tabbar a.activo{color:var(--primary)}
+  #tabbar .tb-centro{flex:none;width:52px;height:52px;margin:0 4px;border-radius:17px;background:var(--primary);color:#06121f!important;align-self:center}
+  #tabbar .tb-centro svg{width:22px;height:22px;color:#06121f!important}
+  #menu{width:100%;right:-100%;top:auto;bottom:0;height:86vh;border-radius:24px 24px 0 0;border-left:0;border-top:1px solid var(--borde2);transition:right 0s,transform .28s;transform:translateY(100%)}
+  #menu.abierto{right:0;transform:translateY(0)}
+  .ficha-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ficha-stats>div:nth-child(odd){border-left:0}
+  .ficha-stats>div{border-top:1px solid var(--borde)}
+  .ficha h1{font-size:27px}
+  .ficha-id .avatar{width:72px;height:72px}
+  .ficha-cont{padding:18px 14px 10px}
+  .acc{min-width:0;flex:1;padding:9px 4px}
+  .ficha-acc{width:100%}
+}
+/* tipografía propia: Manrope (textos) + Space Grotesk (títulos y números) */
+:root{--font:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--disp:"Space Grotesk","Manrope",system-ui,sans-serif}
+html,body,button,select,input{font-family:var(--font)}
+h1,h2,h3,.logo,.m-num,.stat b,.d-num,.d-nom,.s-num,.lv,.ficha h1,.ficha-stats b,.rk-pos,.cifras b,.kpi .num,.num,.fila-rk .v,.fila-rk .n,.fila-asc .g,.fila-od b,.medio .l1 span,.pp-prog .nums b,.cifra-pral,.vv,.lider-card .lv,.standings b,.hoy-cab h1,.sec-cab h2,.rk-cab h1,.informe h1,.informe h2,.logo-inf{font-family:var(--disp);font-stretch:100%}
+h1,.hoy-cab h1,.rk-cab h1,.ficha h1,.d-num,.stat b{letter-spacing:-.035em}
