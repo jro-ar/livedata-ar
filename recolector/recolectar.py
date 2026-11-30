@@ -22,6 +22,9 @@ FINALIZADOS_MAX = 4000
 TICK_MIN = 2            # actualizacion rapida (Argentina)
 MUESTRA_MIN = 10        # muestra completa
 RECIENTE_HORAS = 12
+NTFY = "https://ntfy.sh"
+TOPICO_CFG = "vivosar-cfg-904bb5d3cd2b"      # la app publica aca la lista de favoritos y que avisos quiere
+TOPICO_ALERTAS = "vivosar-377c0f4512c7"      # el celular de Jorge (app ntfy) escucha este tema
 MAX_CANALES_PAIS = 45   # canales seguidos por pais (fuera de Argentina)
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 CLIENTE = {"clientName": "WEB", "clientVersion": "2.20251120.01.00", "hl": "en", "gl": "AR", "timeZone": "America/Argentina/Buenos_Aires"}
@@ -431,7 +434,7 @@ def actualizar_estadisticas(canales, hoy, solo=None):
                 if v["vistas"] is not None: h[hoy] = v["vistas"]
                 v["h"] = dict(sorted(h.items())[-35:])
                 videos[v["vid"]] = v
-    lim = fecha(ahora_ar() - timedelta(days=40))
+    lim = fecha(ahora_ar() - timedelta(days=95))
     videos = {k: v for k, v in videos.items() if (v.get("publicado") or "")[:10] >= lim and v["cid"] in canales}
     escribir("videos.json", videos)
     idx = sorted(f[:-5] for f in os.listdir(os.path.join(DATOS, "stats")) if f.endswith(".json"))
@@ -471,7 +474,16 @@ def generar_derivados(canales):
         rec = sorted(vs, key=lambda v: v.get("publicado") or "", reverse=True)[:20]
         tv = sorted([v for v in vs if not v.get("short")], key=lambda v: -(v.get("vistas") or 0))[:12]
         ts = sorted([v for v in vs if v.get("short")], key=lambda v: -(v.get("vistas") or 0))[:12]
-        escribir(f"canal/{cid}.json", {"serie": serie, "recientes": [_min_v(v) for v in rec], "top_videos": [_min_v(v) for v in tv], "top_shorts": [_min_v(v) for v in ts]})
+        def cong(v):
+            x = _min_v(v); h = v.get("h", {})
+            for d in (7, 30):
+                if (v.get("publicado") or "") >= (ahora - timedelta(days=d)).isoformat(): x[f"g{d}"] = v.get("vistas") or 0
+                else:
+                    base = [k for k in sorted(h) if k <= hace(d)]
+                    x[f"g{d}"] = (v.get("vistas") or 0) - h[base[-1]] if base else None
+            return x
+        todos = sorted(vs, key=lambda v: v.get("publicado") or "", reverse=True)[:120]
+        escribir(f"canal/{cid}.json", {"serie": serie, "recientes": [_min_v(v) for v in rec], "top_videos": [_min_v(v) for v in tv], "top_shorts": [_min_v(v) for v in ts], "videos": [cong(v) for v in todos]})
     # videos destacados por pais
     grupos = {}
     for v in videos.values():
@@ -479,13 +491,14 @@ def generar_derivados(canales):
         if not p: continue
         x = _min_v(v); x["g7"] = gan7(v)
         grupos.setdefault(p, []).append(x); grupos.setdefault("GL", []).append(x)
-    l1 = (ahora - timedelta(days=1)).isoformat(); l30 = (ahora - timedelta(days=30)).isoformat()
+    l1 = (ahora - timedelta(days=1)).isoformat(); l30 = (ahora - timedelta(days=30)).isoformat(); l90 = (ahora - timedelta(days=90)).isoformat()
     for p, lst in grupos.items():
         top = lambda lim, n: sorted([x for x in lst if (x["publicado"] or "") >= lim], key=lambda x: -(x["vistas"] or 0))[:n]
         escribir(f"videos_top/{p}.json", {
             "explotando": sorted([x for x in lst if not x["short"] and (x["g7"] or 0) > 0], key=lambda x: -x["g7"])[:30],
             "shorts": sorted([x for x in lst if x["short"] and (x["g7"] or 0) > 0], key=lambda x: -x["g7"])[:30],
-            "d1": top(l1, 150), "d7": top(lim7, 200), "d30": top(l30, 250)})
+            "d1": top(l1, 150), "d7": top(lim7, 200), "d30": top(l30, 250), "d90": top(l90, 250),
+            "rec": sorted(lst, key=lambda x: x["publicado"] or "", reverse=True)[:250]})
     # podios por pais
     def dif(a, b, cid, k):
         if not a or not b or a is b: return None
@@ -528,6 +541,87 @@ def generar_derivados(canales):
             "vivo_largo": largos[:5], "mas_vivos30": [{"cid": c, "v": n} for c, n in sorted(cuenta.items(), key=lambda x: -x[1])[:5]],
             "salto": salto[:5], "short7": sh})
     log("derivados listos")
+
+# ---------------------------------------------------------------- alertas (avisos al celular)
+def leer_config_alertas():
+    """La app publica la configuracion (favoritos y tipos de aviso) en un tema de ntfy; aca se guarda la ultima."""
+    cfg = leer("notif_config.json", None)
+    try:
+        txt = http(f"{NTFY}/{TOPICO_CFG}/json?poll=1&since=all", intentos=2, timeout=15)
+        ult = None
+        for linea in txt.splitlines():
+            try:
+                m = json.loads(linea)
+                if m.get("event") == "message": ult = m
+            except Exception: pass
+        if ult:
+            nuevo = json.loads(ult["message"])
+            nuevo["_t"] = ult.get("time")
+            if not cfg or (nuevo.get("_t") or 0) >= (cfg.get("_t") or 0):
+                cfg = nuevo; escribir("notif_config.json", cfg)
+    except Exception:
+        pass
+    return cfg or {}
+
+def publicar_alerta(titulo, cuerpo, url, etiqueta):
+    try:
+        datos = json.dumps({"topic": TOPICO_ALERTAS, "title": titulo, "message": cuerpo, "tags": [etiqueta], "click": url}).encode("utf-8")
+        req = urllib.request.Request(NTFY, data=datos, method="POST", headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=15).read()
+    except Exception as e:
+        log("no se pudo avisar:", e)
+
+def revisar_alertas(canales, activos, t):
+    cfg = leer_config_alertas()
+    favs = set(cfg.get("favs") or [])
+    tipos = cfg.get("tipos") or {"ascenso": True, "record": True, "recien": True, "mg": True}
+    solo1 = bool(cfg.get("solo1"))
+    records = leer("records.json", {})
+    estado = leer("alertas_estado.json", {})
+    hist = leer("alertas.json", [])
+    vivos = [a for a in activos.values() if t - a.get("ult", 0) <= MUESTRA_MIN + 1 and canales.get(a["cid"])]
+    pc = {}
+    for a in vivos: pc[a["cid"]] = pc.get(a["cid"], 0) + a.get("viewers", 0)
+    eventos = []
+    asc = []
+    for a in vivos:
+        s = a.get("serie", [])
+        base = min(s, key=lambda p: abs(p[0] - (t - 60))) if s else None
+        if base and abs(base[0] - (t - 60)) <= 12:
+            g = a["viewers"] - base[1]
+            if g >= 1000 and base[1] and g / base[1] >= 0.25: asc.append((g, a))
+    asc.sort(key=lambda x: -x[0])
+    for i, (g, a) in enumerate(asc):
+        eventos.append(("ascenso", a, i == 0, f"🔥 {canales[a['cid']]['nombre']} en ascenso", f"+{g:,} espectadores en la última hora ({a['viewers']:,} ahora)".replace(",", ".")))
+    mgl = []
+    for a in vivos:
+        ms = a.get("mg_serie", [])
+        if len(ms) >= 2 and ms[-1][1] - ms[0][1] >= 300: mgl.append((ms[-1][1] - ms[0][1], a))
+    mgl.sort(key=lambda x: -x[0])
+    for i, (g, a) in enumerate(mgl):
+        eventos.append(("mg", a, i == 0, f"❤️ {canales[a['cid']]['nombre']}: MG al rojo", f"+{g:,} me gusta en 2 horas".replace(",", ".")))
+    for a in sorted(vivos, key=lambda x: -x.get("viewers", 0)):
+        if t - a.get("visto", t) <= 20 and t - a.get("ini", t) <= 30:
+            eventos.append(("recien", a, True, f"⚡ {canales[a['cid']]['nombre']} salió en vivo", f"{a['titulo']} · {a['viewers']:,} espectadores".replace(",", ".")))
+    carpeta_ar = os.path.join(DATOS, "dia", "AR")
+    hay_historia = os.path.isdir(carpeta_ar) and len(os.listdir(carpeta_ar)) >= 4
+    for cid, n in (pc.items() if hay_historia else []):
+        r = records.get(cid, 0)
+        if r >= 1000 and n >= 0.9 * r:
+            a = max((x for x in vivos if x["cid"] == cid), key=lambda x: x["viewers"])
+            eventos.append(("record", a, True, f"🏆 {canales[cid]['nombre']} cerca de su récord", f"{n:,} espectadores ({round(n * 100 / r)}% de su máximo)".replace(",", ".")))
+    for tipo, a, es1, titulo, cuerpo in eventos:
+        cid = a["cid"]
+        if cid not in favs or not tipos.get(tipo, True) or (solo1 and not es1): continue
+        clave = f"{cid}:{tipo}"
+        if t - estado.get(clave, 0) < 360: continue          # como mucho un aviso de cada tipo cada 6 horas por canal
+        estado[clave] = t
+        url = f"https://jro-ar.github.io/livedata-ar/#/canal/{cid}"
+        publicar_alerta(titulo, cuerpo, url, {"ascenso": "fire", "mg": "heart", "recien": "zap", "record": "trophy"}[tipo])
+        hist.insert(0, {"t": t, "tipo": tipo, "cid": cid, "vid": a["vid"], "titulo": titulo, "cuerpo": cuerpo})
+        log("aviso:", titulo)
+    escribir("alertas_estado.json", {k: v for k, v in estado.items() if t - v < 1440})
+    escribir("alertas.json", hist[:300])
 
 # ---------------------------------------------------------------- muestras
 def escanear(canales, solo_ar=False):
@@ -710,7 +804,7 @@ def guardar_rapido(canales, activos, t):
         else: rec["c"][cid] = vals
     escribir("reciente_AR.json", rec)
 
-def guardar_muestra(canales, vivos, t):
+def guardar_muestra(canales, vivos, t, activos=None):
     """Guarda la muestra de 10 minutos por pais: dia, totales, resumen, mapa de calor."""
     hoy = fecha(datetime.fromtimestamp(t * 60, AR))
     for p in PAISES:
@@ -722,7 +816,8 @@ def guardar_muestra(canales, vivos, t):
             d[v["vid"]] = v["viewers"]
             m = dia["vids"].setdefault(v["vid"], {"cid": v["cid"], "titulo": v["titulo"]})
             m["titulo"] = v["titulo"] or m.get("titulo")
-        dia["m"].append({"t": t, "d": d})
+        g = {v["vid"]: activos[v["vid"]]["mg"] for v in vp if activos and activos.get(v["vid"], {}).get("mg") is not None}
+        dia["m"].append({"t": t, "d": d, **({"g": g} if g else {})})
         escribir(f"dia/{p}/{hoy}.json", dia)
         tot = leer(f"totales/{p}.json", {})
         tot[hoy] = [[s["t"], sum(s["d"].values())] for s in dia["m"]]
@@ -832,8 +927,10 @@ def vuelta_completa(canales):
     try: actualizar_megustas(activos, canales, t)
     except Exception: traceback.print_exc()
     escribir("activos.json", activos)
-    guardar_muestra(canales, vivos, t)
+    guardar_muestra(canales, vivos, t, activos)
     guardar_rapido(canales, activos, t)
+    try: revisar_alertas(canales, activos, t)
+    except Exception: traceback.print_exc()
 
 def vuelta_rapida(canales):
     t = tmin_ahora()
