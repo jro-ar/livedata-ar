@@ -647,6 +647,10 @@ def generar_programas_y_audiencia(canales):
             lst.sort(key=lambda a: -a["hv"])
             out[nombre] = lst[:150]
         escribir(f"programas/{p}.json", out)
+        try: generar_invitados(sesiones, canales)
+        except Exception: traceback.print_exc()
+        try: generar_pronostico(canales)
+        except Exception: traceback.print_exc()
         # audiencia acumulada (horas vistas, promedio, minutos al aire) por periodo
         res = leer(f"resumen/{p}.json", {})
         hoy = ahora.date()
@@ -835,6 +839,69 @@ def detectar_momentos(canales, activos, t):
             mom.insert(0, {"vid": a["vid"], "cid": a["cid"], "p": canales.get(a["cid"], {}).get("pais"), "t": t, "t0": t0, "de": base, "a": ahora_v,
                            "ini": a.get("ini"), "titulo": a.get("titulo")})
     escribir("momentos.json", mom[:400])
+
+
+# ---------------------------------------------------------------- invitados y pronostico de pico
+_NO_INVITADO = re.compile(r"^(invitados?|amigos|la banda|todos|el equipo|ustedes|vos|la gente|sorpresas?|m[aá]s|y m[aá]s|muchos m[aá]s|varios|el pibe|la previa|en vivo|live|hoy)$", re.I)
+def invitados_de(titulo):
+    t = unicodedata.normalize("NFC", titulo or "")
+    m = re.search(r"\b(?:con|junto a|invitad[oa]s?:?|ft\.?|feat\.?)\s+(.+)", t, re.I)
+    if not m: return []
+    resto = re.split(r"\s[|•\-–]\s|\||•|#|\(|\[|!|\?|¿|¡", m.group(1))[0]
+    out = []
+    for p in re.split(r",|\s+y\s+|\s+e\s+|&|\+|/", resto):
+        p = re.sub(r"[^\w\sáéíóúñüÁÉÍÓÚÑÜ.'-]", "", p).strip(" .-'")
+        p = re.sub(r"\b(en vivo|live)\b", "", p, flags=re.I).strip()
+        if not (3 <= len(p) <= 32) or len(p.split()) > 4 or _NO_INVITADO.match(p) or re.fullmatch(r"[\d\s]+", p): continue
+        out.append(" ".join(w if w.isupper() and len(w) <= 3 else w.capitalize() for w in p.split()))
+    return out[:8]
+
+def generar_invitados(sesiones, canales):
+    t = tmin_ahora()
+    sesiones = [s for s in sesiones if s.get("dur", 0) >= 20 and s.get("dur", 0) <= 720 and s["fin"] >= t - 30 * 1440]
+    por_prog = {}
+    for s in sesiones:
+        k = (s["cid"], nombre_programa(s.get("titulo")))
+        por_prog.setdefault(k, []).append(s)
+    ag = {}
+    for (cid, prog), ss in por_prog.items():
+        cuenta = {}
+        for s in ss:
+            for n in set(invitados_de(s.get("titulo"))): cuenta[n] = cuenta.get(n, 0) + 1
+        for s in ss:
+            for n in set(invitados_de(s.get("titulo"))):
+                rol = "conductor" if len(ss) >= 3 and cuenta[n] / len(ss) >= 0.6 else "invitado"
+                a = ag.setdefault((n.lower(), rol), {"n": n, "rol": rol, "apar": 0, "prom": 0, "pico": 0, "can": {}, "vid": None, "ult": 0})
+                a["apar"] += 1; a["prom"] += s.get("prom") or 0
+                if (s.get("pico") or 0) > a["pico"]: a["pico"] = s["pico"]; a["vid"] = s["vid"]
+                a["can"][cid] = a["can"].get(cid, 0) + 1; a["ult"] = max(a["ult"], s["fin"])
+    out = {"invitados": [], "conductores": []}
+    for a in ag.values():
+        a["prom"] = round(a["prom"] / a["apar"])
+        out["invitados" if a["rol"] == "invitado" else "conductores"].append(a)
+    for k in out: out[k] = sorted(out[k], key=lambda a: -a["prom"])[:150]
+    escribir("invitados/AR.json", out)
+
+def generar_pronostico(canales):
+    """Por canal: pico y hora del pico de cada dia (ultimos 21 dias), para estimar el de hoy."""
+    carpeta = os.path.join(DATOS, "dia", "AR")
+    if not os.path.isdir(carpeta): return
+    fs = sorted(f for f in os.listdir(carpeta) if f.endswith(".json"))[-21:]
+    out = {}
+    for f in fs:
+        d = leer(f"dia/AR/{f}", {}); vids = d.get("vids", {})
+        mx = {}
+        for m in d.get("m", []):
+            pc = {}
+            for vid, v in m.get("d", {}).items():
+                cid = (vids.get(vid) or {}).get("cid")
+                if cid: pc[cid] = pc.get(cid, 0) + v
+            for cid, v in pc.items():
+                if v > mx.get(cid, (0, 0))[0]: mx[cid] = (v, m["t"])
+        for cid, (v, tt) in mx.items():
+            if v >= 500 and canales.get(cid, {}).get("pais") == "AR":
+                hora = datetime.fromtimestamp(tt * 60, AR); out.setdefault(cid, []).append([f[:-5], v, hora.hour + hora.minute / 60])
+    escribir("pronostico/AR.json", out)
 
 # ---------------------------------------------------------------- alertas (avisos al celular)
 def leer_config_alertas():

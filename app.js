@@ -47,9 +47,9 @@ const IC = {
 const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${IC[n] || ""}</svg>`;
 
 const MENU = [
-  ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["momentos", "Momentos de pico", "bolt"], ["pizarra", "Multipantalla", "board"], ["multi", "YouTube, Twitch y Kick", "globe"]]],
-  ["Rankings", [["ranking", "Ranking mensual", "podium"], ["programas", "Programas", "tv"], ["audiencia", "Horas vistas", "clock"], ["podios", "Récords", "flame"], ["tendencias", "En alza", "trend"], ["vistas", "Más vistas", "eye"], ["suscriptores", "Más suscriptores", "userplus"], ["videos", "Más videos", "video"]]],
-  ["Inteligencia", [["real", "Audiencia real", "shield"], ["marcas", "Radar de marcas", "tag"], ["politica", "Política en el stream", "landmark"], ["comparar", "Cara a cara", "bars"], ["categorias", "Categorías", "cats"], ["contenido", "Videos y shorts", "film"], ["finalizados", "Archivo de vivos", "tv"], ["explorar", "Mapa del mundo", "compass"]]],
+  ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["momentos", "Momentos de pico", "bolt"], ["duelo", "Duelo en vivo", "bars"], ["pizarra", "Multipantalla", "board"], ["multi", "YouTube, Twitch y Kick", "globe"]]],
+  ["Rankings", [["ranking", "Ranking mensual", "podium"], ["programas", "Programas", "tv"], ["audiencia", "Horas vistas", "clock"], ["franjas", "Ganador de cada hora", "clock"], ["invitados", "Invitados", "users"], ["podios", "Récords", "flame"], ["tendencias", "En alza", "trend"], ["vistas", "Más vistas", "eye"], ["suscriptores", "Más suscriptores", "userplus"], ["videos", "Más videos", "video"]]],
+  ["Inteligencia", [["real", "Audiencia real", "shield"], ["pronostico", "Pronóstico de pico", "trend"], ["marcas", "Radar de marcas", "tag"], ["politica", "Política en el stream", "landmark"], ["comparar", "Cara a cara", "bars"], ["categorias", "Categorías", "cats"], ["contenido", "Videos y shorts", "film"], ["finalizados", "Archivo de vivos", "tv"], ["explorar", "Mapa del mundo", "compass"]]],
   ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"]]],
   ["Mío", [["favoritos", "Mis canales", "star"], ["notificaciones", "Alertas", "bell"], ["perfil", "Mi perfil", "user"]]],
 ];
@@ -1543,6 +1543,113 @@ V.placas = async (tipo) => {
   $("#p-bajar").onclick = async () => { const b = await archivo(); const u = URL.createObjectURL(b); const el = document.createElement("a"); el.href = u; el.download = `ratingstream-${tipo}-${hoyAR()}.png`; el.click(); };
   $("#p-comp").onclick = async () => { const b = await archivo(); const f = new File([b], "ratingstream.png", { type: "image/png" }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f], title: "Ranking del streaming" }); else aviso("Tu navegador no permite compartir directo: descargala y subila"); };
   if (!limpia) aviso("Las fotos de los canales no se pudieron agregar a la imagen");
+};
+
+/* ============================================================ COMPETENCIA (propio de RatingStream) */
+/* ---------------- Duelo en vivo: dos canales frente a frente */
+V.duelo = async (c1, c2) => {
+  const [a, can] = await Promise.all([D.ahora(), D.canales()]);
+  if (!a || !can) return sinDatos();
+  const pc = {}; a.lives.filter((l) => l.p === "AR").forEach((l) => (pc[l.cid] = (pc[l.cid] || 0) + l.viewers));
+  const orden = Object.entries(pc).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
+  c1 = c1 && can[c1] ? c1 : orden[0]; c2 = c2 && can[c2] && c2 !== c1 ? c2 : orden.find((x) => x !== c1);
+  if (!c1 || !c2) return sinDatos("Hace falta que haya al menos dos canales en vivo.");
+  const s = await seriesRecientes("AR", 12, [c1, c2]);
+  const info = (cid) => { const ls = a.lives.filter((l) => l.cid === cid); const l = ls.sort((x, y) => y.viewers - x.viewers)[0]; const vals = Object.values(s.por[cid] || {});
+    return { cid, c: can[cid], v: pc[cid] || 0, l, pico: Math.max(0, ...vals), prom: vals.length ? Math.round(vals.reduce((p, q) => p + q, 0) / vals.length) : 0, chat: l?.chat, mgH: l?.mg2h && l?.mg2h_min ? Math.round((l.mg2h * 60) / l.mg2h_min) : null }; };
+  const A = info(c1), B = info(c2);
+  const tiempos = s.tiempos; let ganA = 0, ganB = 0;
+  tiempos.forEach((t) => { const x = s.por[c1]?.[t] || 0, y = s.por[c2]?.[t] || 0; if (x > y) ganA++; else if (y > x) ganB++; });
+  const lider = A.v >= B.v ? A : B, dif = Math.abs(A.v - B.v);
+  const opciones = (sel) => orden.slice(0, 60).map((cid) => `<option value="${cid}" ${cid === sel ? "selected" : ""}>${esc(can[cid]?.nombre || cid)} · ${K(pc[cid])}</option>`).join("");
+  const fila = (t, x, y, fmt = K) => { const nx = x ?? 0, ny = y ?? 0; return `<div class="dl-fila"><b class="${nx > ny ? "gana" : ""}">${x == null ? "—" : fmt(x)}</b><span>${t}</span><b class="${ny > nx ? "gana" : ""}">${y == null ? "—" : fmt(y)}</b></div>`; };
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">Duelo en vivo</div><h1>Cara a cara, minuto a minuto</h1><p>Elegí dos canales y seguí quién va ganando, como un partido.</p></div>
+  <div class="dl-sel"><span class="select"><select id="d1">${opciones(c1)}</select></span><span class="vs">VS</span><span class="select"><select id="d2">${opciones(c2)}</select></span></div>
+  <div class="marcador-dl mt">
+    <a class="dl-eq" href="#/canal/${c1}">${av(A.c, "av80")}<b>${nom(A.c)}</b>${A.l ? '<span class="live">LIVE</span>' : '<span class="muted">fuera del aire</span>'}</a>
+    <div class="dl-centro"><div class="dl-num"><span class="${A.v >= B.v ? "gana" : ""}">${K(A.v)}</span><i>–</i><span class="${B.v > A.v ? "gana" : ""}">${K(B.v)}</span></div>
+      <div class="dl-txt">${dif ? `Gana <b>${nom(lider.c)}</b> por ${miles(dif)}` : "Empate"}</div></div>
+    <a class="dl-eq" href="#/canal/${c2}">${av(B.c, "av80")}<b>${nom(B.c)}</b>${B.l ? '<span class="live">LIVE</span>' : '<span class="muted">fuera del aire</span>'}</a>
+  </div>
+  <div class="card mt"><div class="card-cab"><div><h3>Últimas 12 horas</h3><small>Espectadores cada 2 minutos</small></div></div><div class="lienzo l300"><canvas id="g-dl"></canvas></div></div>
+  <div class="card mt dl-stats">
+    ${fila("Mirando ahora", A.v, B.v)}${fila("Pico últimas 12 h", A.pico, B.pico)}${fila("Promedio últimas 12 h", A.prom, B.prom)}
+    ${fila("Tiempo arriba del otro", ganA * 2, ganB * 2, (m) => dur(m))}${fila("Chat (msj/min)", A.chat, B.chat, (x) => String(x).replace(".", ","))}${fila("Me gusta por hora", A.mgH, B.mgH)}
+  </div>`;
+  $("#d1").onchange = (e) => (location.hash = `#/duelo/${e.target.value}/${c2}`);
+  $("#d2").onchange = (e) => (location.hash = `#/duelo/${c1}/${e.target.value}`);
+  grafLineas("g-dl", tiempos.map(horaDe), [{ nombre: A.c.nombre, datos: tiempos.map((t) => s.por[c1]?.[t] ?? null), color: "#38bdf8" }, { nombre: B.c.nombre, datos: tiempos.map((t) => s.por[c2]?.[t] ?? null), color: "#f472b6" }], { maxTicks: 10, spanGaps: true });
+};
+
+/* ---------------- Ganador de cada hora (como el rating de la tele) */
+V.franjas = async (fecha) => {
+  const [dias, can] = await Promise.all([D.dias(), D.canales()]);
+  const fs = ((dias || {}).AR || []).slice(-7).reverse();
+  fecha = fecha || fs[0] || hoyAR();
+  const s = await seriesDias("AR", [fecha], 0);
+  const horas = [];
+  for (let h = 0; h < 24; h++) {
+    const prom = {};
+    Object.entries(s.por).forEach(([cid, o]) => { const vs = Object.entries(o).filter(([t]) => new Date(+t * 60000 - 3 * 3600000).getUTCHours() === h).map(([, v]) => v); if (vs.length) prom[cid] = vs.reduce((p, q) => p + q, 0) / vs.length; });
+    const r = Object.entries(prom).filter(([cid]) => can[cid]).sort((x, y) => y[1] - x[1]);
+    if (r.length) horas.push({ h, g: r[0], s: r[1] });
+  }
+  const cuenta = {}; horas.forEach((x) => (cuenta[x.g[0]] = (cuenta[x.g[0]] || 0) + 1));
+  const tabla = Object.entries(cuenta).sort((x, y) => y[1] - x[1]);
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">Rating por franja</div><h1>Ganador de cada hora</h1><p>Como el rating de la tele: quién tuvo más espectadores promedio en cada hora del día.</p></div>
+  ${pestanasPer(fecha, fs.map((f) => [f, f === hoyAR() ? "Hoy" : DIAS[new Date(f + "T12:00:00-03:00").getDay()] + " " + fechaCorta(f)]), "dia")}
+  <div class="grid-2 mt">
+    <div class="card"><div class="card-cab"><div><h3>Hora por hora</h3><small>Promedio de espectadores en esa hora</small></div></div>
+      ${horas.map((x) => `<a class="fila-hora" href="#/canal/${x.g[0]}"><span class="hh">${String(x.h).padStart(2, "0")}h</span>${av(can[x.g[0]], "av28")}<span class="nm">${nom(can[x.g[0]])}</span><b>${K(x.g[1])}</b>${x.s ? `<small class="muted">2° ${esc(can[x.s[0]]?.nombre || "")} ${K(x.s[1])}</small>` : ""}</a>`).join("") || '<div class="vacio">Sin datos para este día</div>'}</div>
+    <div class="card"><div class="card-cab"><div><h3>Horas ganadas</h3><small>Cuántas franjas ganó cada canal</small></div></div>
+      ${tabla.map(([cid, n]) => `<a class="fila-asc" href="#/canal/${cid}">${av(can[cid], "av28")}<span class="nm">${nom(can[cid])}</span><span class="g" style="color:var(--primary)">${n} h</span><div class="riel-mini"><i style="width:${(n / Math.max(1, horas.length)) * 100}%"></i></div></a>`).join("")}</div>
+  </div>`;
+  alPestana("dia", (k) => (location.hash = "#/franjas/" + k));
+};
+
+/* ---------------- Ranking de invitados */
+V.invitados = async (tipo) => {
+  tipo = tipo || "invitados";
+  const [inv, can] = await Promise.all([cargar("invitados/AR.json", 30), D.canales()]);
+  if (!inv) return sinDatos("Los invitados se calculan una vez por hora con los títulos de los vivos.");
+  const lista = (inv[tipo] || []).filter((x) => tipo === "conductores" || x.apar >= 1);
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">Exclusivo de RatingStream</div><h1>¿Quién trae audiencia?</h1><p>Sacamos los nombres de los títulos ("con Fulano y Mengana") y medimos el promedio de espectadores de los vivos donde aparecen. Últimos 30 días.</p></div>
+  ${pestanasPer(tipo, [["invitados", "Invitados"], ["conductores", "Conductores fijos"]], "tipo")}
+  <div class="card mt">${tabla([
+    { t: "#", h: (_, i) => `<span class="muted">${i + 1}</span>` },
+    { t: tipo === "invitados" ? "Invitado" : "Conductor", v: (x) => x.n, h: (x) => `<b>${esc(x.n)}</b><div class="caras" style="margin-top:4px">${Object.keys(x.can).slice(0, 4).map((cid) => `<a class="menc-can" href="#/canal/${cid}">${av(can[cid], "av18")}<span>${nom(can[cid])}</span></a>`).join("")}</div>` },
+    { t: "Promedio", n: 1, v: (x) => x.prom, h: (x) => `<b>${miles(x.prom)}</b>` },
+    { t: "Pico", n: 1, v: (x) => x.pico, h: (x) => (x.vid ? `<a href="${ytv(x.vid)}" target="_blank" rel="noopener">${K(x.pico)}</a>` : K(x.pico)) },
+    { t: "Vivos", n: 1, v: (x) => x.apar, h: (x) => x.apar, cls: "ocultar-movil" },
+  ], lista, { orden: 2, limite: 150 })}</div>
+  <div class="card mt metodo"><h3>Cómo se calcula</h3><p>Tomamos los nombres que aparecen después de "con", "junto a" o "invitado" en el título de cada vivo terminado. Si un nombre aparece en la mayoría de las emisiones de un programa, lo contamos como <b>conductor fijo</b>; si no, como <b>invitado</b>. El promedio es el de espectadores durante esos vivos.</p></div>`;
+  alPestana("tipo", (k) => (location.hash = "#/invitados/" + k));
+};
+
+/* ---------------- Pronóstico de pico */
+V.pronostico = async () => {
+  const [pr, a, can] = await Promise.all([cargar("pronostico/AR.json", 60), D.ahora(), D.canales()]);
+  if (!pr || !a || !can) return sinDatos("El pronóstico se calcula una vez por hora con los días medidos.");
+  const hoy = hoyAR(), finde = (f) => [0, 6].includes(new Date(f + "T12:00:00-03:00").getDay()), hoyFinde = finde(hoy);
+  const med = (v) => { const o = v.slice().sort((x, y) => x - y); const m = Math.floor(o.length / 2); return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
+  const hhmm = (x) => `${String(Math.floor(x)).padStart(2, "0")}:${String(Math.round((x % 1) * 60 / 15) * 15 % 60).padStart(2, "0")}`;
+  const filas = Object.entries(pr).map(([cid, ds]) => {
+    const prev = ds.filter((d) => d[0] !== hoy), mismos = prev.filter((d) => finde(d[0]) === hoyFinde), base = mismos.length >= 2 ? mismos : prev;
+    if (base.length < 2) return null;
+    const hoyD = ds.find((d) => d[0] === hoy);
+    return { cid, est: Math.round(med(base.map((d) => d[1]))), hora: med(base.map((d) => d[2])), n: base.length, hoy: hoyD?.[1] || 0, ahora: a.por_canal?.[cid] || 0 };
+  }).filter(Boolean).filter((x) => can[x.cid]).sort((x, y) => y.est - x.est).slice(0, 40);
+  const hAhora = new Date(Date.now() - 3 * 3600000).getUTCHours() + new Date().getUTCMinutes() / 60;
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">Exclusivo de RatingStream</div><h1>Pronóstico de pico</h1><p>Según cómo le fue los días anteriores${hoyFinde ? " (fines de semana)" : " (días de semana)"}, cuánta gente esperamos que tenga hoy cada canal en su mejor momento y a qué hora.</p></div>
+  <div class="grid-score">${filas.map((x) => { const pct = Math.min(100, Math.round((Math.max(x.hoy, x.ahora) / x.est) * 100)); const ya = Math.max(x.hoy, x.ahora);
+    return `<a class="score" href="#/canal/${x.cid}"><div class="s-top"><span>Pico esperado ~${hhmm(x.hora)} h</span><span class="s-pos">${x.n} días de base</span></div>
+    <div class="s-fila">${av(can[x.cid], "av44")}<div class="s-txt"><b>${nom(can[x.cid])}</b><small>${x.ahora ? `${K(x.ahora)} mirando ahora` : "fuera del aire"}</small></div><div class="s-num">${K(x.est)}<span class="pill ${ya >= x.est ? "sube" : ""}">${ya >= x.est ? "¡superado!" : pct + "%"}</span></div></div>
+    <div class="medidor" style="margin-top:0"><i style="width:${pct}%"></i></div><div class="s-tit">Hoy lleva un máximo de ${miles(ya)} · ${hAhora < x.hora ? "todavía no llegó su horario fuerte" : "ya pasó su horario fuerte"}</div></a>`; }).join("") || '<div class="card vacio">Hacen falta al menos 2 días medidos por canal.</div>'}</div>
+  <div class="card mt metodo"><h3>Cómo se calcula</h3><p>Para cada canal tomamos el pico de cada día de las últimas 3 semanas (separando días de semana y fines de semana) y usamos el valor del medio, que no se deja engañar por un día excepcional. Con más días medidos, el pronóstico se afina.</p></div>`;
 };
 
 async function ruta() {
