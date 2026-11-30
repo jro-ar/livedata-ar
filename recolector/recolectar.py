@@ -565,7 +565,7 @@ def leer_config_alertas():
 
 def publicar_alerta(titulo, cuerpo, url, etiqueta):
     try:
-        datos = json.dumps({"topic": TOPICO_ALERTAS, "title": titulo, "message": cuerpo, "tags": [etiqueta], "click": url}).encode("utf-8")
+        datos = json.dumps({"topic": TOPICO_ALERTAS, "title": titulo, "message": cuerpo, "click": url}).encode("utf-8")
         req = urllib.request.Request(NTFY, data=datos, method="POST", headers={"Content-Type": "application/json"})
         urllib.request.urlopen(req, timeout=15).read()
     except Exception as e:
