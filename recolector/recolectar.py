@@ -568,7 +568,7 @@ def generar_programas_y_audiencia(canales):
                 if s.get("fin", 0) >= t - 31 * 1440 and s.get("dur", 0) >= 10: sesiones.append(s)
         for a in leer("activos.json", {}).values():
             if a["cid"] in canales and canales[a["cid"]].get("pais") == p and t - a.get("ult", 0) <= 15 and a.get("n"):
-                d = t - max(a["ini"], t - 31 * 1440)
+                d = t - max(a["ini"], a.get("visto") or a["ini"], t - 31 * 1440)
                 sesiones.append({"vid": a["vid"], "cid": a["cid"], "titulo": a["titulo"], "fin": t, "dur": d, "pico": a["pico"], "prom": round(a["suma"] / a["n"])})
         out = {}
         for nombre, dias in (("d7", 7), ("d30", 30)):
