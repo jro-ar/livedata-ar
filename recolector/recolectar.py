@@ -262,15 +262,22 @@ def megustas(vid, con_chat=False):
     c = re.search(r'"reloadContinuationData":\s*\{"continuation":\s*"([^"]+)"', t)
     return mg, (c.group(1) if c else None)
 
-def ritmo_chat(cont):
-    """Mensajes por minuto del chat, estimado con el ultimo tramo de mensajes."""
+def ritmo_chat(cont, desde_ms=0):
+    """Mensajes por minuto del chat (estimado con el ultimo tramo) y los textos nuevos desde desde_ms."""
     r = yt("live_chat/get_live_chat", continuation=cont)
-    ts = sorted(int(m["timestampUsec"]) // 1000 for m in (d.get("liveChatTextMessageRenderer") for d in recorrer(r)) if m and m.get("timestampUsec"))
-    if len(ts) < 3: return 0.0 if ts is not None else None
+    msgs = []
+    for d in recorrer(r):
+        m = d.get("liveChatTextMessageRenderer")
+        if m and m.get("timestampUsec"):
+            msgs.append((int(m["timestampUsec"]) // 1000, texto(m.get("message"))))
+    msgs.sort()
+    ts = [x[0] for x in msgs]
+    nuevos = [tx for t0, tx in msgs if t0 > desde_ms and tx]
+    ult = ts[-1] if ts else desde_ms
+    if len(ts) < 3: return 0.0, nuevos, ult
     span = (ts[-1] - ts[0]) / 60000
-    ahora_ms = time.time() * 1000
-    if ahora_ms - ts[-1] > 10 * 60000: return 0.0          # hace mas de 10 min que nadie escribe
-    return round(len(ts) / max(span, 0.5), 1)
+    if time.time() * 1000 - ts[-1] > 10 * 60000: return 0.0, nuevos, ult      # hace mas de 10 min que nadie escribe
+    return round(len(ts) / max(span, 0.5), 1), nuevos, ult
 
 def buscar_vivos(q, gl, paginas=1):
     """Busqueda de transmisiones en vivo: devuelve (canal, nombre, video, titulo, espectadores)."""
@@ -759,6 +766,76 @@ def medir_plataformas(t):
     ms.setdefault(hoy, []).append([t, yt_tot, sum((x.get("tw", {}).get("vivo") or 0) for x in out["canales"].values()), sum((x.get("kk", {}).get("vivo") or 0) for x in out["canales"].values())])
     escribir("multi_serie.json", dict(sorted(ms.items())[-35:]))
 
+
+# ---------------------------------------------------------------- marcas, politicos y momentos de pico
+def _rx(*nombres):
+    return re.compile(r"(?<![\w@#])(" + "|".join(nombres) + r")(?![\w])", re.I)
+MARCAS = {
+    "Mercado Libre": _rx("mercado ?libre", "meli"), "Mercado Pago": _rx("mercado ?pago"), "Naranja X": _rx("naranja ?x"), "Ualá": _rx("ual[aá]"),
+    "Banco Galicia": _rx("galicia"), "Santander": _rx("santander"), "BBVA": _rx("bbva"), "Banco Macro": _rx("banco macro"), "Banco Nación": _rx("banco naci[oó]n", "bna"),
+    "Personal": _rx("personal flow", "personal (internet|m[oó]vil|hogar|argentina)"), "Movistar": _rx("movistar"), "Claro": _rx("claro (internet|m[oó]vil|hogar|argentina|video)"), "Flow": _rx("flow (tv|personal)", "app de flow"), "Telecentro": _rx("telecentro"),
+    "Coca-Cola": _rx("coca[ -]?cola"), "Pepsi": _rx("pepsi"), "Quilmes": _rx("quilmes"), "Brahma": _rx("brahma"), "Stella Artois": _rx("stella artois", "stella"),
+    "Fernet Branca": _rx("fernet branca", "branca"), "Red Bull": _rx("red ?bull"), "Speed": _rx("speed unlimited"), "Monster": _rx("monster energy"), "Manaos": _rx("manaos"),
+    "McDonald's": _rx("mc ?donald'?s", "mcdonalds"), "Burger King": _rx("burger ?king"), "Mostaza": _rx("mostaza"), "PedidosYa": _rx("pedidos ?ya"), "Rappi": _rx("rappi"),
+    "Netflix": _rx("netflix"), "Disney+": _rx("disney ?\\+", "disney plus", "disney"), "Prime Video": _rx("prime video", "amazon prime"), "Max": _rx("hbo max"),
+    "Samsung": _rx("samsung"), "Motorola": _rx("motorola"), "Xiaomi": _rx("xiaomi"), "Apple": _rx("iphone"),
+    "Frávega": _rx("fr[aá]vega"), "Garbarino": _rx("garbarino"), "Musimundo": _rx("musimundo"), "Temu": _rx("temu"), "Shein": _rx("shein"),
+    "YPF": _rx("ypf"), "Axion": _rx("axion"), "Despegar": _rx("despegar"), "Aerolíneas Argentinas": _rx("aerol[ií]neas argentinas", "aerolineas"),
+    "Bplay": _rx("bplay"), "Betano": _rx("betano"), "Codere": _rx("codere"), "Bet365": _rx("bet ?365"), "Stake": _rx("stake\\.com", "stake casino"), "Jugadón": _rx("jugad[oó]n"),
+    "Binance": _rx("binance"), "Lemon": _rx("lemon cash"), "Belo": _rx("belo app"), "Cabify": _rx("cabify"), "Uber": _rx("uber"), "DiDi": _rx("didi"),
+    "Nike": _rx("nike"), "Adidas": _rx("adidas"), "Topper": _rx("topper"), "Arcor": _rx("arcor"), "Bimbo": _rx("bimbo"),
+    "La Serenísima": _rx("la seren[ií]sima", "serenisima"), "Toyota": _rx("toyota"), "Fiat": _rx("fiat"), "Volkswagen": _rx("volkswagen"),
+    "Tiendanube": _rx("tienda ?nube"), "Spotify": _rx("spotify"), "Havanna": _rx("havanna"), "Lay's": _rx("lay'?s"), "Doritos": _rx("doritos"),
+}
+POLITICOS = {
+    "Javier Milei": _rx("milei", "javo"), "Karina Milei": _rx("karina milei"), "Victoria Villarruel": _rx("villarruel"),
+    "Cristina Kirchner": _rx("cfk", "cristina kirchner", "cristina fern[aá]ndez", "kirchner"), "Axel Kicillof": _rx("kicillof"), "Mauricio Macri": _rx("macri"), "Patricia Bullrich": _rx("bullrich"),
+    "Sergio Massa": _rx("massa"), "Luis Caputo": _rx("caputo", "toto caputo"), "Manuel Adorni": _rx("adorni"), "Guillermo Francos": _rx("francos"),
+    "Juan Grabois": _rx("grabois"), "Máximo Kirchner": _rx("m[aá]ximo kirchner"), "Jorge Macri": _rx("jorge macri"), "José Luis Espert": _rx("espert"),
+    "Horacio Rodríguez Larreta": _rx("larreta"), "Martín Llaryora": _rx("llaryora"), "Maximiliano Pullaro": _rx("pullaro"), "Myriam Bregman": _rx("bregman"),
+    "Martín Menem": _rx("menem"), "Federico Sturzenegger": _rx("sturzenegger"), "Santiago Caputo": _rx("santiago caputo"), "Sandra Pettovello": _rx("pettovello"),
+    "Luis Petri": _rx("petri"), "Diego Santilli": _rx("santilli"), "Gildo Insfrán": _rx("insfr[aá]n"), "Ricardo Quintela": _rx("quintela"),
+}
+
+def registrar_menciones(canales, activos, t):
+    """Cuenta menciones de marcas y politicos en titulos (minutos de exposicion) y en el chat."""
+    hoy = fecha(datetime.fromtimestamp(t * 60, AR))
+    reg = leer(f"menciones/{hoy}.json", {"marcas": {}, "politicos": {}})
+    for a in activos.values():
+        c = canales.get(a["cid"], {})
+        if c.get("pais") != "AR" or t - a.get("ult", 0) > MUESTRA_MIN + 1: continue
+        v = a.get("viewers", 0); tit = a.get("titulo") or ""; chats = a.pop("_chat_txt", []) or []
+        for grupo, dic in (("marcas", MARCAS), ("politicos", POLITICOS)):
+            for nombre, rx in dic.items():
+                en_tit = bool(rx.search(tit))
+                n_chat = sum(1 for tx in chats if rx.search(tx))
+                if not en_tit and not n_chat: continue
+                r = reg[grupo].setdefault(nombre, {"tit": 0, "chat": 0, "exp": 0, "can": {}})
+                if en_tit:
+                    r["tit"] += 1; r["exp"] += v * MUESTRA_MIN          # espectador-minutos con la mencion en el titulo
+                r["chat"] += n_chat
+                k = r["can"].setdefault(a["cid"], [0, 0, 0]); k[0] += int(en_tit); k[1] += n_chat; k[2] = max(k[2], v)
+    escribir(f"menciones/{hoy}.json", reg)
+    carpeta = os.path.join(DATOS, "menciones")
+    fs = sorted(f[:-5] for f in os.listdir(carpeta) if f.endswith(".json"))
+    for viejo in fs[:-40]: os.remove(os.path.join(carpeta, viejo + ".json"))
+    escribir("menciones_indice.json", fs[-40:])
+
+def detectar_momentos(canales, activos, t):
+    """Detecta subidas bruscas de audiencia (momentos de pico) para poder ir al minuto exacto."""
+    mom = leer("momentos.json", [])
+    recientes = {(m["vid"]) for m in mom if t - m["t"] < 40}
+    for a in activos.values():
+        if t - a.get("ult", 0) > 4 or a["vid"] in recientes: continue
+        s = [p for p in a.get("serie", []) if t - p[0] <= 12]
+        if len(s) < 3: continue
+        base = min(p[1] for p in s[:-1]); ahora_v = s[-1][1]
+        if base >= 300 and ahora_v - base >= max(2500, base * 0.3):
+            t0 = min(s[:-1], key=lambda p: p[1])[0]
+            mom.insert(0, {"vid": a["vid"], "cid": a["cid"], "p": canales.get(a["cid"], {}).get("pais"), "t": t, "t0": t0, "de": base, "a": ahora_v,
+                           "ini": a.get("ini"), "titulo": a.get("titulo")})
+    escribir("momentos.json", mom[:400])
+
 # ---------------------------------------------------------------- alertas (avisos al celular)
 def leer_config_alertas():
     """La app publica la configuracion (favoritos y tipos de aviso) en un tema de ntfy; aca se guarda la ultima."""
@@ -948,7 +1025,9 @@ def actualizar_megustas(activos, canales, t):
             mg, cont = megustas(a["vid"], con_chat=True)
             chat = None
             if cont and a.get("viewers", 0) >= 300:
-                try: chat = ritmo_chat(cont)
+                try:
+                    chat, nuevos, ult = ritmo_chat(cont, a.get("chat_ult_ms", 0))
+                    a["chat_ult_ms"] = ult; a["_chat_txt"] = nuevos
                 except Exception: chat = None
             return a, mg, chat
         except Exception: return a, None, None
@@ -1166,6 +1245,10 @@ def vuelta_completa(canales):
     activos = actualizar_activos(vivos, t, True)
     try: actualizar_megustas(activos, canales, t)
     except Exception: traceback.print_exc()
+    try: registrar_menciones(canales, activos, t)
+    except Exception: traceback.print_exc()
+    try: detectar_momentos(canales, activos, t)
+    except Exception: traceback.print_exc()
     escribir("activos.json", activos)
     guardar_muestra(canales, vivos, t, activos)
     guardar_rapido(canales, activos, t)
@@ -1183,6 +1266,8 @@ def vuelta_rapida(canales):
     ar = [{"vid": a["vid"], "cid": a["cid"], "titulo": a["titulo"]} for a in activos.values() if canales.get(a["cid"], {}).get("pais") == "AR"]
     det = completar(ar)
     activos = actualizar_activos(det, t, False)
+    try: detectar_momentos(canales, activos, t)
+    except Exception: traceback.print_exc()
     escribir("activos.json", activos)
     guardar_rapido(canales, activos, t)
     log("rapida:", len(det), "vivos AR")

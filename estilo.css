@@ -863,3 +863,31 @@ h1,h2,h3,.logo,.m-num,.stat b,.d-num,.d-nom,.s-num,.lv,.ficha h1,.ficha-stats b,
 h1,.hoy-cab h1,.rk-cab h1,.ficha h1,.d-num,.stat b{letter-spacing:-.035em}
 .logo span:last-child{letter-spacing:-.04em}
 @media (max-width:420px){.logo{font-size:18px;gap:6px}.logo-i svg{width:22px;height:22px}#barra{gap:8px}}
+/* inteligencia */
+.real-card{display:block;background:var(--card);border:1px solid var(--borde);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.real-card:hover{background:var(--card2)}
+.rc-top{display:flex;align-items:center;gap:10px}
+.rc-nums{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:6px}
+.medidor{height:8px;border-radius:99px;background:var(--s2);overflow:hidden;margin-top:10px}
+.medidor i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#2fd27a)}
+.nivel{font-size:11px;font-weight:800;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.nivel.verde{background:rgba(47,210,122,.15);color:var(--verde)}
+.nivel.azul{background:rgba(56,189,248,.15);color:var(--primary)}
+.nivel.amarillo{background:rgba(245,158,11,.16);color:#fbbf24}
+.nivel.rojo{background:rgba(255,59,78,.16);color:#ff6b7a}
+.nivel.gris{background:var(--s2);color:var(--t3)}
+.menc{background:var(--card);border:1px solid var(--borde);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.menc-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.menc-n{font-family:var(--disp);font-size:19px}
+.menc-nums{margin-left:auto;display:flex;gap:14px;font-size:12.5px;color:var(--t2);flex-wrap:wrap}
+.menc-nums b{color:var(--t1);font-family:var(--disp);font-size:15px}
+.menc-can{display:inline-flex;align-items:center;gap:5px;background:var(--s2);border-radius:99px;padding:3px 9px 3px 3px;font-size:11.5px;font-weight:700;margin:0 4px 4px 0}
+.menc .caras{flex-wrap:wrap}
+.nota-dia h2{font-family:var(--disp);font-size:26px;line-height:1.15;margin:0 0 12px}
+.nota-dia p{line-height:1.65;color:#dfe4ea;margin:0 0 12px}
+.nota-dia h3{margin:16px 0 6px}
+.nota-dia ol{margin:0;padding-left:22px;line-height:1.8}
+.placa-wrap{background:var(--card);border:1px solid var(--borde);border-radius:var(--r);padding:12px;display:flex;justify-content:center}
+.placa-wrap canvas{width:100%;max-width:480px;height:auto;border-radius:12px}
+.rk-vivo{display:block;margin-bottom:12px;font-size:13.5px;color:var(--t2)}
+.rk-vivo b{color:var(--primary)}
