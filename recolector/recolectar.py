@@ -1324,8 +1324,9 @@ def vuelta_completa(canales):
     try: revisar_alertas(canales, activos, t)
     except Exception: traceback.print_exc()
     try:
-        if time.time() - ctrl.get("plat", 0) > 86400:
-            mapear_plataformas(canales); ctrl["plat"] = time.time(); escribir("ciclos.json", ctrl)
+        firma = json.dumps(sorted([(e.get("nombre"), e.get("twitch"), e.get("kick")) for e in json.load(open(CANALES_CFG, encoding="utf-8")) if "twitch" in e or "kick" in e]))
+        if time.time() - ctrl.get("plat", 0) > 86400 or ctrl.get("plat_firma") != firma:
+            mapear_plataformas(canales); ctrl["plat"] = time.time(); ctrl["plat_firma"] = firma; escribir("ciclos.json", ctrl)
         medir_plataformas(t)
     except Exception: traceback.print_exc()
 
