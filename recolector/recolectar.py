@@ -685,6 +685,45 @@ def generar_programas_y_audiencia(canales):
     log("programas y audiencia listos")
 
 
+
+# ---------------------------------------------------------------- vinculos verificados YouTube <-> Twitch/Kick
+_RX_TW = re.compile(r"twitch\.tv/(?:#!/)?([A-Za-z0-9_]{3,25})", re.I)
+_RX_KK = re.compile(r"kick\.com/([A-Za-z0-9_\-]{3,30})", re.I)
+_NO_LOGIN = {"videos", "directory", "settings", "p", "search", "downloads", "jobs", "turbo", "prime", "subs", "popout", "embed"}
+def redes_de_youtube(cid):
+    """Cuentas de Twitch y Kick que el propio canal de YouTube enlaza en su pagina (Acerca de / descripcion)."""
+    r = yt("browse", browseId=cid, params=P_STREAMS)
+    textos = [json.dumps(r.get("metadata", {}))]
+    hs = json.dumps(r.get("header", {}))
+    textos.append(hs)
+    for tok in re.findall(r'"token": "([^"]+)"', hs)[:2]:
+        try: textos.append(json.dumps(yt("browse", continuation=tok)))
+        except Exception: pass
+    t = urllib.parse.unquote(" ".join(textos))
+    tw = {m.lower() for m in _RX_TW.findall(t)} - _NO_LOGIN
+    kk = {m.lower() for m in _RX_KK.findall(t)} - _NO_LOGIN
+    return tw, kk
+
+def twitch_detalle(logins):
+    """Datos de cuentas de Twitch, con sus redes y descripcion, para verificar que enlazan al canal de YouTube."""
+    q = 'query($l:[String!]){users(logins:$l){login displayName description followers{totalCount} channel{socialMedias{name url}}}}'
+    out = {}
+    for i in range(0, len(logins), 50):
+        body = json.dumps({"query": q, "variables": {"l": logins[i:i + 50]}}).encode()
+        req = urllib.request.Request("https://gql.twitch.tv/gql", data=body, headers={"Client-Id": TWITCH_ID, "Content-Type": "application/json", "User-Agent": UA})
+        r = json.loads(urllib.request.urlopen(req, timeout=25).read())
+        for u in (r.get("data", {}).get("users") or []):
+            if u:
+                redes = " ".join((m.get("url") or "") for m in ((u.get("channel") or {}).get("socialMedias") or []))
+                out[u["login"].lower()] = {"seg": (u.get("followers") or {}).get("totalCount") or 0, "redes": urllib.parse.unquote(redes + " " + (u.get("description") or "")).lower()}
+    return out
+
+def apunta_a_youtube(texto_redes, cid, handle):
+    t = texto_redes or ""
+    if cid.lower() in t: return True
+    h = (handle or "").lstrip("@").lower()
+    return bool(h) and (f"youtube.com/@{h}" in t or f"youtube.com/c/{h}" in t or f"youtube.com/user/{h}" in t or f"youtube.com/{h}" in t)
+
 # ---------------------------------------------------------------- Twitch y Kick (multiplataforma)
 TWITCH_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"
 def twitch_gql(logins):
@@ -1575,7 +1614,31 @@ def prueba_plat2():
         out.append({"cid": cid, "nombre": c.get("nombre"), "rec": rec.get(cid), "tw": {x: tw[x]["seg"] for x in cands[cid] if x in tw}, "kk": {x: (r["seg"] if isinstance(r, dict) else r) for x in cands[cid] for r in [kk.get(x)] if isinstance(r, dict)}})
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_plat3():
+    canales = leer("canales.json", {}); rec = leer("records.json", {})
+    top = sorted([cid for cid, c in canales.items() if c.get("pais") == "AR"], key=lambda k: -rec.get(k, 0))[:150]
+    def uno(cid):
+        try: return cid, redes_de_youtube(cid)
+        except Exception as e: return cid, (set(), set())
+    redes = {}
+    with ThreadPoolExecutor(8) as ex:
+        for cid, r in ex.map(uno, top): redes[cid] = r
+    cands = {}
+    for cid in top:
+        c = canales[cid]; n = re.sub(r"[^a-z0-9]", "", norm(c.get("nombre") or "")); h = (c.get("handle") or "").lstrip("@").lower()
+        cands[cid] = {x for x in {h, n, n + "tv", n + "oficial", n + "ok", n + "envivo", n + "stream"} if re.fullmatch(r"[a-z0-9_]{3,25}", x)} | redes[cid][0]
+    det = twitch_detalle(sorted({x for l in cands.values() for x in l}))
+    out = []
+    for cid in top:
+        c = canales[cid]
+        por_yt = [x for x in redes[cid][0] if x in det]
+        por_tw = [x for x in cands[cid] if x in det and apunta_a_youtube(det[x]["redes"], cid, c.get("handle"))]
+        dudosos = [x for x in cands[cid] if x in det and x not in por_yt and x not in por_tw and det[x]["seg"] >= 1000]
+        out.append({"nombre": c.get("nombre"), "rec": rec.get(cid), "yt_enlaza_tw": por_yt, "tw_enlaza_yt": por_tw, "yt_enlaza_kick": sorted(redes[cid][1]),
+                    "seg": {x: det[x]["seg"] for x in set(por_yt + por_tw + dudosos)}, "sin_prueba": dudosos})
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
