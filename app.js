@@ -336,7 +336,7 @@ V.dash = async () => {
       <div class="filas-cat">${cats.slice(0, 9).map(([n, c]) => `<div class="fila-cat"><div><span class="nom">${esc(n)}</span><span class="v">${K(c.viewers)}<small>TOTAL</small></span></div>${c.lider ? `<a class="lider" href="#/canal/${c.lider}">${av(can[c.lider], "av18")}<span>${nom(can[c.lider])}</span><b>${K(c.lider_v)}</b></a>` : ""}</div>`).join("")}</div></div></div>
   </div>
   <div class="tarjeta mt"><div class="tarjeta-cab"><h3>On demand · últimos 7 días</h3></div>
-    <div class="grid g3">${odCard("Vistas acumuladas en 7 días", od("vistas"))}${odCard("Suscriptores ganados en 7 días", od("subs"))}${odCard("Videos publicados en 7 días", od("videos"))}</div></div>
+    <div class="grid g3 g-od">${odCard("Vistas acumuladas en 7 días", od("vistas"))}${odCard("Suscriptores ganados en 7 días", od("subs"))}${odCard("Videos publicados en 7 días", od("videos"))}</div></div>
   ${p === "GL" ? `<div class="tarjeta mt"><div class="tarjeta-cab"><h3>Países más vistos</h3></div><div class="grid-paises">${Object.entries(a.paises || {}).filter(([, x]) => x.vivos).sort((x, y) => y[1].total - x[1].total).map(([k, x], i) => `<a class="pp" href="javascript:void 0" data-pais="${k}"><span class="r">${i + 1}</span>${bandera(k)}<div style="min-width:0;flex:1"><div class="nom">${esc((paisesN || {})[k] || k)}</div><div class="l2"><span class="rojo">•${x.vivos} en vivo</span> <b>${K(x.total)} viewers</b></div><div class="l3">${av(can[x.top], "av18")}<span>${nom(can[x.top])}</span></div></div></a>`).join("")}</div></div>` : ""}`;
   $$("[data-pais]").forEach((el) => (el.onclick = () => { S.pais = el.dataset.pais; ruta(); }));
   alCambiarPais(ruta);

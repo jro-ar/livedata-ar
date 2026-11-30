@@ -410,3 +410,28 @@ tbody tr:hover td{background:var(--hover)}
 .clic:hover{border-color:rgba(56,189,248,.35)}
 #card-graf:fullscreen{padding:24px;overflow:auto}
 #card-graf:fullscreen .lienzo{height:70vh}
+/* Celular: que nada quede más ancho que la pantalla */
+html,body{overflow-x:clip;max-width:100%}
+.cat-card{min-width:0}
+.cat-lider>*{min-width:0}
+.lider span{min-width:0}
+.lider b{flex:none}
+.od-fila>span:not(.p):not(.val){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-fila .val{flex:none}
+.item-vivo .delta{overflow:hidden;text-overflow:ellipsis;max-width:100%;display:inline-block;vertical-align:bottom}
+.fila-cat>div{flex:1;min-width:0}
+.fila-cat .lider{flex:0 1 auto;overflow:hidden}
+@media (max-width:420px){.fila-cat{flex-wrap:wrap}.fila-cat .lider{margin-left:0;max-width:100%}}
+@media (max-width:760px){
+  #barra{gap:10px;padding:0 12px}
+  .buscador,#buscar{min-width:0}
+  .barra-der{gap:8px;flex:none}
+  .usuario-n,.usuario>svg:last-child{display:none}
+  .usuario{padding:3px}
+  #abajo a{min-width:0}
+  #abajo a span,#abajo a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:380px){.logo span:last-child{font-size:16px}.logo-i svg{width:20px;height:20px}}
+@media (max-width:760px){.g-od{grid-template-columns:1fr}}
+.od-uno>div{min-width:0}
+.od-uno .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
