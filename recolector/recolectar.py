@@ -1278,7 +1278,7 @@ def hay_codigo_nuevo():
     try:
         r = subprocess.run(["git", "ls-remote", "origin", "refs/heads/main"], cwd=RAIZ, capture_output=True, text=True, timeout=30)
         nuevo = (r.stdout.split() or [""])[0]
-        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/", "canales.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
+        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/recolectar.py", "canales.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
     except Exception: return False
 
 def fetch_main():
@@ -1433,7 +1433,25 @@ def prueba_chat():
         except Exception: out.append({"cid": cid, "error": traceback.format_exc()[-600:]})
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"chat": prueba_chat, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_chat2():
+    out = []
+    for cid in ("UCj6PcyLvpnIRT_2W_mwa9Aw", "UC7mJ2EDXFomeDIRFu5FtEbA"):
+        vs = vivos_del_canal(cid)
+        if not vs: continue
+        nx = yt("next", videoId=vs[0]["vid"])
+        for d in recorrer(nx):
+            if "sortFilterSubMenuRenderer" in d:
+                for it in d["sortFilterSubMenuRenderer"].get("subMenuItems", []):
+                    cont = (it.get("continuation") or {}).get("reloadContinuationData", {}).get("continuation")
+                    info = {"canal": cid, "titulo": it.get("title"), "sel": it.get("selected"), "cont": (cont or "")[:20]}
+                    if cont:
+                        try:
+                            r = ritmo_chat(cont); info["ritmo"] = r[0]; info["n"] = len(r[1])
+                        except Exception as e: info["err"] = repr(e)[:120]
+                    out.append(info)
+    with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"chat": prueba_chat, "chat2": prueba_chat2, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
