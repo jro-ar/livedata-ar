@@ -18,9 +18,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Traer datos (canales)
         run: |
-          git fetch --depth=1 origin datos && mkdir -p datos && git --work-tree=datos checkout FETCH_HEAD -- canales.json || true
+          git fetch --depth=1 origin datos && mkdir -p datos && git --work-tree=datos checkout FETCH_HEAD -- canales.json records.json ahora.json || true
           git reset -q
-      - run: DATOS_DIR=datos python3 recolector/recolectar.py "${{ github.event.inputs.modo || 'extra' }}"
+      - run: |
+          MODO="${{ github.event.inputs.modo }}"; [ -z "$MODO" ] && MODO=$(head -1 recolector/diag_pedido.txt)
+          DATOS_DIR=datos python3 recolector/recolectar.py "$MODO"
       - name: Guardar resultado en la rama diag
         run: |
           cp diag.json /tmp/diag.json 2>/dev/null || echo '{}' > /tmp/diag.json

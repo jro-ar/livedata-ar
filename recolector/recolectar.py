@@ -254,10 +254,23 @@ def detalle_vivo(vid):
             out["fecha_txt"] = texto(d["updateDateTextAction"].get("dateText"))
     return out
 
-def megustas(vid):
+def megustas(vid, con_chat=False):
     t = json.dumps(yt("next", videoId=vid))
     m = re.search(r"along with ([\d,]+) other", t)
-    return int(m.group(1).replace(",", "")) if m else None
+    mg = int(m.group(1).replace(",", "")) if m else None
+    if not con_chat: return mg
+    c = re.search(r'"reloadContinuationData":\s*\{"continuation":\s*"([^"]+)"', t)
+    return mg, (c.group(1) if c else None)
+
+def ritmo_chat(cont):
+    """Mensajes por minuto del chat, estimado con el ultimo tramo de mensajes."""
+    r = yt("live_chat/get_live_chat", continuation=cont)
+    ts = sorted(int(m["timestampUsec"]) // 1000 for m in (d.get("liveChatTextMessageRenderer") for d in recorrer(r)) if m and m.get("timestampUsec"))
+    if len(ts) < 3: return 0.0 if ts is not None else None
+    span = (ts[-1] - ts[0]) / 60000
+    ahora_ms = time.time() * 1000
+    if ahora_ms - ts[-1] > 10 * 60000: return 0.0          # hace mas de 10 min que nadie escribe
+    return round(len(ts) / max(span, 0.5), 1)
 
 def buscar_vivos(q, gl, paginas=1):
     """Busqueda de transmisiones en vivo: devuelve (canal, nombre, video, titulo, espectadores)."""
@@ -621,6 +634,92 @@ def generar_programas_y_audiencia(canales):
         escribir(f"audiencia/{p}.json", aud)
     log("programas y audiencia listos")
 
+
+# ---------------------------------------------------------------- Twitch y Kick (multiplataforma)
+TWITCH_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"
+def twitch_gql(logins):
+    q = 'query($l:[String!]){users(logins:$l){login displayName followers{totalCount} stream{viewersCount title}}}'
+    out = {}
+    for i in range(0, len(logins), 100):
+        body = json.dumps({"query": q, "variables": {"l": logins[i:i + 100]}}).encode()
+        req = urllib.request.Request("https://gql.twitch.tv/gql", data=body, headers={"Client-Id": TWITCH_ID, "Content-Type": "application/json", "User-Agent": UA})
+        r = json.loads(urllib.request.urlopen(req, timeout=20).read())
+        for u in (r.get("data", {}).get("users") or []):
+            if u: out[u["login"].lower()] = {"seg": (u.get("followers") or {}).get("totalCount") or 0, "vivo": (u.get("stream") or {}).get("viewersCount"), "titulo": (u.get("stream") or {}).get("title")}
+    return out
+
+def kick_canal(slug):
+    req = urllib.request.Request(f"https://kick.com/api/v2/channels/{slug}", headers={"User-Agent": UA, "Accept": "application/json"})
+    r = json.loads(urllib.request.urlopen(req, timeout=15).read())
+    lv = r.get("livestream") or {}
+    return {"seg": int(r.get("followers_count") or 0), "vivo": lv.get("viewer_count") if lv.get("is_live", True) else None, "titulo": lv.get("session_title")}
+
+def candidatos(c):
+    out = []
+    h = (c.get("handle") or "").lstrip("@").lower()
+    if re.fullmatch(r"[a-z0-9_]{3,25}", h): out.append(h)
+    n = re.sub(r"[^a-z0-9]", "", norm(c.get("nombre") or ""))
+    if 3 <= len(n) <= 25 and n not in out: out.append(n)
+    return out
+
+def mapear_plataformas(canales):
+    """Una vez por dia: busca si cada canal argentino tambien transmite en Twitch o Kick (mismo nombre de usuario)."""
+    cfg = {(c.get("id") or c.get("handle") or c["nombre"]): c for c in json.load(open(CANALES_CFG, encoding="utf-8"))}
+    records = leer("records.json", {})
+    mapa = {}
+    ar = {cid: c for cid, c in canales.items() if c.get("pais") == "AR"}
+    cand = {cid: candidatos(c) for cid, c in ar.items()}
+    try:
+        tw = twitch_gql(sorted({x for l in cand.values() for x in l}))
+    except Exception: traceback.print_exc(); tw = {}
+    for cid, l in cand.items():
+        for x in l:
+            if tw.get(x, {}).get("seg", 0) >= 1000: mapa.setdefault(cid, {})["twitch"] = x; break
+    grandes = [cid for cid in ar if records.get(cid, 0) >= 1500]
+    def k1(par):
+        cid, x = par
+        try: return cid, x, kick_canal(x)
+        except Exception: return cid, x, None
+    pares = [(cid, x) for cid in grandes for x in cand.get(cid, [])]
+    with ThreadPoolExecutor(4) as ex:
+        for cid, x, r in ex.map(k1, pares):
+            if r and r["seg"] >= 1000 and "kick" not in mapa.get(cid, {}): mapa.setdefault(cid, {})["kick"] = x
+    for cid, c in ar.items():          # lo que se cargue a mano en canales.json manda
+        m = cfg.get(c.get("cfg_key")) or {}
+        for k in ("twitch", "kick"):
+            if m.get(k): mapa.setdefault(cid, {})[k] = m[k]
+            if m.get(k) == "": mapa.get(cid, {}).pop(k, None)
+    escribir("plataformas.json", mapa)
+    log("multiplataforma:", len(mapa), "canales con Twitch o Kick")
+    return mapa
+
+def medir_plataformas(t):
+    mapa = leer("plataformas.json", {})
+    if not mapa: return
+    tw_l = sorted({m["twitch"] for m in mapa.values() if m.get("twitch")})
+    try: tw = twitch_gql(tw_l)
+    except Exception: traceback.print_exc(); tw = {}
+    kk = {}
+    def k1(s):
+        try: return s, kick_canal(s)
+        except Exception: return s, None
+    with ThreadPoolExecutor(4) as ex:
+        for s, r in ex.map(k1, sorted({m["kick"] for m in mapa.values() if m.get("kick")})):
+            if r: kk[s] = r
+    out = {"t": t, "canales": {}}
+    for cid, m in mapa.items():
+        x = {}
+        if m.get("twitch") and m["twitch"] in tw: x["tw"] = {"u": m["twitch"], **tw[m["twitch"]]}
+        if m.get("kick") and m["kick"] in kk: x["kk"] = {"u": m["kick"], **kk[m["kick"]]}
+        if x: out["canales"][cid] = x
+    escribir("multi.json", out)
+    # serie del dia para el grafico (total por plataforma, Argentina)
+    hoy = fecha(datetime.fromtimestamp(t * 60, AR))
+    ms = leer("multi_serie.json", {})
+    yt_tot = (leer("ahora.json", {}).get("paises", {}).get("AR", {}) or {}).get("total", 0)
+    ms.setdefault(hoy, []).append([t, yt_tot, sum((x.get("tw", {}).get("vivo") or 0) for x in out["canales"].values()), sum((x.get("kk", {}).get("vivo") or 0) for x in out["canales"].values())])
+    escribir("multi_serie.json", dict(sorted(ms.items())[-35:]))
+
 # ---------------------------------------------------------------- alertas (avisos al celular)
 def leer_config_alertas():
     """La app publica la configuracion (favoritos y tipos de aviso) en un tema de ntfy; aca se guarda la ultima."""
@@ -792,7 +891,8 @@ def actualizar_activos(vivos, t, completo):
             if a["faltas"] >= 2 or t - a.get("ult", t) > 60:
                 rf = {"vid": vid, "cid": a["cid"], "titulo": a["titulo"], "ini": a["ini"], "fin": a.get("ult", t),
                       "dur": a.get("ult", t) - a["ini"], "pico": a["pico"], "pico_t": a["pico_t"],
-                      "prom": round(a["suma"] / max(a["n"], 1)), "mg": a.get("mg"), "ultv": a.get("viewers")}
+                      "prom": round(a["suma"] / max(a["n"], 1)), "mg": a.get("mg"), "ultv": a.get("viewers"),
+                      "chat": round(sum(p[1] for p in a.get("chat_serie", [])) / len(a["chat_serie"]), 1) if a.get("chat_serie") else None}
                 hc = leer(f"vivos/{a['cid']}.json", [])
                 escribir(f"vivos/{a['cid']}.json", [rf] + [x for x in hc if x["vid"] != vid][:299])
                 fin.insert(0, {"vid": vid, "cid": a["cid"], "titulo": a["titulo"], "ini": a["ini"], "fin": a.get("ult", t),
@@ -805,10 +905,19 @@ def actualizar_activos(vivos, t, completo):
 def actualizar_megustas(activos, canales, t):
     ar = [a for a in activos.values() if canales.get(a["cid"], {}).get("pais") == "AR" and a.get("viewers", 0) >= 50]
     def uno(a):
-        try: return a, megustas(a["vid"])
-        except Exception: return a, None
+        try:
+            mg, cont = megustas(a["vid"], con_chat=True)
+            chat = None
+            if cont and a.get("viewers", 0) >= 300:
+                try: chat = ritmo_chat(cont)
+                except Exception: chat = None
+            return a, mg, chat
+        except Exception: return a, None, None
     with ThreadPoolExecutor(10) as ex:
-        for a, mg in ex.map(uno, ar):
+        for a, mg, chat in ex.map(uno, ar):
+            if chat is not None:
+                a["chat"] = chat
+                a["chat_serie"] = [p for p in a.get("chat_serie", []) if t - p[0] <= 720] + [[t, chat]]
             if mg is None: continue
             a["mg"] = mg
             a["mg_serie"] = [p for p in a.get("mg_serie", []) if t - p[0] <= 130] + [[t, mg]]
@@ -830,7 +939,8 @@ def guardar_rapido(canales, activos, t):
         mg2h = (mgs[-1][1] - mgs[0][1]) if len(mgs) >= 2 else None
         lives.append({"vid": a["vid"], "cid": a["cid"], "p": c.get("pais"), "titulo": a["titulo"], "viewers": a["viewers"],
                       "ini": a["ini"], "visto": a.get("visto"), "pico": a["pico"], "v1h": v1h, "mg": a.get("mg"), "mg2h": mg2h,
-                      "mg2h_min": (mgs[-1][0] - mgs[0][0]) if len(mgs) >= 2 else None})
+                      "mg2h_min": (mgs[-1][0] - mgs[0][0]) if len(mgs) >= 2 else None, "chat": a.get("chat"),
+                      "chat_s": [p[1] for p in a.get("chat_serie", [])][-36:]})
     for cid, n in pc.items():
         if n > records.get(cid, 0): records[cid] = n
     escribir("records.json", records)
@@ -1022,6 +1132,11 @@ def vuelta_completa(canales):
     guardar_rapido(canales, activos, t)
     try: revisar_alertas(canales, activos, t)
     except Exception: traceback.print_exc()
+    try:
+        if time.time() - ctrl.get("plat", 0) > 86400:
+            mapear_plataformas(canales); ctrl["plat"] = time.time(); escribir("ciclos.json", ctrl)
+        medir_plataformas(t)
+    except Exception: traceback.print_exc()
 
 def vuelta_rapida(canales):
     t = tmin_ahora()
@@ -1139,7 +1254,14 @@ def explorar_extra():
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
     log(json.dumps(out, ensure_ascii=False)[:3000])
 
-MODOS_PRUEBA = {"prueba": prueba, "extra": explorar_extra}
+def prueba_plat():
+    canales = leer("canales.json", {})
+    for k, v in mapear_plataformas(canales).items(): log(canales.get(k, {}).get("nombre"), v)
+    medir_plataformas(tmin_ahora())
+    m = leer("multi.json", {})
+    with open("diag.json", "w") as f: json.dump({"mapa": leer("plataformas.json", {}), "multi": m}, f, ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"prueba": prueba, "extra": explorar_extra, "plat": prueba_plat}
 
 if __name__ == "__main__":
     main()
