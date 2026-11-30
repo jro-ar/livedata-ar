@@ -690,6 +690,12 @@ def generar_programas_y_audiencia(canales):
 _RX_TW = re.compile(r"twitch\.tv/(?:#!/)?([A-Za-z0-9_]{3,25})", re.I)
 _RX_KK = re.compile(r"kick\.com/([A-Za-z0-9_\-]{3,30})", re.I)
 _NO_LOGIN = {"videos", "directory", "settings", "p", "search", "downloads", "jobs", "turbo", "prime", "subs", "popout", "embed"}
+REDES_YT = {}
+_RX_IG = re.compile(r"instagram\.com/([A-Za-z0-9_.]{2,30})", re.I)
+_RX_X = re.compile(r"(?:twitter|x)\.com/([A-Za-z0-9_]{2,15})", re.I)
+def sociales(t):
+    return ({"ig:" + m.lower().rstrip(".") for m in _RX_IG.findall(t)} | {"x:" + m.lower() for m in _RX_X.findall(t)}) - {"ig:p", "ig:reel", "ig:explore", "x:intent", "x:share", "x:home", "x:i"}
+
 def redes_de_youtube(cid, con_web=False):
     """Cuentas de Twitch y Kick que el propio canal de YouTube enlaza en su pagina (Acerca de / descripcion)."""
     r = yt("browse", browseId=cid, params=P_STREAMS)
@@ -702,6 +708,7 @@ def redes_de_youtube(cid, con_web=False):
     t = urllib.parse.unquote(" ".join(textos))
     tw = {m.lower() for m in _RX_TW.findall(t)} - _NO_LOGIN
     kk = {m.lower() for m in _RX_KK.findall(t)} - _NO_LOGIN
+    REDES_YT[cid] = sociales(t)
     if con_web:
         # tercera prueba: la web oficial que el canal enlaza (las redes del pie de pagina)
         sitios = {m.rstrip("/.,") for m in re.findall(r"https?://(?:www\.)?([a-z0-9\-]+\.(?:com\.ar|com|ar|tv|fm|net|org|live|media)(?:/[^\s\"\\]*)?)", t, re.I)
@@ -725,7 +732,8 @@ def twitch_detalle(logins):
         for u in (r.get("data", {}).get("users") or []):
             if u:
                 redes = " ".join((m.get("url") or "") for m in ((u.get("channel") or {}).get("socialMedias") or []))
-                out[u["login"].lower()] = {"seg": (u.get("followers") or {}).get("totalCount") or 0, "redes": urllib.parse.unquote(redes + " " + (u.get("description") or "")).lower()}
+                txt = urllib.parse.unquote(redes + " " + (u.get("description") or "")).lower()
+                out[u["login"].lower()] = {"seg": (u.get("followers") or {}).get("totalCount") or 0, "redes": txt, "soc": sociales(txt)}
     return out
 
 def apunta_a_youtube(texto_redes, cid, handle):
@@ -1642,10 +1650,11 @@ def prueba_plat3():
     for cid in top:
         c = canales[cid]
         por_yt = [x for x in redes[cid][0] if x in det]
-        por_tw = [x for x in cands[cid] if x in det and apunta_a_youtube(det[x]["redes"], cid, c.get("handle"))]
+        por_tw = [x for x in cands[cid] if x in det and (apunta_a_youtube(det[x]["redes"], cid, c.get("handle")) or (REDES_YT.get(cid, set()) & det[x]["soc"]))]
         dudosos = [x for x in cands[cid] if x in det and x not in por_yt and x not in por_tw and det[x]["seg"] >= 1000]
         out.append({"nombre": c.get("nombre"), "rec": rec.get(cid), "yt_enlaza_tw": por_yt, "tw_enlaza_yt": por_tw, "yt_enlaza_kick": sorted(redes[cid][1]),
-                    "seg": {x: det[x]["seg"] for x in set(por_yt + por_tw + dudosos)}, "sin_prueba": dudosos})
+                    "seg": {x: det[x]["seg"] for x in set(por_yt + por_tw + dudosos)}, "sin_prueba": dudosos,
+                    "comun": {x: sorted(REDES_YT.get(cid, set()) & det[x]["soc"]) for x in por_tw}})
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
 MODOS_PRUEBA = {"plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
