@@ -975,7 +975,7 @@ def videos_recientes_de(p):
     out.sort(key=lambda x: -x["vistas"])
     return out[:12]
 
-def seguir_politicos(canales):
+def seguir_politicos(canales, lote=15):
     global POLITICOS, POLITICOS_LISTA
     POLITICOS, POLITICOS_LISTA = cargar_politicos()
     t = tmin_ahora()
@@ -1002,7 +1002,7 @@ def seguir_politicos(canales):
                 log("canal propio de", p["n"], "->", cid)
     # 2) entrevistas y videos del mes en YouTube: 15 politicos por vuelta, cada uno se renueva una vez por dia
     pend = sorted(POLITICOS_LISTA, key=lambda p: est["videos"].get(p["n"], {}).get("t", 0))
-    for p in [p for p in pend if t - est["videos"].get(p["n"], {}).get("t", 0) > 1440][:15]:
+    for p in [p for p in pend if t - est["videos"].get(p["n"], {}).get("t", 0) > 1440][:lote]:
         try: est["videos"][p["n"]] = {"t": t, "l": videos_recientes_de(p)}
         except Exception: pass
     escribir("politicos_estado.json", est)
@@ -1706,7 +1706,7 @@ def vuelta_completa(canales):
     global _POL_INICIO
     if not _POL_INICIO:
         _POL_INICIO = True
-        try: seguir_politicos(canales)
+        try: seguir_politicos(canales, lote=200)
         except Exception: traceback.print_exc()
     if time.time() - ctrl.get("deriv", 0) > 3600:
         try: generar_derivados(canales); ctrl["deriv"] = time.time()
