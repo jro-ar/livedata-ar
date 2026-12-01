@@ -1100,3 +1100,7 @@ a.tile:active{transform:scale(.98)}
 .sec-cab h2{font-size:20px}
 .chips-cat button{font-size:13.5px}
 .rk-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.reparto{display:flex;flex-direction:column;gap:9px;margin:16px 0 8px}
+.rp{display:grid;grid-template-columns:130px 1fr 42px;align-items:center;gap:10px;font-size:13.5px;color:var(--t2)}
+.rp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp b{text-align:right;color:var(--t1)}
+.rp .riel{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.rp .riel i{display:block;height:100%;background:var(--primary);border-radius:5px}

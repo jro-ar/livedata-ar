@@ -3,6 +3,7 @@
 const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
 const COL = ["#38bdf8", "#a78bfa", "#f59e0b", "#34d399", "#f472b6", "#ef4444", "#a3e635", "#fb923c", "#2563eb", "#cbd5e1"];
+const CATS_UNIDAS = { "Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política" };
 const COL_CAT = { "Televisión": "#38bdf8", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Política": "#10b981", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
   "Contenido Infantil": "#ec4899", "Deportes": "#ef4444", "Youtubers": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#6366f1", "Entretenimiento": "#fb7185",
   "Política y Opinión": "#facc15", "Otros / Especializados": "#b4c2d4" };
@@ -1116,65 +1117,9 @@ function pestanasPer(sel, lista, id) { return `<div class="pestanas" id="${id}">
 function alPestana(id, fn) { $$(`#${id} button`).forEach((b) => (b.onclick = () => fn(b.dataset.k))); }
 
 /* ---------------- Audiencia acumulada: horas vistas, promedio y tipo de medio */
-V.audiencia = async (per) => {
-  per = per || "d7";
-  const [au, can] = await Promise.all([cargar("audiencia/AR.json", 30), D.canales()]);
-  if (!au || !can) return sinDatos("Las horas vistas se calculan una vez por hora. En un rato aparecen.");
-  const P = au.periodos[per] || { canales: [], cats: {} };
-  const totHv = P.canales.reduce((s, x) => s + x.hv, 0);
-  const cats = Object.entries(P.cats || {}).sort((a, b) => b[1].hv - a[1].hv);
-  $("#vista").innerHTML = `
-  <div class="cab"><div><h1>Audiencia acumulada</h1><div class="sub">Cuánto se miró de verdad: horas vistas, promedio de espectadores y tiempo al aire · Argentina</div></div></div>
-  ${pestanasPer(per, PERIODOS, "per")}
-  <div class="cifras mt">
-    <div><span class="et">Horas vistas</span><b>${K(totHv)}</b><small>${P.dias ? `${fechaCorta(P.desde)} al ${fechaCorta(P.hasta)} · ${P.dias} día${P.dias > 1 ? "s" : ""}` : "sin datos para este período"}</small></div>
-    <div><span class="et">Canales medidos</span><b>${P.canales.length}</b><small>con al menos un vivo</small></div>
-    <div><span class="et">Líder</span><b style="font-size:24px">${P.canales[0] ? nom(can[P.canales[0].cid]) : "—"}</b><small>${P.canales[0] ? hsVistas(P.canales[0].hv) + " vistas" : ""}</small></div>
-  </div>
-  <section class="seccion"><div class="seccion-cab"><h2>Por tipo de medio</h2><span>Participación en las horas vistas del período</span></div>
-    <div class="grid-medios">${cats.map(([n, c]) => `<a class="medio" href="#/categorias/${encodeURIComponent(n)}" style="--c:${COL_CAT[n] || "#8a9ab0"}"><div class="l1"><b>${esc(n)}</b><span>${totHv ? ((c.hv / totHv) * 100).toFixed(1).replace(".", ",") : 0}%</span></div>
-      <div class="riel"><i style="width:${totHv ? (c.hv / totHv) * 100 : 0}%"></i></div><div class="l2">${hsVistas(c.hv)} vistas · ${c.canales} canales</div>
-      <div class="caras">${c.top.slice(0, 4).map((cid) => av(can[cid], "av22")).join("")}<span>${c.top[0] ? "lidera " + nom(can[c.top[0]]) : ""}</span></div></a>`).join("") || '<div class="vacio">Sin datos</div>'}</div></section>
-  <section class="seccion"><div class="seccion-cab"><h2>Ranking de canales</h2><span>Tocá una columna para ordenar</span></div>
-  ${tabla([
-    { t: "#", h: (_, i) => `<span class="muted">${i + 1}</span>` },
-    { t: "Canal", v: (x) => can[x.cid]?.nombre || "", h: (x) => `<a class="celda-canal" href="#/canal/${x.cid}">${av(can[x.cid], "av28")}<span>${nom(can[x.cid])}<small>${esc(can[x.cid]?.cat || "")}</small></span></a>` },
-    { t: "Horas vistas", n: 1, v: (x) => x.hv, h: (x) => `<b>${K(x.hv)}</b>` },
-    { t: "Promedio", n: 1, v: (x) => x.prom, h: (x) => miles(x.prom) },
-    { t: "Al aire", n: 1, v: (x) => x.min, h: (x) => dur(x.min), cls: "ocultar-movil" },
-    { t: "Pico", n: 1, v: (x) => x.pico, h: (x) => K(x.pico), cls: "ocultar-movil" },
-  ], P.canales, { orden: 2, limite: 100 })}</section>
-  <p class="nota-al-pie">Horas vistas = espectadores promedio × tiempo al aire. Es la medida que usan las mediciones de audiencia para comparar canales que transmiten distinta cantidad de horas.</p>`;
-  alPestana("per", (k) => (location.hash = "#/audiencia/" + k));
-};
 
 /* ---------------- Ranking por programa */
 const nomProg = (p) => p.prog.charAt(0) + p.prog.slice(1).toLowerCase();
-V.programas = async (per, ord) => {
-  per = per || "d7"; ord = ord || "hv";
-  const [pr, can] = await Promise.all([cargar("programas/AR.json", 30), D.canales()]);
-  if (!pr || !can) return sinDatos("Los programas se calculan una vez por hora. En un rato aparecen.");
-  const lista = (pr[per] || []).filter((x) => x.min >= 20 && x.min / x.emisiones <= 720).slice().sort((a, b) => b[ord] - a[ord]);
-  const top3 = lista.slice(0, 3);
-  $("#vista").innerHTML = `
-  <div class="cab"><div><h1>Ranking de programas</h1><div class="sub">Cada programa por separado, no solo el canal · Argentina · las señales de 24 horas están en Audiencia</div></div></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${pestanasPer(per, [["d7", "Últimos 7 días"], ["d30", "Últimos 30 días"]], "per")}
-    ${pestanasPer(ord, [["hv", "Horas vistas"], ["prom", "Promedio"], ["pico", "Pico"]], "ord")}</div>
-  <div class="podio-prog mt">${top3.map((x, i) => `<a class="pp-prog" href="${x.vid ? ytv(x.vid) : "#/canal/" + x.cid}" ${x.vid ? 'target="_blank" rel="noopener"' : ""}><span class="n">${i + 1}</span>
-    <div class="foto"><img src="${x.vid ? thumb(x.vid) : ""}" alt="" loading="lazy"></div><div class="volanta">${nom(can[x.cid])}</div><h3>${esc(nomProg(x))}</h3>
-    <div class="nums"><div><b>${K(x.hv)}</b><small>horas vistas</small></div><div><b>${K(x.prom)}</b><small>promedio</small></div><div><b>${K(x.pico)}</b><small>pico</small></div></div></a>`).join("") || '<div class="vacio">Todavía no hay programas terminados en este período</div>'}</div>
-  <section class="seccion mt"><div class="seccion-cab"><h2>Todos los programas</h2><span>Se agrupan las emisiones por nombre del programa</span></div>
-  ${tabla([
-    { t: "#", h: (_, i) => `<span class="muted">${i + 1}</span>` },
-    { t: "Programa", v: (x) => x.prog, h: (x) => `<a class="celda-canal" href="#/canal/${x.cid}">${av(can[x.cid], "av28")}<span>${esc(nomProg(x))}<small>${nom(can[x.cid])}</small></span></a>` },
-    { t: "Promedio", n: 1, v: (x) => x.prom, h: (x) => `<b>${miles(x.prom)}</b>` },
-    { t: "Pico", n: 1, v: (x) => x.pico, h: (x) => K(x.pico) },
-    { t: "Horas vistas", n: 1, v: (x) => x.hv, h: (x) => K(x.hv), cls: "ocultar-movil" },
-    { t: "Emisiones", n: 1, v: (x) => x.emisiones, h: (x) => `${x.emisiones} · ${dur(x.min)}`, cls: "ocultar-movil" },
-  ], lista, { limite: 150 })}</section>`;
-  alPestana("per", (k) => (location.hash = `#/programas/${k}/${ord}`));
-  alPestana("ord", (k) => (location.hash = `#/programas/${per}/${k}`));
-};
 
 /* ---------------- Informe para descargar en PDF */
 V.informe = async (per) => {
@@ -1324,16 +1269,6 @@ V.politica = (per) => vistaMenciones("politicos", per, { ruta: "politica", titul
   metodo: "Seguimos a los principales dirigentes nacionales y gobernadores. Contamos menciones, no opiniones: que se nombre a alguien no dice si es a favor o en contra." });
 
 /* ---------------- Momentos de pico */
-V.momentos = async () => {
-  const [mom, can] = await Promise.all([cargar("momentos.json", 2), D.canales()]);
-  const lista = (mom || []).filter((m) => (S.pais === "GL" || m.p === S.pais) && can[m.cid]);
-  const link = (m) => { const seg = m.ini ? Math.max(0, (m.t0 - m.ini) * 60 - 60) : 0; return `${ytv(m.vid)}${seg ? `&t=${seg}s` : ""}`; };
-  $("#vista").innerHTML = `
-  <div class="rk-cab"><div class="volanta">Exclusivo de RatingStream</div><h1>Momentos de pico</h1><p>Cuando un vivo suma mucha gente de golpe, algo pasó. Acá quedan esos momentos con el link al minuto exacto para ver qué fue.</p></div>
-  <div class="grid-score">${lista.slice(0, 60).map((m) => `<a class="score" href="${link(m)}" target="_blank" rel="noopener"><div class="s-top"><span class="pill sube">⚡ +${K(m.a - m.de)}</span><span>${fechaHora(m.t)}</span><span class="s-pos">en ${Math.max(2, m.t - m.t0)} min</span></div>
-    <div class="s-fila">${av(can[m.cid], "av44")}<div class="s-txt"><b>${nom(can[m.cid])}</b><small>de ${K(m.de)} a ${K(m.a)} espectadores</small></div><div class="s-num" style="font-size:15px;color:var(--primary)">▶ Ver</div></div>
-    <div class="s-tit">${esc(m.titulo || "")}</div></a>`).join("") || '<div class="card vacio">Todavía no hubo saltos grandes de audiencia. Se detectan solos: cuando un vivo sube más de un 30% (y al menos 2.500 personas) en pocos minutos.</div>'}</div>`;
-};
 
 /* ---------------- Nota del día (texto listo para publicar) */
 V.nota = async (cual) => {
@@ -1702,6 +1637,51 @@ V.ranking = async (pais, cat, per) => {
     $("#rk-pdf", m).onclick = () => { m.remove(); window.print(); };
   };
   document.title = titulo;
+};
+
+/* cabecera común simple: volanta chica, título grande y una frase */
+const cabSimple = (vol, tit, frase, der = "") => `<div class="hoy-cab"><div>${vol ? `<div class="fecha">${vol}</div>` : ""}<h1>${tit}</h1></div>${der}</div>${frase ? `<div class="hn-mini">${frase}</div>` : ""}`;
+
+V.programas = async (per, ord) => {
+  per = per || "d7"; ord = ord || "hv";
+  const [pr, can] = await Promise.all([cargar("programas/AR.json", 30), D.canales()]);
+  if (!pr || !can) return sinDatos("Los programas se calculan una vez por hora. En un rato aparecen.");
+  const lista = (pr[per] || []).filter((x) => x.min >= 20 && x.min / x.emisiones <= 720 && can[x.cid]).slice().sort((a, b) => b[ord] - a[ord]);
+  const val = (x) => (ord === "hv" ? K(x.hv) + " h" : K(x[ord]));
+  const que = { hv: "horas vistas", prom: "espectadores en promedio", pico: "espectadores en su mejor momento" }[ord];
+  $("#vista").innerHTML = `${cabSimple("Argentina", "Programas", `Los programas más vistos, ordenados por <b>${que}</b>`)}
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${pestanasPer(per, [["d7", "7 días"], ["d30", "30 días"]], "per")}${pestanasPer(ord, [["hv", "Horas vistas"], ["prom", "Promedio"], ["pico", "Pico"]], "ord")}</div>
+  <div class="lista-acc mt">${lista.slice(0, 60).map((x, i) => filaAcc(can[x.cid], i + 1, val(x), null, null, `${nom(can[x.cid])} · ${x.emisiones} ${x.emisiones === 1 ? "emisión" : "emisiones"}`, "#/canal/" + x.cid).replace(`<b>${nom(can[x.cid])}</b>`, `<b>${esc(nomProg(x))}</b>`)).join("") || '<div class="vacio">Todavía no hay programas terminados en este período</div>'}</div>
+  <div class="nota-pie">Horas vistas = cuánta gente miró multiplicado por cuánto tiempo. Es la mejor forma de saber qué programa juntó más audiencia. Las señales que transmiten las 24 horas están en <a href="#/audiencia">Horas vistas en vivo</a>.</div>`;
+  alPestana("per", (k) => (location.hash = `#/programas/${k}/${ord}`));
+  alPestana("ord", (k) => (location.hash = `#/programas/${per}/${k}`));
+};
+
+V.audiencia = async (per) => {
+  per = per || "d7";
+  const [au, can] = await Promise.all([cargar("audiencia/AR.json", 30), D.canales()]);
+  if (!au || !can) return sinDatos("Las horas vistas se calculan una vez por hora. En un rato aparecen.");
+  const P = au.periodos[per] || { canales: [], cats: {} };
+  const totHv = P.canales.reduce((s, x) => s + x.hv, 0);
+  const cats = {}; Object.entries(P.cats || {}).forEach(([n, c]) => { const k = CATS_UNIDAS[n] || n; const x = (cats[k] ||= { hv: 0 }); x.hv += c.hv; });
+  const co = Object.entries(cats).sort((a, b) => b[1].hv - a[1].hv);
+  $("#vista").innerHTML = `${cabSimple("Argentina · " + (P.dias ? `${fechaCorta(P.desde)} al ${fechaCorta(P.hasta)}` : ""), "Horas vistas", "")}
+  ${pestanasPer(per, [["hoy", "Hoy"], ["ayer", "Ayer"], ["d7", "7 días"], ["d30", "30 días"], ["mes", "Este mes"]], "per")}
+  <section class="hero-num mt"><div class="hn-et">Horas que la gente pasó mirando vivos</div><div class="hn-num">${K(totHv)}</div><div class="hn-frase">${P.canales.length} canales medidos</div>
+    <div class="reparto">${co.slice(0, 5).map(([n, c]) => `<div class="rp"><span>${esc(n)}</span><div class="riel"><i style="width:${totHv ? (c.hv / totHv) * 100 : 0}%"></i></div><b>${totHv ? Math.round((c.hv / totHv) * 100) : 0}%</b></div>`).join("")}</div></section>
+  <div class="sec-cab"><h2>Canales con más horas vistas</h2></div>
+  <div class="lista-acc">${P.canales.filter((x) => can[x.cid]).slice(0, 60).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.hv) + " h", null, null, `${miles(x.prom)} en promedio · ${dur(x.min)} al aire`)).join("") || '<div class="vacio">Sin datos para este período</div>'}</div>
+  <div class="nota-pie">Horas vistas = personas mirando en promedio × tiempo al aire. Sirve para comparar canales que transmiten distinta cantidad de horas.</div>`;
+  alPestana("per", (k) => (location.hash = "#/audiencia/" + k));
+};
+
+V.momentos = async () => {
+  const [mom, can] = await Promise.all([cargar("momentos.json", 2), D.canales()]);
+  const lista = (mom || []).filter((m) => (S.pais === "GL" || m.p === S.pais) && can[m.cid]);
+  const link = (m) => { const seg = m.ini ? Math.max(0, (m.t0 - m.ini) * 60 - 60) : 0; return `${ytv(m.vid)}${seg ? `&t=${seg}s` : ""}`; };
+  $("#vista").innerHTML = `${cabSimple("Cuando un vivo suma mucha gente de golpe", "Momentos de pico", "Tocá uno para ver el video justo en ese minuto")}
+  <div class="lista-acc">${lista.slice(0, 60).map((m) => filaAcc(can[m.cid], null, "+" + K(m.a - m.de), null, null, `${fechaHora(m.t)} · ${esc(m.titulo || "")}`, link(m)).replace('<a class="facc"', '<a class="facc" target="_blank" rel="noopener"')).join("") || '<div class="vacio">Todavía no hubo saltos grandes de audiencia.</div>'}</div>
+  <div class="nota-pie">Aparece acá cuando un vivo sube más de un 30% (y al menos 2.500 personas) en pocos minutos.</div>`;
 };
 
 /* ============================================================ GRILLA, COMPARADOR, PEDIDOS, METODO */
