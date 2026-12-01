@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jro-ar.github.io/livedata-ar/sitemap.xml
