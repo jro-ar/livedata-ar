@@ -18,7 +18,7 @@
  {
   "nombre": "LA NACION",
   "id": "UCba3hpU7EFBSk817y9qZkiA",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "Canal 26",
@@ -38,35 +38,35 @@
  {
   "nombre": "Infobae",
   "handle": "@Infobae",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "CLARIN",
   "id": "UCjMGMWnToRcQRqmyVB4R2xQ",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "El Destape",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "Argentina 12",
   "id": "UC1bBjOZieJWHbsFA0LwjjJA",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "Perfil",
   "handle": "@Perfilcom",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "Página12",
   "handle": "@pagina12",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "Noticias Mundionline",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "Telefe",
@@ -424,7 +424,7 @@
  },
  {
   "nombre": "Ciudadano news",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  },
  {
   "nombre": "Fede Vigevani",
@@ -515,6 +515,6 @@
   "nombre": "RESUMIDO",
   "id": "UCV7c9y3uWckx0kyXSHhKJXw",
   "handle": "@resumidoinfo",
-  "cat": "Noticias y Periodismo"
+  "cat": "Noticias y Política"
  }
 ]

@@ -3,7 +3,7 @@
 const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
 const COL = ["#38bdf8", "#a78bfa", "#f59e0b", "#34d399", "#f472b6", "#ef4444", "#a3e635", "#fb923c", "#2563eb", "#cbd5e1"];
-const COL_CAT = { "Televisión": "#38bdf8", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
+const COL_CAT = { "Televisión": "#38bdf8", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Política": "#10b981", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
   "Contenido Infantil": "#ec4899", "Deportes": "#ef4444", "Youtubers": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#6366f1", "Entretenimiento": "#fb7185",
   "Política y Opinión": "#facc15", "Otros / Especializados": "#b4c2d4" };
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];

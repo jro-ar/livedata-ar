@@ -58,8 +58,8 @@ PAISES = {
     "EC": {"nombre": "Ecuador", "en": "Ecuador", "hl": "es", "q": Q_ES},
 }
 EN_A_ISO = {v["en"]: k for k, v in PAISES.items()}
-CATEGORIAS = ["Televisión", "Streaming", "Radio", "Noticias y Periodismo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
-              "Contenido Infantil", "Política y Opinión", "Gobierno e Institucional", "Youtubers", "Educación y Aprendizaje", "Tecnología",
+CATEGORIAS = ["Televisión", "Streaming", "Radio", "Noticias y Política", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
+              "Contenido Infantil", "Gobierno e Institucional", "Youtubers", "Educación y Aprendizaje", "Tecnología",
               "Naturaleza y Animales", "Economía y Finanzas", "Religioso y Espiritual", "Marcas y Empresas", "Otros / Especializados"]
 
 def log(*a):
@@ -338,7 +338,7 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
     if re.search(r"radio|fm\d|\d{2,3}fm|am\d{3}|fm$|^fm", n): return "Radio"
     if re.search(r"kids|infantil|nino|plimplim|toddler|cocomelon|cartoon", n): return "Contenido Infantil"
     if re.search(r"senado|diputados|congreso|gobierno|presidencia|casarosada|municipalidad|legislatura|concejo|ministerio", n): return "Gobierno e Institucional"
-    if re.search(r"noticias|news|diario|periodico|informa", n): return "Noticias y Periodismo"
+    if re.search(r"noticias|news|diario|periodico|informa", n): return "Noticias y Política"
     if re.search(r"sport|deport|futbol|esporte|racing|boca|river|liga|gol|hincha", n): return "Deportes"
     if re.search(r"gaming|gamer|games|juegos|minecraft|fortnite|roblox", n): return "Gaming y Esports"
     if re.search(r"stream|podcast", n): return "Streaming"
@@ -347,8 +347,8 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
     # por descripcion y titulos de sus vivos
     reglas = [("Radio", r" radio | fm | am \d| emisora"), ("Gaming y Esports", r" gaming| gamer| videojuego| minecraft| fortnite| roblox| gta | twitch| stream de juegos| partida"),
               ("Deportes", r" futbol| deport| hincha| partido| boca juniors| river plate| racing| independiente| san lorenzo| afa | liga profesional| previa| post partido"),
-              ("Política y Opinión", r" politica| opinion| analisis politico| milei| kirchner| peronismo| libertario"),
-              ("Noticias y Periodismo", r" noticias| periodismo| periodistico| informativo| actualidad"),
+              ("Noticias y Política", r" politica| opinion| analisis politico| milei| kirchner| peronismo| libertario"),
+              ("Noticias y Política", r" noticias| periodismo| periodistico| informativo| actualidad"),
               ("Música", r" musica| cumbia| folklore| cuarteto| rock | banda | recital| dj "),
               ("Televisión", r" canal de television| television abierta| senal | canal \d"),
               ("Contenido Infantil", r" infantil| ninos| para chicos| canciones infantiles"),
@@ -357,9 +357,23 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
         if re.search(rx, t): return cat
     return "Streaming" if pais == "AR" else "Otros / Especializados"
 
+CATS_UNIDAS = {"Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política"}
+
+def unir_cats_totales(tc):
+    """Junta en 'Noticias y Política' las series viejas de las dos categorias que se unificaron."""
+    for f, cats in tc.items():
+        for viejo, nuevo in CATS_UNIDAS.items():
+            if viejo in cats:
+                suma = {t: n for t, n in cats.get(nuevo, [])}
+                for t, n in cats.pop(viejo): suma[t] = suma.get(t, 0) + n
+                cats[nuevo] = sorted([[t, n] for t, n in suma.items()])
+    return tc
+
 def asegurar_canales():
     cfg = json.load(open(CANALES_CFG, encoding="utf-8"))
     canales = leer("canales.json", {})
+    for c in canales.values():
+        if c.get("cat") in CATS_UNIDAS: c["cat"] = CATS_UNIDAS[c["cat"]]
     pend = leer("pendientes.json", {})
     por_clave = {c.get("cfg_key"): cid for cid, c in canales.items() if c.get("cfg_key")}
     claves = set()
@@ -1353,7 +1367,7 @@ def guardar_muestra(canales, vivos, t, activos=None):
         tot[hoy] = [[s["t"], sum(s["d"].values())] for s in dia["m"]]
         tot = dict(sorted(tot.items())[-DIAS_GUARDADOS:])
         escribir(f"totales/{p}.json", tot)
-        tc = leer(f"totales_cat/{p}.json", {})
+        tc = unir_cats_totales(leer(f"totales_cat/{p}.json", {}))
         porcat = {}
         for v in vp:
             cat = canales[v["cid"]].get("cat", "Otros / Especializados")
