@@ -94,9 +94,10 @@ def http(url, data=None, intentos=3, timeout=25):
             time.sleep(1.5 * (i + 1))
     raise ult
 
-def yt(endpoint, gl=None, **campos):
+def yt(endpoint, gl=None, hl=None, **campos):
     cli = dict(CLIENTE)
     if gl: cli["gl"] = gl
+    if hl: cli["hl"] = hl
     cuerpo = {"context": {"client": cli}}
     cuerpo.update(campos)
     return json.loads(http(f"https://www.youtube.com/youtubei/v1/{endpoint}?prettyPrint=false", cuerpo))
@@ -899,15 +900,50 @@ MARCAS = {
     "Tiendanube": _rx("tienda ?nube"), "Spotify": _rx("spotify"), "Havanna": _rx("havanna"), "Lay's": _rx("lay'?s"), "Doritos": _rx("doritos"),
 }
 POLITICOS_CFG = os.path.join(RAIZ, "politicos.json")
+# apellidos que, solos, no se confunden con otra persona (el resto se busca solo con nombre y apellido)
+DISTINTIVOS = {"milei", "villarruel", "santilli", "pettovello", "sturzenegger", "monteoliva", "mahiques", "adorni", "bullrich", "kicillof",
+               "magario", "katopodis", "catopodis", "kreplak", "larroque", "batakis", "marinucci", "terigi", "otermin", "otermín", "ferraresi",
+               "cascallares", "nardini", "selci", "mieri", "susbielles", "achaval", "achával", "sujarchuk", "alak", "zdero", "llaryora", "frigerio",
+               "insfran", "insfrán", "sadir", "ziliotto", "passalacqua", "weretilneck", "pullaro", "jaldo", "melella", "grabois", "bregman",
+               "espert", "larreta", "lousteau", "monzo", "monzó", "recalde", "quirno", "ravier"}
+# nombres comunes que comparten otras personas (un futbolista, un actor): solo cuentan si el titulo tambien nombra su cargo o su lugar
+CONTEXTO = {"Julián Álvarez": "lanus|lanús|intendente", "Pablo López": "ministro|economia bonaerense|economía bonaerense|kicillof|provincia",
+            "Javier Rodríguez": "ministro|agrario|kicillof", "Javier Alonso": "ministro|seguridad|kicillof|provincia",
+            "Ignacio Torres": "chubut|gobernador", "Claudio Vidal": "santa cruz|gobernador", "Gustavo Sáenz": "salta|gobernador",
+            "Walter Correa": "ministro|trabajo|kicillof", "Estela Díaz": "ministra|mujeres|kicillof", "Augusto Costa": "ministro|produccion|producción|kicillof",
+            "Carlos Bianco": "ministro|kicillof|gobierno bonaerense|provincia", "Fernando Gray": "echeverria|echeverría|intendente",
+            "Fernando Moreira": "san martin|san martín|intendente", "Jaime Méndez": "san miguel|intendente", "Soledad Martínez": "vicente lopez|vicente lópez|intendenta",
+            "Mariel Fernández": "moreno|intendenta", "Julio Zamora": "tigre|intendente", "Gerardo Zamora": "santiago del estero|gobernador",
+            "Fernando Espinoza": "matanza|intendente", "Carlos Balor": "berazategui", "Juan Pablo Valdés": "corrientes|gobernador",
+            "Rolando Figueroa": "neuquen|neuquén|gobernador", "Lorena Espina": "jose c|josé c|paz|intendenta", "Andrés Watson": "varela|intendente",
+            "Gustavo Menéndez": "merlo|intendente", "Daniela Vilar": "ministra|ambiente|kicillof", "Jesica Rey": "ministra|comunicacion|comunicación|kicillof",
+            "Mario Lugones": "ministro|salud", "Carlos Presti": "ministro|defensa", "Guillermo Moreno": "comercio|peronis|kirchner|moreno dijo|guillermo moreno:",
+            "Juan José Mussi": "berazategui|intendente|mussi", "Luis Petri": "diputado|ministro|defensa|petri", "Sergio Massa": "massa"}
+
+def _acentos(c):
+    for a, b in (("a", "[aá]"), ("e", "[eé]"), ("i", "[ií]"), ("o", "[oó]"), ("u", "[uú]")):
+        c = c.replace(a, b)
+    return c
+
+class _Detector:
+    """Busca a un politico en un texto: nombre completo o apodos de varias palabras; apellidos solos solo si son inconfundibles;
+    y, para nombres comunes, ademas tiene que aparecer su cargo o su lugar."""
+    def __init__(self, p):
+        claves = [p["n"].lower()] + [c.lower() for c in p.get("claves", []) if " " in c.strip() or c.lower() in DISTINTIVOS]
+        norm = [_acentos(unicodedata.normalize("NFKD", c).encode("ascii", "ignore").decode()) for c in claves]
+        self.rx = _rx(*sorted(set(norm), key=len, reverse=True))
+        ctx = CONTEXTO.get(p["n"])
+        self.ctx = re.compile(ctx, re.I) if ctx else None
+    def search(self, t):
+        m = self.rx.search(t or "")
+        if m and self.ctx and not self.ctx.search(t or ""): return None
+        return m
+
 def cargar_politicos():
-    """Lista de politicos a seguir (politicos.json): nombre completo y formas en que los nombran."""
+    """Lista de politicos a seguir (politicos.json)."""
     try: lista = json.load(open(POLITICOS_CFG, encoding="utf-8"))
     except Exception: lista = []
-    out = {}
-    for p in lista:
-        claves = [p["n"].lower()] + [c.lower() for c in p.get("claves", [])]
-        out[p["n"]] = _rx(*[re.sub(r"[aá]", "[aá]", re.sub(r"[eé]", "[eé]", re.sub(r"[ií]", "[ií]", re.sub(r"[oó]", "[oó]", re.sub(r"[uú]", "[uú]", unicodedata.normalize("NFC", c)))))) for c in claves])
-    return out, lista
+    return {p["n"]: _Detector(p) for p in lista}, lista
 POLITICOS, POLITICOS_LISTA = cargar_politicos()
 _POL_INICIO = False
 
@@ -960,7 +996,7 @@ def _sin_acentos(t): return unicodedata.normalize("NFKD", t or "").encode("ascii
 def videos_recientes_de(p):
     """Busca en YouTube videos de este mes donde el politico figura en el titulo (entrevistas, notas, discursos)."""
     rx = POLITICOS.get(p["n"])
-    r = yt("search", query=p["n"], params=P_BUSCAR_MES)
+    r = yt("search", hl="es-419", query=p["n"], params=P_BUSCAR_MES)
     out, vistos = [], set()
     for d in recorrer(r):
         vr = d.get("videoRenderer")
@@ -980,6 +1016,7 @@ def seguir_politicos(canales, lote=15):
     POLITICOS, POLITICOS_LISTA = cargar_politicos()
     t = tmin_ahora()
     est = leer("politicos_estado.json", {"videos": {}, "canal": {}})
+    if est.get("regla") != 2: est["videos"] = {}; est["regla"] = 2          # se rehacen con la regla estricta de nombres
     # arreglo: solo cuentan canales verificados por YouTube (los otros pueden ser de fans o copias)
     for cid, c in list(canales.items()):
         if c.get("politico") and not c.get("verificado"):
@@ -1018,7 +1055,9 @@ def seguir_politicos(canales, lote=15):
             if f == fs[-1]: a["hoy"] = x.get("exp", 0)
             for cid, k in x.get("can", {}).items():
                 c = a["can"].setdefault(cid, [0, 0]); c[0] += k[0]; c[1] += k[1]
+            det = POLITICOS.get(n)
             for vid, v in (x.get("vids") or {}).items():
+                if det and not det.search(v[0]): continue          # se descartan los que no pasan la regla estricta de nombres
                 w = a["vids"].get(vid)
                 if not w: a["vids"][vid] = list(v)
                 else: w[3] = max(w[3], v[3]); w[4] += v[4]
