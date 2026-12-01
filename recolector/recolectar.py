@@ -1280,17 +1280,39 @@ def actualizar_megustas(activos, canales, t):
             a["mg"] = mg
             a["mg_serie"] = [p for p in a.get("mg_serie", []) if t - p[0] <= 130] + [[t, mg]]
 
+def vids_de_relevo(items, t):
+    """items: [(vid, cid, viewers, ini)]. Cuando un canal cambia de programa, por unos minutos el vivo que termina
+    y el que empieza figuran los dos al aire con casi el mismo publico. Para no contarlo dos veces, en ese cruce
+    se cuenta solo el mayor de los dos."""
+    por = {}
+    for vid, cid, n, ini in items: por.setdefault(cid, []).append((vid, n or 0, ini))
+    fuera = set()
+    for l in por.values():
+        if len(l) < 2: continue
+        nuevos = [x for x in l if x[2] is not None and t - x[2] <= 20]
+        viejos = [x for x in l if x[2] is not None and t - x[2] >= 60 and x[0] not in fuera]
+        for nv in nuevos:
+            if not viejos: break
+            vj = max(viejos, key=lambda x: x[1])
+            fuera.add(nv[0] if nv[1] <= vj[1] else vj[0])
+    return fuera
+
 def guardar_rapido(canales, activos, t):
     """Escribe ahora.json y la serie reciente (cada 2 minutos)."""
     records = leer("records.json", {})
     lives = []
     pc = {}
-    for a in activos.values():
+    def vigente(a):
         c = canales.get(a["cid"])
-        if not c: continue
+        if not c: return False
         # Argentina se revisa cada 2 minutos: si un vivo no respondio en la ultima revision, ya termino (evita sumarlo dos veces)
         limite = TICK_MIN + 1 if c.get("pais") == "AR" else MUESTRA_MIN + 1
-        if t - a.get("ult", 0) > limite: continue
+        return t - a.get("ult", 0) <= limite
+    vig = [a for a in activos.values() if vigente(a)]
+    relevo = vids_de_relevo([(a["vid"], a["cid"], a["viewers"], a.get("ini")) for a in vig], t)
+    for a in vig:
+        c = canales.get(a["cid"])
+        if a["vid"] in relevo: continue
         pc[a["cid"]] = pc.get(a["cid"], 0) + a["viewers"]
         s = a.get("serie", [])
         hace1h = min(s, key=lambda p: abs(p[0] - (t - 60))) if s else None
@@ -1363,6 +1385,8 @@ def guardar_muestra(canales, vivos, t, activos=None):
     hoy = fecha(datetime.fromtimestamp(t * 60, AR))
     for p in PAISES:
         vp = [v for v in vivos if canales.get(v["cid"], {}).get("pais") == p]
+        relevo = vids_de_relevo([(v["vid"], v["cid"], v["viewers"], (activos or {}).get(v["vid"], {}).get("ini") or v.get("ini")) for v in vp], t)
+        vp = [v for v in vp if v["vid"] not in relevo]
         if not vp and not os.path.exists(os.path.join(DATOS, f"dia/{p}/{hoy}.json")) and p != "AR": continue
         dia = leer(f"dia/{p}/{hoy}.json", {"fecha": hoy, "m": [], "vids": {}})
         d = {}
@@ -1446,6 +1470,37 @@ def preparar():
         for f in os.listdir(DATOS):
             if f != ".git": subprocess.run(["rm", "-rf", os.path.join(DATOS, f)])
         open(os.path.join(DATOS, "version.txt"), "w").write(VERSION_DATOS)
+    try: recalcular_records()
+    except Exception: traceback.print_exc()
+
+def recalcular_records():
+    """Arreglo de una sola vez: los records quedaron inflados por los cambios de programa (dos vivos del mismo
+    canal sumados unos minutos). Se recalculan desde las muestras guardadas, sin contar esos cruces."""
+    arr = leer("arreglos.json", {})
+    if arr.get("records_relevo"): return
+    rec = {}
+    base = os.path.join(DATOS, "dia")
+    for p in os.listdir(base) if os.path.isdir(base) else []:
+        for f in sorted(os.listdir(os.path.join(base, p))):
+            dia = leer(f"dia/{p}/{f}", None)
+            if not dia: continue
+            visto = {}
+            for m in sorted(dia["m"], key=lambda x: x["t"]):
+                items = []
+                for vid, n in m["d"].items():
+                    visto.setdefault(vid, m["t"]); items.append((vid, dia["vids"].get(vid, {}).get("cid"), n, visto[vid]))
+                fuera = vids_de_relevo([x for x in items if x[1]], m["t"])
+                pc = {}
+                for vid, cid, n, _ in items:
+                    if cid and vid not in fuera: pc[cid] = pc.get(cid, 0) + (n or 0)
+                for cid, n in pc.items():
+                    if n > rec.get(cid, 0): rec[cid] = n
+    viejo = leer("records.json", {})
+    for cid in viejo:
+        if cid not in rec: rec[cid] = viejo[cid]
+    escribir("records.json", rec)
+    arr["records_relevo"] = tmin_ahora(); escribir("arreglos.json", arr)
+    log("records recalculados sin cruces de programas:", len(rec))
 
 def vuelta_completa(canales):
     t = tmin_ahora()
