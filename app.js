@@ -630,6 +630,7 @@ V.pizarra = async () => {
   const p = S.pais;
   const [a, can] = await Promise.all([D.ahora(), D.canales()]);
   if (!a || !can) return sinDatos();
+  if (innerWidth < 760) return pizarraMovil(a, can, p);
   let g = localStorage.getItem("vz_pz_g") || "2x2"; if (!GRILLAS[g]) g = "2x2";
   const [cols, filas] = GRILLAS[g], n = cols * filas;
   const lives = a.lives.filter(enPais(p));
@@ -670,6 +671,38 @@ V.pizarra = async () => {
     $$(".pz-v").forEach((el) => { const cid = el.dataset.cid; if (m2[cid]) { mejor[cid].viewers = m2[cid].viewers; el.innerHTML = cifra(cid); pzAntes[cid] = m2[cid].viewers; } });
   }, 60000);
 };
+
+
+/* Multipantalla en el celular, estilo "Multiview" de Apple TV: un video fijo arriba y los demas vivos en cuadritos para cambiar */
+async function pizarraMovil(a, can, p) {
+  const mejor = {}; a.lives.filter(enPais(p)).forEach((l) => { if (!mejor[l.cid] || l.viewers > mejor[l.cid].viewers) mejor[l.cid] = l; });
+  const tot = {}; a.lives.filter(enPais(p)).forEach((l) => (tot[l.cid] = (tot[l.cid] || 0) + l.viewers));
+  const orden = Object.keys(mejor).sort((x, y) => tot[y] - tot[x]).slice(0, 40);
+  if (!orden.length) { $("#vista").innerHTML = '<div class="tarjeta vacio">Nadie en vivo ahora</div>'; return; }
+  let act = localStorage.getItem("vz_mv"); if (!mejor[act]) act = orden[0];
+  const cuadro = (cid, i) => `<button class="mv-cuadro ${cid === act ? "activo" : ""}" data-cid="${cid}">
+      <span class="mv-th"><img src="https://i.ytimg.com/vi/${mejor[cid].vid}/mqdefault_live.jpg" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${mejor[cid].vid}/mqdefault.jpg'"><span class="mv-rk">${i + 1}</span>${cid === act ? '<span class="mv-ya">Mirando</span>' : ""}</span>
+      <span class="mv-pie">${av(can[cid], "av18")}<b>${nom(can[cid])}</b></span><span class="mv-num"><span class="dot vivo" style="width:6px;height:6px"></span> <b data-v="${cid}">${K(tot[cid])}</b></span></button>`;
+  const cab = (cid) => `<div class="mv-info">${av(can[cid], "av24")}<div><b>${nom(can[cid])}</b><small>${esc(mejor[cid].titulo || "")}</small></div><span class="mv-big"><span class="live">LIVE</span> <b data-v="${cid}">${miles(tot[cid])}</b></span></div>`;
+  $("#vista").innerHTML = `<div class="mv-fijo"><div class="pz-video" id="mv-video"><iframe src="https://www.youtube-nocookie.com/embed/${mejor[act].vid}?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div id="mv-cab">${cab(act)}</div></div>
+    <div class="mv-tit">Tocá un vivo para verlo arriba · ordenados por audiencia</div>
+    <div class="mv-grid" id="mv-grid">${orden.map(cuadro).join("")}</div>`;
+  const enlazar = () => $$(".mv-cuadro").forEach((b) => (b.onclick = () => {
+    act = b.dataset.cid; try { localStorage.setItem("vz_mv", act); } catch {}
+    $("#mv-video").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${mejor[act].vid}?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    $("#mv-cab").innerHTML = cab(act);
+    $("#mv-grid").innerHTML = orden.map(cuadro).join(""); enlazar();
+    scrollTo({ top: 0, behavior: "smooth" });
+  }));
+  enlazar();
+  clearInterval(pzTimer);
+  pzTimer = setInterval(async () => {
+    if (!location.hash.startsWith("#/pizarra")) return clearInterval(pzTimer);
+    const a2 = await D.ahora(); if (!a2) return;
+    const t2 = {}; a2.lives.filter(enPais(p)).forEach((l) => (t2[l.cid] = (t2[l.cid] || 0) + l.viewers));
+    $$("[data-v]").forEach((el) => { const c = el.dataset.v; if (t2[c]) el.textContent = el.closest(".mv-big") ? miles(t2[c]) : K(t2[c]); });
+  }, 60000);
+}
 
 /* ---------------- Categorías */
 function heatmapHTML(hm, sufijo = "prom.") {
