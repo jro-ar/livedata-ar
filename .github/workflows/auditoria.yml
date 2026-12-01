@@ -37,6 +37,7 @@ jobs:
         if: always()
         env:
           EVENTO: ${{ github.event_name }}
+          PRUEBA: ${{ contains(github.event.head_commit.message, '[prueba]') && '1' || '' }}
         run: |
           python3 recolector/aviso_auditoria.py
           cd informe && git init -q && git checkout -q -b auditoria && git add . \

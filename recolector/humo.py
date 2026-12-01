@@ -47,4 +47,10 @@ async def main():
     print(json.dumps(problemas, ensure_ascii=False, indent=1))
     sys.exit(1 if problemas else 0)
 
-asyncio.run(main())
+try:
+    asyncio.run(main())
+except SystemExit: raise
+except Exception as e:
+    import traceback; traceback.print_exc()
+    with open("humo.json", "w", encoding="utf-8") as f: json.dump({"ok": False, "problemas": [f"La prueba de pantallas falló al arrancar: {type(e).__name__}: {str(e)[:300]}"]}, f, ensure_ascii=False)
+    sys.exit(1)

@@ -23,7 +23,8 @@ def avisar(titulo, cuerpo, prioridad="default"):
     except Exception as e: print("no se pudo avisar:", e)
 
 hora = datetime.now(timezone.utc).hour
-if fallas:
+if os.environ.get("PRUEBA"): print("(prueba: sin aviso al celular)")
+elif fallas:
     avisar(f"RatingStream: {len(fallas)} problema(s) detectado(s)", "\n".join("• " + f for f in fallas[:8]), "high")
 elif os.environ.get("EVENTO") == "schedule" and hora == 12:
     avisar("RatingStream: control diario OK", "Datos y pantallas revisados: todo funciona bien.", "low")
