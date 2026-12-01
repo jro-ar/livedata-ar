@@ -1210,6 +1210,7 @@ V.dash = async () => {
     <div class="hn-num">${miles(dp.total)}</div>
     <div class="hn-frase ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${frase}</div>
     <div class="lienzo l140"><canvas id="gdia"></canvas></div>
+    <div class="hn-ley"><span><i style="background:#38bdf8"></i>Hoy</span><span><i class="pt"></i>Ayer</span></div>
   </section>
   <div class="tiles">
     ${tile("Pico del día", K(dp.pico), dp.pico_t ? "a las " + horaDe(dp.pico_t) : "")}
@@ -1236,8 +1237,8 @@ V.dash = async () => {
         { maxTicks: 5, spanGaps: true, leyenda: false, area: false });
       const g = graficos[graficos.length - 1];
       if (g) { g.data.datasets[1].borderDash = [4, 4]; g.data.datasets[1].borderWidth = 1.5; g.data.datasets[0].borderWidth = 2.5; g.options.scales.y.display = false; g.options.scales.x.grid = { display: false }; g.update("none"); }
-    } else $(".hero-num .lienzo").remove();
-  } else $(".hero-num .lienzo").remove();
+    } else { $(".hero-num .lienzo").remove(); $(".hn-ley").remove(); }
+  } else { $(".hero-num .lienzo").remove(); $(".hn-ley").remove(); }
 };
 
 V["en-vivo"] = async () => {
