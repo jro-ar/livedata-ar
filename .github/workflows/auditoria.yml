@@ -26,20 +26,27 @@ jobs:
           mkdir d && git --work-tree=d checkout FETCH_HEAD -- . && git reset -q
       - name: Revisar los datos
         run: python3 recolector/auditar.py d || true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar el navegador de prueba
+        continue-on-error: true
+        run: |
+          pip install -q playwright==1.48.0
+          python -m playwright install --with-deps chromium
       - name: Revisar todas las pantallas
         continue-on-error: true
         run: |
-          python3 -m pip install -q --break-system-packages playwright==1.48.0 || python3 -m pip install -q playwright==1.48.0
-          (python3 -m http.server 8000 > /dev/null 2>&1 &)
+          (python -m http.server 8000 > /dev/null 2>&1 &)
           sleep 2
-          CHROME=/usr/bin/google-chrome python3 recolector/humo.py http://localhost:8000/ || true
+          python recolector/humo.py http://localhost:8000/ || true
       - name: Avisar al celular y guardar el informe
         if: always()
         env:
           EVENTO: ${{ github.event_name }}
           PRUEBA: ${{ contains(github.event.head_commit.message, '[prueba]') && '1' || '' }}
         run: |
-          python3 recolector/aviso_auditoria.py
+          python recolector/aviso_auditoria.py
           cd informe && git init -q && git checkout -q -b auditoria && git add . \
             && git -c user.name=auditor -c user.email=auditor@ratingstream commit -qm "Informe" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" auditoria
