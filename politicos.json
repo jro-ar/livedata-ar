@@ -366,7 +366,7 @@
  },
  {
   "n": "Mayra Mendoza",
-  "cargo": "Intendenta",
+  "cargo": "Intendenta (con licencia, diputada provincial)",
   "lugar": "Quilmes",
   "grupo": "Intendentes",
   "claves": [
@@ -375,7 +375,7 @@
  },
  {
   "n": "Juan José Fabiani",
-  "cargo": "Intendente",
+  "cargo": "Intendente interino",
   "lugar": "Almirante Brown",
   "grupo": "Intendentes",
   "claves": [
@@ -384,7 +384,7 @@
  },
  {
   "n": "Carlos Balor",
-  "cargo": "Intendente",
+  "cargo": "Dirigente (Berazategui)",
   "lugar": "Berazategui",
   "grupo": "Intendentes",
   "claves": [
@@ -431,7 +431,7 @@
  },
  {
   "n": "Mario Ishii",
-  "cargo": "Intendente",
+  "cargo": "Intendente (con licencia, senador provincial)",
   "lugar": "José C. Paz",
   "grupo": "Intendentes",
   "claves": [
@@ -459,7 +459,7 @@
  },
  {
   "n": "Rodrigo Aybar",
-  "cargo": "Intendente",
+  "cargo": "Intendente interino",
   "lugar": "Tres de Febrero",
   "grupo": "Intendentes",
   "claves": [
@@ -468,8 +468,8 @@
  },
  {
   "n": "Diego Valenzuela",
-  "cargo": "Intendente",
-  "lugar": "Tres de Febrero (con licencia)",
+  "cargo": "Intendente (con licencia)",
+  "lugar": "Tres de Febrero",
   "grupo": "Intendentes",
   "claves": [
    "diego valenzuela"
@@ -523,7 +523,7 @@
   ]
  },
  {
-  "n": "Juan Andreotti",
+  "n": "Juan Francisco Andreotti",
   "cargo": "Intendente",
   "lugar": "San Fernando",
   "grupo": "Intendentes",
@@ -891,6 +891,83 @@
   "grupo": "Referentes",
   "claves": [
    "francos"
+  ]
+ },
+ {
+  "n": "Mariano Cascallares",
+  "cargo": "Intendente (con licencia)",
+  "lugar": "Almirante Brown",
+  "grupo": "Intendentes",
+  "claves": [
+   "cascallares"
+  ]
+ },
+ {
+  "n": "Juan José Mussi",
+  "cargo": "Intendente",
+  "lugar": "Berazategui",
+  "grupo": "Intendentes",
+  "claves": [
+   "juan jose mussi",
+   "juan josé mussi",
+   "mussi"
+  ]
+ },
+ {
+  "n": "Lorena Espina",
+  "cargo": "Intendenta interina",
+  "lugar": "José C. Paz",
+  "grupo": "Intendentes",
+  "claves": [
+   "lorena espina"
+  ]
+ },
+ {
+  "n": "Eva Mieri",
+  "cargo": "Intendenta interina",
+  "lugar": "Quilmes",
+  "grupo": "Intendentes",
+  "claves": [
+   "eva mieri",
+   "mieri"
+  ]
+ },
+ {
+  "n": "Guillermo Montenegro",
+  "cargo": "Intendente",
+  "lugar": "Mar del Plata (General Pueyrredon)",
+  "grupo": "Intendentes",
+  "claves": [
+   "guillermo montenegro"
+  ]
+ },
+ {
+  "n": "Agustín Neme",
+  "cargo": "Ex intendente interino",
+  "lugar": "Mar del Plata (General Pueyrredon)",
+  "grupo": "Intendentes",
+  "claves": [
+   "agustin neme",
+   "agustín neme"
+  ]
+ },
+ {
+  "n": "Federico Susbielles",
+  "cargo": "Intendente",
+  "lugar": "Bahía Blanca",
+  "grupo": "Intendentes",
+  "claves": [
+   "susbielles"
+  ]
+ },
+ {
+  "n": "María José Gentile",
+  "cargo": "Intendenta",
+  "lugar": "9 de Julio",
+  "grupo": "Intendentes",
+  "claves": [
+   "maria jose gentile",
+   "maría josé gentile"
   ]
  }
 ]
