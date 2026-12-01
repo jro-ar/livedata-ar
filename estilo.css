@@ -987,3 +987,42 @@ td .menc-can span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-
 .layout-vivo{display:block!important}
 .lateral{position:static!important;margin-top:16px}
 @media (max-width:760px){.e1 .bloque-p{height:90px}.e2 .bloque-p{height:64px}.e3 .bloque-p{height:46px}.esc .ev{font-size:17px}.e1 .ev{font-size:21px}.podio-gr .avatar{width:52px;height:52px}.tarj-alza{width:170px}}
+
+/* ---------- Grilla del día */
+.g-ley{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0 8px;font-size:12.5px;color:var(--t2)}
+.g-ley span{display:flex;align-items:center;gap:6px}.g-ley small{margin-left:auto;color:var(--t3)}
+.g-ley i{width:18px;height:8px;border-radius:3px;display:inline-block}
+.g-ley i.vivo,.g-barra.vivo{background:var(--vivo)}
+.g-ley i.fin,.g-barra.fin{background:#2b4a63}
+.g-ley i.prog{border:1.5px dashed var(--primary)}
+.g-wrap{overflow-x:auto;border:1px solid var(--borde);border-radius:14px;background:var(--card);-webkit-overflow-scrolling:touch}
+.g-in{min-width:1200px;position:relative}
+.g-fila{display:grid;grid-template-columns:150px 1fr;border-bottom:1px solid var(--borde);min-height:40px}
+.g-fila:last-child{border-bottom:0}
+.g-nom{position:sticky;left:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:7px;padding:6px 8px;font-size:12.5px;font-weight:600;color:var(--t1);border-right:1px solid var(--borde);min-width:0}
+.g-nom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-pista{position:relative;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/24 - 1px),rgba(255,255,255,.05) calc(100%/24 - 1px),rgba(255,255,255,.05) calc(100%/24))}
+.g-horas{min-height:30px;position:sticky;top:0;z-index:3;background:var(--card)}
+.g-horas .g-pista span{position:absolute;top:8px;font-size:11px;color:var(--t3);padding-left:4px;font-variant-numeric:tabular-nums}
+.g-barra{position:absolute;top:7px;bottom:7px;min-width:6px;border-radius:6px;display:flex;align-items:center;padding:0 7px;overflow:hidden;font-size:11.5px;color:#fff;text-decoration:none}
+.g-barra span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-barra.prog{background:rgba(56,189,248,.08);border:1.5px dashed var(--primary);color:var(--primary)}
+.g-barra:hover{filter:brightness(1.2);z-index:1}
+.g-ahora{position:absolute;top:0;bottom:0;width:2px;background:var(--vivo);z-index:1;opacity:.8}
+@media (max-width:700px){.g-fila{grid-template-columns:110px 1fr}.g-in{min-width:1000px}}
+
+/* ---------- Comparador */
+.cm-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cm-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 8px;border-radius:99px;background:var(--s2);border:1.5px solid var(--c);font-size:13px;font-weight:600}
+.cm-chip button{background:none;border:0;color:var(--t3);cursor:pointer;font-size:12px;padding:0 4px}
+
+/* ---------- Cómo medimos */
+.faq details{border-bottom:1px solid var(--borde);padding:12px 4px}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--t1);list-style:none}
+.faq summary::after{content:"+";float:right;color:var(--primary);font-weight:800}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:8px 0 0;color:var(--t2);line-height:1.55}
+.cuota{font-size:11.5px;color:var(--t3);font-weight:600}
+.plat-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;margin-right:4px}
+.plat-tag.tw{background:rgba(145,70,255,.18);color:#b794ff}.plat-tag.kk{background:rgba(83,252,24,.14);color:#6cf542}

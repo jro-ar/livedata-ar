@@ -215,9 +215,20 @@ def info_canal(cid):
                 return out
     return out
 
+PROXIMOS_VISTOS = {}   # cid -> [(vid, titulo)] de transmisiones anunciadas (Upcoming)
+
 def vivos_del_canal(cid):
     r = yt("browse", browseId=cid, params=P_STREAMS)
     vistos, res = set(), []
+    prox = []
+    for d in recorrer(r):
+        for k in ("videoRenderer", "gridVideoRenderer", "lockupViewModel"):
+            x = d.get(k)
+            if x and ('"UPCOMING"' in (s := json.dumps(x)) or '"Upcoming"' in s):
+                vid = x.get("videoId") or x.get("contentId")
+                tit = texto(x.get("title")) if k != "lockupViewModel" else next((texto(y["lockupMetadataViewModel"].get("title")) for y in recorrer(x) if "lockupMetadataViewModel" in y), "")
+                if vid and vid not in [p[0] for p in prox]: prox.append((vid, tit))
+    PROXIMOS_VISTOS[cid] = prox[:5]
     for d in recorrer(r):
         vr = d.get("videoRenderer") or d.get("gridVideoRenderer")
         if vr and vr.get("videoId"):
@@ -411,7 +422,7 @@ def recortar_paises(canales, records):
     """Fuera de Argentina se siguen solo los canales mas grandes de cada pais."""
     por = {}
     for cid, c in canales.items():
-        if c.get("pais") != "AR" and c.get("auto"):
+        if c.get("pais") != "AR" and c.get("auto") and not c.get("pedido"):
             por.setdefault(c.get("pais"), []).append(cid)
     for p, ids in por.items():
         if len(ids) <= MAX_CANALES_PAIS: continue
@@ -969,6 +980,78 @@ def generar_pronostico(canales):
                 hora = datetime.fromtimestamp(tt * 60, AR); out.setdefault(cid, []).append([f[:-5], v, hora.hour + hora.minute / 60])
     escribir("pronostico/AR.json", out)
 
+# ---------------------------------------------------------------- grilla: transmisiones programadas
+def hora_programada(vid):
+    """Hora anunciada de una transmision (en minutos epoch), leida del reproductor de YouTube."""
+    try:
+        r = yt("player", videoId=vid)
+        for d in recorrer(r):
+            if "scheduledStartTime" in d: return int(int(d["scheduledStartTime"]) / 60)
+    except Exception: pass
+    return None
+
+def actualizar_proximos(canales):
+    viejo = {p["vid"]: p for p in (leer("proximos.json", {}) or {}).get("lista", [])}
+    t = tmin_ahora(); lista = []
+    pend = [(cid, vid, tit) for cid, l in PROXIMOS_VISTOS.items() if canales.get(cid, {}).get("pais") == "AR" for vid, tit in l]
+    nuevos = [x for x in pend if x[1] not in viejo]
+    with ThreadPoolExecutor(6) as ex:
+        horas = dict(zip([x[1] for x in nuevos], ex.map(lambda x: hora_programada(x[1]), nuevos)))
+    for cid, vid, tit in pend:
+        tp = viejo[vid]["t"] if vid in viejo else horas.get(vid)
+        if tp and t - 180 < tp < t + 8 * 1440: lista.append({"vid": vid, "cid": cid, "titulo": tit, "t": tp})
+    # conservar las que siguen vigentes aunque este ciclo no se hayan visto
+    vistos = {x["vid"] for x in lista}
+    for p in viejo.values():
+        if p["vid"] not in vistos and t - 180 < p["t"] < t + 8 * 1440 and p["cid"] not in PROXIMOS_VISTOS: lista.append(p)
+    lista.sort(key=lambda x: x["t"])
+    escribir("proximos.json", {"t": t, "lista": lista})
+
+# ---------------------------------------------------------------- pedidos de canales (desde la app)
+TOPICO_PEDIDOS = "vivosar-pedidos-5e81c2a97d"
+def procesar_pedidos(canales):
+    ped = leer("pedidos.json", [])
+    ult = max([p.get("_t", 0) for p in ped] or [0])
+    try: txt = http(f"{NTFY}/{TOPICO_PEDIDOS}/json?poll=1&since={ult + 1 if ult else 'all'}", intentos=2, timeout=15)
+    except Exception: return
+    for linea in txt.splitlines():
+        try: m = json.loads(linea)
+        except Exception: continue
+        if m.get("event") != "message" or (m.get("time") or 0) <= ult: continue
+        q = (m.get("message") or "").strip()[:200]
+        cid = None
+        x = re.search(r"(UC[\w-]{22})", q)
+        if x: cid = x.group(1)
+        else:
+            h = re.search(r"(@[\w.\-]{3,})", q)
+            if h: cid = resolver_handle(h.group(1))
+            elif "youtube.com/" in q or "youtu.be/" in q:
+                try:
+                    r = yt("navigation/resolve_url", url=q if q.startswith("http") else "https://" + q)
+                    cid = r.get("endpoint", {}).get("browseEndpoint", {}).get("browseId")
+                    if not cid:
+                        v = r.get("endpoint", {}).get("watchEndpoint", {}).get("videoId")
+                        if v:
+                            for d in recorrer(yt("next", videoId=v)):
+                                b = d.get("videoOwnerRenderer", {}).get("navigationEndpoint", {}).get("browseEndpoint", {}).get("browseId")
+                                if b: cid = b; break
+                except Exception: cid = None
+        p = {"_t": m.get("time"), "fecha": time.strftime("%d/%m %H:%M", time.gmtime((m.get("time") or 0) - 3 * 3600)), "texto": q}
+        if not cid or not cid.startswith("UC"): p["estado"] = "no"
+        elif cid in canales: p.update(estado="ya", cid=cid, nombre=canales[cid].get("nombre"))
+        else:
+            try: i = info_canal(cid)
+            except Exception: i = {}
+            if not i.get("nombre"): p["estado"] = "no"
+            else:
+                iso = EN_A_ISO.get(i.get("pais_en") or "") or "AR"
+                canales[cid] = {"id": cid, "auto": True, "pedido": True, "pais": iso, "cat": cat_adivinada(i.get("nombre"), i.get("texto"), iso, ""),
+                                "nombre": i.get("nombre"), "imagen": i.get("imagen"), "handle": i.get("handle"), "verificado": i.get("verificado"), "alta": tmin_ahora()}
+                p.update(estado="ok", cid=cid, nombre=i.get("nombre"))
+        publicar_alerta("Pedido de canal: " + {"ok": "agregado", "ya": "ya estaba", "no": "no encontrado"}[p["estado"]], (p.get("nombre") or q)[:120], f"https://jro-ar.github.io/livedata-ar/#/pedir", "pedido")
+        ped.insert(0, p)
+    escribir("pedidos.json", ped[:100])
+
 # ---------------------------------------------------------------- alertas (avisos al celular)
 def leer_config_alertas():
     """La app publica la configuracion (favoritos y tipos de aviso) en un tema de ntfy; aca se guarda la ultima."""
@@ -1358,6 +1441,10 @@ def vuelta_completa(canales):
         try: descubrir(canales, [p for p in PAISES if p != "AR"])
         except Exception: traceback.print_exc()
         ctrl["desc_otros"] = time.time()
+    try: procesar_pedidos(canales)
+    except Exception: traceback.print_exc()
+    try: actualizar_proximos(canales)
+    except Exception: traceback.print_exc()
     recortar_paises(canales, leer("records.json", {}))
     hoy = fecha(ahora_ar())
     st = leer(f"stats/{hoy}.json", {})

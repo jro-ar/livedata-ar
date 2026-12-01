@@ -47,16 +47,16 @@ const IC = {
 const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${IC[n] || ""}</svg>`;
 
 const MENU = [
-  ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["momentos", "Momentos de pico", "bolt"], ["duelo", "Duelo en vivo", "bars"], ["pizarra", "Multipantalla", "board"], ["multi", "YouTube, Twitch y Kick", "globe"]]],
+  ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["momentos", "Momentos de pico", "bolt"], ["duelo", "Duelo en vivo", "bars"], ["grilla", "Grilla del día", "tv"], ["pizarra", "Multipantalla", "board"], ["multi", "YouTube, Twitch y Kick", "globe"]]],
   ["Rankings", [["ranking", "Ranking mensual", "podium"], ["programas", "Programas", "tv"], ["audiencia", "Horas vistas", "clock"], ["franjas", "Ganador de cada hora", "clock"], ["invitados", "Invitados", "users"], ["podios", "Récords", "flame"], ["tendencias", "En alza", "trend"], ["vistas", "Más vistas", "eye"], ["suscriptores", "Más suscriptores", "userplus"], ["videos", "Más videos", "video"]]],
-  ["Inteligencia", [["real", "Audiencia real", "shield"], ["pronostico", "Pronóstico de pico", "trend"], ["marcas", "Radar de marcas", "tag"], ["politica", "Política en el stream", "landmark"], ["comparar", "Cara a cara", "bars"], ["categorias", "Categorías", "cats"], ["contenido", "Videos y shorts", "film"], ["finalizados", "Archivo de vivos", "tv"], ["explorar", "Mapa del mundo", "compass"]]],
+  ["Inteligencia", [["real", "Audiencia real", "shield"], ["pronostico", "Pronóstico de pico", "trend"], ["marcas", "Radar de marcas", "tag"], ["politica", "Política en el stream", "landmark"], ["comparador", "Comparador (hasta 10)", "bars"], ["comparar", "Cara a cara", "bars"], ["categorias", "Categorías", "cats"], ["contenido", "Videos y shorts", "film"], ["finalizados", "Archivo de vivos", "tv"], ["explorar", "Mapa del mundo", "compass"]]],
   ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"]]],
-  ["Mío", [["favoritos", "Mis canales", "star"], ["notificaciones", "Alertas", "bell"], ["perfil", "Mi perfil", "user"]]],
+  ["Mío", [["favoritos", "Mis canales", "star"], ["pedir", "Pedí tu canal", "userplus"], ["medimos", "Cómo medimos", "shield"], ["notificaciones", "Alertas", "bell"], ["perfil", "Mi perfil", "user"]]],
 ];
 document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Explorar</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div><div class="mosaico">` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}"><span class="mi">${ic(i)}</span>${t}</a>`).join("") + "</div>").join("");
 document.getElementById("tabbar").innerHTML = [["dash", "Hoy", "flame"], ["ranking", "Ranking", "podium"], ["mas", "", "dash"], ["programas", "Programas", "tv"], ["favoritos", "Mis canales", "star"]]
   .map(([r, t, i]) => r === "mas" ? `<a href="javascript:void 0" data-r="mas" class="tb-centro" aria-label="Todas las secciones">${ic(i)}</a>` : `<a href="#/${r}" data-r="${r}">${ic(i)}<span>${t}</span></a>`).join("");
-const SECCIONES = [["dash", "Hoy"], ["en-vivo", "En vivo"], ["ranking", "Ranking"], ["programas", "Programas"], ["real", "Audiencia real"], ["marcas", "Marcas"], ["politica", "Política"], ["momentos", "Momentos"], ["nota", "Para medios"], ["mas", "Todo"]];
+const SECCIONES = [["dash", "Hoy"], ["en-vivo", "En vivo"], ["grilla", "Grilla"], ["ranking", "Ranking"], ["comparador", "Comparar"], ["programas", "Programas"], ["real", "Audiencia real"], ["marcas", "Marcas"], ["politica", "Política"], ["momentos", "Momentos"], ["nota", "Para medios"], ["mas", "Todo"]];
 document.getElementById("secciones").innerHTML = SECCIONES.map(([r, t]) => `<a href="${r === "mas" ? "javascript:void 0" : "#/" + r}" data-r="${r}">${t}${r === "mas" ? " ▾" : ""}</a>`).join("");
 
 /* ------------------------------------------------------------ datos */
@@ -249,7 +249,9 @@ async function seriesDias(p, fechas, desdeT = 0) {
     for (const dia of dias) for (const m of dia.m) {
       if (m.t < desdeT) continue;
       const tt = Math.round(m.t / 10) * 10; tiempos.add(tt);
-      for (const [vid, n] of Object.entries(m.d)) { const cid = dia.vids[vid]?.cid; if (cid) { const o = (por[cid] ||= {}); o[tt] = (o[tt] || 0) + n; } }
+      const suma = {};
+      for (const [vid, n] of Object.entries(m.d)) { const cid = dia.vids[vid]?.cid; if (cid) suma[cid] = (suma[cid] || 0) + n; }
+      for (const [cid, n] of Object.entries(suma)) { const o = (por[cid] ||= {}); o[tt] = Math.max(o[tt] || 0, n); }
     }
   }
   return { tiempos: [...tiempos].sort((a, b) => a - b), por };
@@ -577,34 +579,44 @@ V.tendencias = async () => {
 /* ---------------- Canales en vivo (pestañas: canales / transmisiones) */
 V["en-vivo"] = async () => {
   const p = S.pais;
-  const [a, can] = await Promise.all([D.ahora(), D.canales()]);
+  const [a, can, mul] = await Promise.all([D.ahora(), D.canales(), cargar("multi.json", 2)]);
   if (!a || !can) return sinDatos();
   const cat = sessionStorage.getItem("vz_cat") || "";
+  const plat = sessionStorage.getItem("vz_plat") || "";
+  const mc = (p === "AR" && mul && tAhora() - (mul.t || 0) < 30 && mul.canales) || {};
+  const pv = (cid, k) => mc[cid]?.[k]?.vivo || 0;
   const vista = sessionStorage.getItem("vz_vvista") || "canales";
   const enP = a.lives.filter(enPais(p));
   const cats = {}; enP.forEach((l) => { const c = can[l.cid]?.cat || "Otros / Especializados"; cats[c] = (cats[c] || 0) + l.viewers; });
   const co = Object.entries(cats).sort((x, y) => y[1] - x[1]);
   const totP = Math.max(1, enP.reduce((s, l) => s + l.viewers, 0));
   const lives = enP.filter((l) => !cat || can[l.cid]?.cat === cat).sort((x, y) => y.viewers - x.viewers);
-  const mejor = {}; lives.forEach((l) => { const m = mejor[l.cid]; if (!m) mejor[l.cid] = { ...l, tot: l.viewers }; else m.tot += l.viewers; });
-  const orden = Object.values(mejor).sort((x, y) => y.tot - x.tot);
-  const tot = lives.reduce((s, l) => s + l.viewers, 0);
+  const mejor = {}; lives.forEach((l) => { const m = mejor[l.cid]; if (!m) mejor[l.cid] = { ...l, yt: l.viewers }; else m.yt += l.viewers; });
+  for (const cid of Object.keys(mc)) if (can[cid] && !mejor[cid] && (pv(cid, "tw") || pv(cid, "kk")) && (!cat || can[cid].cat === cat)) {
+    const x = mc[cid].tw?.vivo ? mc[cid].tw : mc[cid].kk; mejor[cid] = { cid, vid: null, titulo: x.titulo || "", yt: 0, ini: null, soloOtra: true };
+  }
+  Object.values(mejor).forEach((m) => { m.tw = pv(m.cid, "tw"); m.kk = pv(m.cid, "kk"); m.tot = plat === "yt" ? m.yt : plat === "tw" ? m.tw : plat === "kk" ? m.kk : m.yt + m.tw + m.kk; });
+  const orden = Object.values(mejor).filter((m) => m.tot > 0).sort((x, y) => y.tot - x.tot);
+  const tot = orden.reduce((s, l) => s + l.tot, 0);
+  const nPlat = { tw: Object.keys(mc).filter((c) => pv(c, "tw")).length, kk: Object.keys(mc).filter((c) => pv(c, "kk")).length };
+  const cuota = (v) => (tot ? ((v / tot) * 100).toFixed(1).replace(".", ",") + "%" : "");
   const pctV = (l) => (l.v1h ? Math.round(((l.viewers - l.v1h) / l.v1h) * 100) : null);
   const pill = (d) => (d == null || d === 0 ? "" : `<span class="pill ${d > 0 ? "sube" : "baja"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d)}%</span>`);
   $("#vista").innerHTML = `
   <div class="hoy-cab"><div><div class="fecha"><span class="live">LIVE</span> ${orden.length} canales · ${miles(tot)} espectadores</div><h1>En vivo ahora</h1></div>${await selectorPais(true, true)}</div>
   <div class="termometro" title="Reparto de la audiencia por categoría">${co.map(([n, v]) => `<i style="width:${(v / totP) * 100}%;background:${COL_CAT[n] || "#8a9ab0"}" title="${esc(n)} ${K(v)}"></i>`).join("")}</div>
   <div class="chips-cat"><button data-c="" class="${!cat ? "activo" : ""}">Todas <b>${K(totP)}</b></button>${co.map(([n, v]) => `<button data-c="${esc(n)}" class="${cat === n ? "activo" : ""}"><span class="pto" style="background:${COL_CAT[n] || "#8a9ab0"}"></span>${esc(n)} <b>${K(v)}</b></button>`).join("")}</div>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0">${pestanasPer(vista, [["canales", "Canales"], ["trans", "Transmisiones"]], "vv")}<a class="btn gris" href="#/pizarra" style="margin-left:auto">${ic("board")} Multipantalla</a></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0">${pestanasPer(vista, [["canales", "Canales"], ["trans", "Transmisiones"]], "vv")}${p === "AR" ? pestanasPer(plat, [["", "Todas"], ["yt", "YouTube"], ["tw", "Twitch" + (nPlat.tw ? " " + nPlat.tw : "")], ["kk", "Kick" + (nPlat.kk ? " " + nPlat.kk : "")]], "vplat") : ""}<a class="btn gris" href="#/pizarra" style="margin-left:auto">${ic("board")} Multipantalla</a></div>
   ${vista === "canales" ? `<div class="grid-score">${orden.slice(0, 120).map((l, i) => `<a class="score" href="#/canal/${l.cid}"><div class="s-top"><span class="live">LIVE</span><span>${l.ini ? alAire(a.t - l.ini) : ""}</span>${S.esFav(l.cid) ? '<span style="color:#fbbf24">★</span>' : ""}<span class="s-pos">#${i + 1}</span></div>
-      <div class="s-fila">${av(can[l.cid], "av44")}<div class="s-txt"><b>${nom(can[l.cid])}</b><small>${esc(can[l.cid]?.cat || "")}</small></div><div class="s-num">${K(l.tot)}${pill(pctV(l))}</div></div>
-      <div class="s-tit">${l.chat ? `💬 ${fmtChat(l.chat)} · ` : ""}${esc(l.titulo)}</div></a>`).join("") || '<div class="card vacio">Nadie en vivo en esta categoría</div>'}</div>`
+      <div class="s-fila">${av(can[l.cid], "av44")}<div class="s-txt"><b>${nom(can[l.cid])}</b><small>${esc(can[l.cid]?.cat || "")} · <span class="cuota">cuota ${cuota(l.tot)}</span></small></div><div class="s-num">${K(l.tot)}${plat === "" || plat === "yt" ? pill(pctV(l)) : ""}</div></div>
+      <div class="s-tit">${plat === "" && (l.tw || l.kk) ? `${l.yt ? `<span class="plat-tag" style="background:rgba(255,59,78,.15);color:#ff6b7a">YT ${K(l.yt)}</span>` : ""}${l.tw ? `<span class="plat-tag tw">Twitch ${K(l.tw)}</span>` : ""}${l.kk ? `<span class="plat-tag kk">Kick ${K(l.kk)}</span>` : ""}` : ""}${l.chat ? `💬 ${fmtChat(l.chat)} · ` : ""}${esc(l.titulo)}</div></a>`).join("") || '<div class="card vacio">Nadie en vivo en esta categoría</div>'}</div>`
     : `<div class="grid-fin">${lives.slice(0, 120).map((l) => `<a class="fin-card" href="${ytv(l.vid)}" target="_blank" rel="noopener"><div class="th"><img src="${thumbLive(l.vid)}" onerror="this.onerror=null;this.src='${thumb(l.vid)}'" loading="lazy" alt=""><span class="badge-live">LIVE</span><span class="dur">${K(l.viewers)}</span></div>
       <div class="fc-txt"><div class="t">${esc(l.titulo)}</div><div class="c">${av(can[l.cid], "av18")} ${nom(can[l.cid])}</div></div></a>`).join("")}</div>`}
   <div class="card mt"><div class="card-cab"><div><h3>Los 5 más vistos · últimas 6 horas</h3></div></div><div class="lienzo l260"><canvas id="g6"></canvas></div></div>`;
   alCambiarPais(ruta);
   $$(".chips-cat button").forEach((b) => (b.onclick = () => { sessionStorage.setItem("vz_cat", b.dataset.c); ruta(); }));
   alPestana("vv", (k) => { sessionStorage.setItem("vz_vvista", k); ruta(); });
+  alPestana("vplat", (k) => { sessionStorage.setItem("vz_plat", k); ruta(); });
   const top5 = orden.slice(0, 5).map((x) => x.cid);
   const { tiempos, por } = await seriesRecientes(p, 6, top5);
   grafLineas("g6", tiempos.map(horaH), top5.map((cid, i) => ({ nombre: can[cid]?.nombre, datos: tiempos.map((x) => por[cid]?.[x] ?? null), color: COL[i] })), { maxTicks: 7, spanGaps: true });
@@ -1610,7 +1622,7 @@ V.franjas = async (fecha) => {
   const tabla = Object.entries(cuenta).sort((x, y) => y[1] - x[1]);
   $("#vista").innerHTML = `
   <div class="rk-cab"><div class="volanta">Rating por franja</div><h1>Ganador de cada hora</h1><p>Como el rating de la tele: quién tuvo más espectadores promedio en cada hora del día.</p></div>
-  ${pestanasPer(fecha, fs.map((f) => [f, f === hoyAR() ? "Hoy" : DIAS[new Date(f + "T12:00:00-03:00").getDay()] + " " + fechaCorta(f)]), "dia")}
+  ${pestanasPer(fecha, fs.map((f) => [f, f === hoyAR() ? "Hoy" : DIA_TXT(f)]), "dia")}
   <div class="grid-2 mt">
     <div class="card"><div class="card-cab"><div><h3>Hora por hora</h3><small>Promedio de espectadores en esa hora</small></div></div>
       ${horas.map((x) => `<a class="fila-hora" href="#/canal/${x.g[0]}"><span class="hh">${String(x.h).padStart(2, "0")}h</span>${av(can[x.g[0]], "av28")}<span class="nm">${nom(can[x.g[0]])}</span><b>${K(x.g[1])}</b>${x.s ? `<small class="muted">2° ${esc(can[x.s[0]]?.nombre || "")} ${K(x.s[1])}</small>` : ""}</a>`).join("") || '<div class="vacio">Sin datos para este día</div>'}</div>
@@ -1686,6 +1698,154 @@ async function actualizado() {
   if (a) { const m = Math.max(0, tAhora() - a.t); $("#actualizado").innerHTML = `<span class="dot vivo"></span> Actualizado ${m <= 1 ? "recién" : `hace ${m} min`}`; }
 }
 /* franja de marcadores (como los resultados en vivo de una app deportiva) */
+/* ============================================================ GRILLA, COMPARADOR, PEDIDOS, METODO */
+const DIA_TXT = (f) => (f === hoyAR() ? "Hoy" : f === hoyAR(1) ? "Ayer" : DIAS[(new Date(f + "T12:00:00-03:00").getDay() + 6) % 7] + " " + fechaCorta(f));
+const hm2 = (t) => horaDe(t);
+
+/* ---------------- Grilla del día: qué se emitió, qué está al aire y qué está programado */
+V.grilla = async (fecha) => {
+  const [dias, can, a, prox] = await Promise.all([D.dias(), D.canales(), D.ahora(), cargar("proximos.json", 5)]);
+  if (!can) return sinDatos();
+  const hoy = hoyAR();
+  const fs = [...new Set([...((dias || {}).AR || []).slice(-6), hoy])].sort().reverse();
+  fecha = fecha && /^\d{4}-\d\d-\d\d$/.test(fecha) ? fecha : hoy;
+  const cat = sessionStorage.getItem("vz_gcat") || "";
+  const todos = sessionStorage.getItem("vz_gtodos") === "1";
+  const t0 = tDeFecha(fecha), t1 = t0 + 1440, ahora = tAhora();
+  const dia = await D.dia("AR", fecha);
+  const alAireYa = new Set((a?.lives || []).map((l) => l.vid));
+  const porVid = {};
+  if (dia) for (const m of [...dia.m].sort((x, y) => x.t - y.t)) for (const [vid, n] of Object.entries(m.d)) {
+    if (!n) continue;
+    const segs = (porVid[vid] ||= []); const u = segs[segs.length - 1];
+    if (u && m.t - u.fin <= 25) { u.fin = m.t; u.pico = Math.max(u.pico, n); } else segs.push({ ini: m.t, fin: m.t, pico: n });
+  }
+  const filas = {};
+  for (const [vid, segs] of Object.entries(porVid)) {
+    const cid = dia.vids[vid]?.cid; if (!cid || !can[cid]) continue;
+    const f = (filas[cid] ||= { cid, pico: 0, items: [] });
+    segs.forEach((s, i) => { const vivo = fecha === hoy && alAireYa.has(vid) && i === segs.length - 1 && ahora - s.fin < 30;
+      f.items.push({ vid, tit: dia.vids[vid].titulo || "", ini: Math.max(s.ini, t0), fin: vivo ? Math.min(ahora, t1) : Math.max(s.fin, s.ini + 10), pico: s.pico, est: vivo ? "vivo" : "fin" });
+      f.pico = Math.max(f.pico, s.pico); });
+  }
+  for (const p of prox?.lista || []) {
+    if (!can[p.cid] || p.t < t0 || p.t >= t1 || porVid[p.vid]) continue;
+    const f = (filas[p.cid] ||= { cid: p.cid, pico: 0, items: [] });
+    f.items.push({ vid: p.vid, tit: p.titulo || "", ini: p.t, fin: Math.min(p.t + 120, t1), pico: 0, est: "prog" });
+  }
+  let lista = Object.values(filas).filter((f) => !cat || can[f.cid].cat === cat);
+  lista.sort((x, y) => y.pico - x.pico || x.items[0].ini - y.items[0].ini);
+  const nTot = lista.length; if (!todos) lista = lista.slice(0, 40);
+  const cats = [...new Set(Object.keys(filas).map((c) => can[c].cat))].sort();
+  const n = { vivo: 0, fin: 0, prog: 0 }; Object.values(filas).forEach((f) => f.items.forEach((i) => n[i.est]++));
+  const pos = (t) => (((t - t0) / 1440) * 100).toFixed(3) + "%";
+  const barra = (i) => `<a class="g-barra ${i.est}" style="left:${pos(i.ini)};width:calc(${(((i.fin - i.ini) / 1440) * 100).toFixed(3)}% - 2px)" href="${ytv(i.vid)}" target="_blank" rel="noopener" title="${esc(i.tit)}\n${hm2(i.ini)} a ${i.est === "vivo" ? "ahora" : hm2(i.fin)}${i.pico ? " · pico " + miles(i.pico) : i.est === "prog" ? " · programado" : ""}"><span>${i.est === "vivo" ? "● " : ""}${esc(i.tit)}</span></a>`;
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">Programación</div><h1>Grilla del día</h1><p>Qué salió al aire, qué está en vivo y qué está anunciado, hora por hora. Tocá una barra para abrir la transmisión.</p></div>
+  ${pestanasPer(fecha, fs.map((f) => [f, DIA_TXT(f)]), "gdia")}
+  <div class="chips-cat mt"><button data-c="" class="${!cat ? "activo" : ""}">Todas</button>${cats.map((c) => `<button data-c="${esc(c)}" class="${cat === c ? "activo" : ""}"><span class="pto" style="background:${COL_CAT[c] || "#8a9ab0"}"></span>${esc(c)}</button>`).join("")}</div>
+  <div class="g-ley"><span><i class="vivo"></i>En vivo ${n.vivo}</span><span><i class="fin"></i>Terminado ${n.fin}</span><span><i class="prog"></i>Programado ${n.prog}</span><small>Deslizá para recorrer las horas →</small></div>
+  <div class="g-wrap" id="gwrap"><div class="g-in">
+    <div class="g-fila g-horas"><div class="g-nom"></div><div class="g-pista">${Array.from({ length: 24 }, (_, h) => `<span style="left:${(h / 24) * 100}%">${String(h).padStart(2, "0")}</span>`).join("")}</div></div>
+    ${lista.map((f) => `<div class="g-fila"><a class="g-nom" href="#/canal/${f.cid}">${av(can[f.cid], "av24")}<span>${nom(can[f.cid])}</span></a><div class="g-pista">${fecha === hoy ? `<i class="g-ahora" style="left:${pos(ahora)}"></i>` : ""}${f.items.map(barra).join("")}</div></div>`).join("") || '<div class="vacio" style="padding:30px">Sin transmisiones para este día</div>'}
+  </div></div>
+  ${!todos && nTot > 40 ? `<div style="text-align:center;margin-top:12px"><button class="btn gris" id="gtodos">Ver los ${nTot} canales</button></div>` : ""}`;
+  alPestana("gdia", (k) => (location.hash = "#/grilla/" + k));
+  $$(".chips-cat button").forEach((b) => (b.onclick = () => { sessionStorage.setItem("vz_gcat", b.dataset.c); ruta(); }));
+  if ($("#gtodos")) $("#gtodos").onclick = () => { sessionStorage.setItem("vz_gtodos", "1"); ruta(); };
+  const w = $("#gwrap"); if (w && fecha === hoy) w.scrollLeft = Math.max(0, (((ahora - t0) / 1440) * w.scrollWidth) - w.clientWidth * 0.6);
+};
+
+/* ---------------- Comparador de varios canales (hasta 10) */
+V.comparador = async (lista) => {
+  const [can, a, dias] = await Promise.all([D.canales(), D.ahora(), D.dias()]);
+  if (!can) return sinDatos();
+  let ids = (lista ? decodeURIComponent(lista).split(",") : JSON.parse(sessionStorage.getItem("vz_cmpm") || "[]")).filter((x) => can[x]).slice(0, 10);
+  if (!ids.length) ids = Object.entries(a?.por_canal || {}).filter(([c]) => can[c]?.pais === "AR").sort((x, y) => y[1] - x[1]).slice(0, 5).map(([c]) => c);
+  let per = sessionStorage.getItem("vz_cmpm_per") || "hoy";
+  const opts = Object.values(can).filter((c) => c.pais === "AR").sort((x, y) => (x.nombre || "").localeCompare(y.nombre || ""));
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">Comparador</div><h1>Varios canales a la vez</h1><p>Elegí hasta 10 canales y compará pico, promedio, horas vistas y cuota de audiencia.</p></div>
+  <div class="card"><div class="cm-chips" id="cmchips"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input class="inp" id="cmadd" list="cmlist" placeholder="Agregar canal…" style="flex:1;min-width:200px"><datalist id="cmlist">${opts.map((c) => `<option value="${esc(c.nombre || c.handle || c.id)}">`).join("")}</datalist>
+    ${pestanasPer(per, [["hoy", "Hoy"], ["ayer", "Ayer"], ["7", "7 días"], ["30", "30 días"]], "cmper")}</div></div>
+  <div id="cmres" class="mt"></div>`;
+  const porNombre = Object.fromEntries(opts.map((c) => [(c.nombre || c.handle || c.id).toLowerCase(), c.id]));
+  const pintar = async () => {
+    limpiarGraficos();
+    try { sessionStorage.setItem("vz_cmpm", JSON.stringify(ids)); sessionStorage.setItem("vz_cmpm_per", per); } catch {}
+    history.replaceState(null, "", "#/comparador/" + ids.join(","));
+    $("#cmchips").innerHTML = ids.map((id, i) => `<span class="cm-chip" style="--c:${COL[i % COL.length]}">${av(can[id], "av18")}${nom(can[id])}<button data-x="${id}" aria-label="Quitar">✕</button></span>`).join("") || '<span class="muted">Agregá canales para comparar</span>';
+    $$("#cmchips [data-x]").forEach((b) => (b.onclick = () => { ids = ids.filter((x) => x !== b.dataset.x); pintar(); }));
+    if (!ids.length) return ($("#cmres").innerHTML = "");
+    $("#cmres").innerHTML = '<div class="cargando">Cargando…</div>';
+    const fechasAR = (dias || {}).AR || [];
+    const fechas = per === "hoy" ? [hoyAR()] : per === "ayer" ? [hoyAR(1)] : fechasAR.filter((f) => f > hoyAR(+per) && f <= hoyAR());
+    const res = (await D.resumen("AR")) || {};
+    const fila = (cid) => { const rr = fechas.map((f) => res[f]?.[cid]).filter(Boolean); const min = rr.reduce((s, x) => s + (x.min || 0), 0);
+      return { cid, pico: Math.max(0, ...rr.map((x) => x.pico || 0)), prom: min ? Math.round(rr.reduce((s, x) => s + (x.prom || 0) * (x.min || 0), 0) / min) : 0, horas: rr.reduce((s, x) => s + (x.horas || 0), 0), min, ahora: a?.por_canal?.[cid] || 0 }; };
+    const fil = ids.map(fila); const totH = Math.max(1, fil.reduce((s, x) => s + x.horas, 0));
+    let etiquetas, series;
+    if (fechas.length === 1) {
+      const s = await seriesDias("AR", fechas);
+      etiquetas = s.tiempos.map(horaDe); series = ids.map((id, i) => ({ nombre: can[id].nombre, datos: s.tiempos.map((t) => s.por[id]?.[t] ?? null), color: COL[i % COL.length] }));
+    } else {
+      etiquetas = fechas.map(fechaCorta); series = ids.map((id, i) => ({ nombre: can[id].nombre, datos: fechas.map((f) => res[f]?.[id]?.pico ?? null), color: COL[i % COL.length] }));
+    }
+    const orden = [...fil].sort((x, y) => y.horas - x.horas);
+    $("#cmres").innerHTML = `<div class="card"><div class="card-cab"><div><h3>${fechas.length === 1 ? "Espectadores minuto a minuto" : "Pico de cada día"}</h3><small>${fechas.length === 1 ? DIA_TXT(fechas[0]) : fechas.length + " días"}</small></div></div><div class="lienzo l380"><canvas id="gcm"></canvas></div></div>
+    <div class="card mt"><div class="card-cab"><div><h3>Tabla</h3><small>Cuota = parte de las horas vistas entre los canales elegidos</small></div><button class="btn gris" id="cmcsv" style="margin-left:auto">${ic("chart")} Bajar Excel (CSV)</button></div>
+    <div class="tabla-wrap"><table class="tabla-inf"><thead><tr><th>Canal</th><th>Ahora</th><th>Pico</th><th>Promedio</th><th>Horas vistas</th><th>Cuota</th><th>Al aire</th></tr></thead><tbody>
+    ${orden.map((x) => `<tr><td><a href="#/canal/${x.cid}" style="display:flex;align-items:center;gap:8px">${av(can[x.cid], "av24")}${nom(can[x.cid])}</a></td><td>${x.ahora ? '<span class="live">LIVE</span> ' + K(x.ahora) : "—"}</td><td><b>${miles(x.pico)}</b></td><td>${miles(x.prom)}</td><td>${miles(Math.round(x.horas))}</td><td><b>${((x.horas / totH) * 100).toFixed(1).replace(".", ",")}%</b><div class="riel-mini"><i style="width:${(x.horas / totH) * 100}%"></i></div></td><td>${dur(x.min)}</td></tr>`).join("")}</tbody></table></div></div>`;
+    grafLineas("gcm", etiquetas, series, { maxTicks: 10, spanGaps: fechas.length > 1, leyendaPos: "top" });
+    $("#cmcsv").onclick = () => descargarCSV(`comparador_${per}.csv`, [["canal", "pico", "promedio", "horas_vistas", "cuota_pct", "minutos_al_aire"], ...orden.map((x) => [can[x.cid].nombre, x.pico, x.prom, Math.round(x.horas), ((x.horas / totH) * 100).toFixed(1), x.min])]);
+  };
+  $("#cmadd").onchange = (e) => { const id = porNombre[e.target.value.trim().toLowerCase()]; e.target.value = ""; if (!id) return aviso("No encontré ese canal"); if (ids.includes(id)) return; if (ids.length >= 10) return aviso("Máximo 10 canales"); ids.push(id); pintar(); };
+  alPestana("cmper", (k) => { per = k; $$("#cmper button").forEach((b) => b.classList.toggle("activo", b.dataset.k === k)); pintar(); });
+  pintar();
+};
+function descargarCSV(nombre, filas) {
+  const csv = "﻿" + filas.map((f) => f.map((v) => (/[",;\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v)).join(",")).join("\n");
+  const u = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); const el = document.createElement("a"); el.href = u; el.download = nombre; el.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+/* ---------------- Pedí tu canal */
+const TOPICO_PEDIDOS = "vivosar-pedidos-5e81c2a97d";
+V.pedir = async () => {
+  const ped = (await cargar("pedidos.json", 1)) || [];
+  const est = { ok: ["Agregado", "var(--verde)"], ya: ["Ya estaba", "var(--primary)"], no: ["No encontrado", "var(--vivo)"] };
+  $("#vista").innerHTML = `
+  <div class="rk-cab"><div class="volanta">¿Falta un canal?</div><h1>Pedí tu canal</h1><p>Pegá el link del canal de YouTube (o su @usuario). Lo revisamos solos y, si existe, empieza a medirse en unos 10 minutos.</p></div>
+  <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="pd-url" placeholder="https://www.youtube.com/@canal  o  @canal" style="flex:1;min-width:220px"><button class="btn" id="pd-env">Enviar pedido</button></div><div id="pd-msg" class="muted" style="margin-top:8px"></div></div>
+  <div class="card mt"><div class="card-cab"><div><h3>Últimos pedidos</h3></div></div>
+  ${ped.slice(0, 20).map((p) => `<div class="fila-asc"><span class="nm">${p.cid ? `<a href="#/canal/${p.cid}">${esc(p.nombre || p.texto)}</a>` : esc(p.texto)}</span><small class="muted">${esc(p.fecha || "")}</small><b style="color:${(est[p.estado] || ["", ""])[1]}">${(est[p.estado] || ["Pendiente"])[0]}</b></div>`).join("") || '<div class="vacio">Todavía no hay pedidos</div>'}</div>`;
+  $("#pd-env").onclick = async () => {
+    const v = $("#pd-url").value.trim();
+    if (!/(youtube\.com\/|youtu\.be\/|^@[\w.\-]{3,}|^UC[\w-]{22}$)/i.test(v)) return ($("#pd-msg").textContent = "Pegá un link de YouTube o un @usuario.");
+    try { await fetch(`${NTFY}/${TOPICO_PEDIDOS}`, { method: "POST", body: v.slice(0, 200) }); $("#pd-url").value = ""; $("#pd-msg").textContent = "¡Listo! Pedido enviado. En unos 10 minutos aparece en la lista de abajo."; }
+    catch { $("#pd-msg").textContent = "No se pudo enviar. Probá de nuevo en un rato."; }
+  };
+};
+
+/* ---------------- Cómo medimos */
+V.medimos = async () => {
+  const P = [
+    ["¿De dónde salen los números?", "De lo que muestran públicamente YouTube, Twitch y Kick: la cantidad de personas mirando cada transmisión en vivo en ese momento. No usamos encuestas ni paneles."],
+    ["¿Cada cuánto se actualiza?", "Los canales de Argentina se revisan cada 2 minutos. El resto de los países, cada 10 minutos."],
+    ["¿Qué es el pico?", "La mayor cantidad de espectadores simultáneos que tuvo un canal en el período elegido."],
+    ["¿Qué es el promedio?", "Cuántas personas miraban en promedio mientras el canal estuvo en vivo."],
+    ["¿Qué son las horas vistas?", "Espectadores multiplicados por el tiempo que miraron. Es la mejor medida de cuánta audiencia junta un canal en el día, porque premia sostenerse y no solo un momento de pico."],
+    ["¿Qué es la cuota?", "Qué parte del total de la audiencia se llevó cada canal (en %). Es el equivalente al «share» de la tele."],
+    ["¿Qué es la «audiencia real»?", "Comparamos espectadores, «me gusta» y mensajes del chat. Cuando un canal tiene muchos espectadores pero casi nadie interactúa, lo marcamos para que se vea."],
+    ["¿Cómo se vinculan Twitch y Kick?", "Solo si hay prueba: el canal de YouTube enlaza a esa cuenta, o la cuenta de Twitch enlaza al canal de YouTube. Si no hay prueba, no se suma, para no equivocarnos."],
+    ["¿Qué canales se miden?", "Todos los canales argentinos que transmiten en vivo y que encontramos buscando todo el día, más los que nos piden. Si falta uno, pedilo en «Pedí tu canal»."],
+    ["¿Cuándo hay diferencias?", "Si YouTube oculta el número de espectadores o si un vivo se corta y vuelve a empezar, puede haber huecos de pocos minutos."],
+  ];
+  $("#vista").innerHTML = `<div class="rk-cab"><div class="volanta">Transparencia</div><h1>Cómo medimos</h1><p>Todo lo que hay detrás de cada número de RatingStream, explicado sin vueltas.</p></div>
+  <div class="card faq">${P.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>
+  <div style="text-align:center;margin-top:14px"><a class="btn" href="#/pedir">${ic("userplus")} ¿Falta un canal? Pedilo</a></div>`;
+};
+
 async function cinta() {
   const [a, can] = await Promise.all([D.ahora(), D.canales()]);
   const el = $("#marcadores"); if (!a || !can || !el) return;
