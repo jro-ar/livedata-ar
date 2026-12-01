@@ -1,0 +1,896 @@
+[
+ {
+  "n": "Javier Milei",
+  "cargo": "Presidente",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "milei"
+  ]
+ },
+ {
+  "n": "Victoria Villarruel",
+  "cargo": "Vicepresidenta",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "villarruel"
+  ]
+ },
+ {
+  "n": "Karina Milei",
+  "cargo": "Secretaria General de la Presidencia",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "karina milei"
+  ]
+ },
+ {
+  "n": "Diego Santilli",
+  "cargo": "Jefe de Gabinete",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "santilli",
+   "colo santilli"
+  ]
+ },
+ {
+  "n": "Luis Caputo",
+  "cargo": "Ministro de Economía",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "toto caputo",
+   "luis caputo",
+   "ministro caputo"
+  ]
+ },
+ {
+  "n": "Pablo Quirno",
+  "cargo": "Canciller",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "quirno"
+  ]
+ },
+ {
+  "n": "Sandra Pettovello",
+  "cargo": "Ministra de Capital Humano",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "pettovello"
+  ]
+ },
+ {
+  "n": "Federico Sturzenegger",
+  "cargo": "Ministro de Desregulación",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "sturzenegger"
+  ]
+ },
+ {
+  "n": "Mario Lugones",
+  "cargo": "Ministro de Salud",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "lugones"
+  ]
+ },
+ {
+  "n": "Carlos Presti",
+  "cargo": "Ministro de Defensa",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "presti"
+  ]
+ },
+ {
+  "n": "Alejandra Monteoliva",
+  "cargo": "Ministra de Seguridad",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "monteoliva"
+  ]
+ },
+ {
+  "n": "Juan Bautista Mahiques",
+  "cargo": "Ministro de Justicia",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "mahiques"
+  ]
+ },
+ {
+  "n": "Adrián Ravier",
+  "cargo": "Vocero presidencial",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "ravier"
+  ]
+ },
+ {
+  "n": "Manuel Adorni",
+  "cargo": "Ex jefe de Gabinete",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "adorni"
+  ]
+ },
+ {
+  "n": "Santiago Caputo",
+  "cargo": "Asesor presidencial",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "santiago caputo"
+  ]
+ },
+ {
+  "n": "Martín Menem",
+  "cargo": "Presidente de la Cámara de Diputados",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "martin menem",
+   "martín menem"
+  ]
+ },
+ {
+  "n": "Patricia Bullrich",
+  "cargo": "Senadora nacional",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "bullrich"
+  ]
+ },
+ {
+  "n": "Axel Kicillof",
+  "cargo": "Gobernador",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "kicillof"
+  ]
+ },
+ {
+  "n": "Verónica Magario",
+  "cargo": "Vicegobernadora",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "magario"
+  ]
+ },
+ {
+  "n": "Carlos Bianco",
+  "cargo": "Ministro de Gobierno",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "carli bianco",
+   "carlos bianco"
+  ]
+ },
+ {
+  "n": "Gabriel Katopodis",
+  "cargo": "Ministro de Infraestructura",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "katopodis",
+   "catopodis"
+  ]
+ },
+ {
+  "n": "Pablo López",
+  "cargo": "Ministro de Economía bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "pablo lopez",
+   "pablo lópez"
+  ]
+ },
+ {
+  "n": "Javier Alonso",
+  "cargo": "Ministro de Seguridad bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "javier alonso"
+  ]
+ },
+ {
+  "n": "Nicolás Kreplak",
+  "cargo": "Ministro de Salud bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "kreplak"
+  ]
+ },
+ {
+  "n": "Andrés Larroque",
+  "cargo": "Ministro de Desarrollo de la Comunidad",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "larroque",
+   "cuervo larroque"
+  ]
+ },
+ {
+  "n": "Juan Martín Mena",
+  "cargo": "Ministro de Justicia bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "juan martin mena",
+   "juan martín mena"
+  ]
+ },
+ {
+  "n": "Silvina Batakis",
+  "cargo": "Ministra de Hábitat",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "batakis"
+  ]
+ },
+ {
+  "n": "Augusto Costa",
+  "cargo": "Ministro de Producción bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "augusto costa"
+  ]
+ },
+ {
+  "n": "Daniela Vilar",
+  "cargo": "Ministra de Ambiente bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "daniela vilar"
+  ]
+ },
+ {
+  "n": "Estela Díaz",
+  "cargo": "Ministra de Mujeres bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "estela diaz",
+   "estela díaz"
+  ]
+ },
+ {
+  "n": "Jesica Rey",
+  "cargo": "Ministra de Comunicación bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "jesica rey"
+  ]
+ },
+ {
+  "n": "Javier Rodríguez",
+  "cargo": "Ministro de Desarrollo Agrario bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "javier rodriguez",
+   "javier rodríguez"
+  ]
+ },
+ {
+  "n": "Walter Correa",
+  "cargo": "Ministro de Trabajo bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "walter correa"
+  ]
+ },
+ {
+  "n": "Martín Marinucci",
+  "cargo": "Ministro de Transporte bonaerense",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "marinucci"
+  ]
+ },
+ {
+  "n": "Flavia Terigi",
+  "cargo": "Directora de Cultura y Educación",
+  "lugar": "Provincia de Buenos Aires",
+  "grupo": "Provincia de Buenos Aires",
+  "claves": [
+   "terigi"
+  ]
+ },
+ {
+  "n": "Federico Otermín",
+  "cargo": "Intendente",
+  "lugar": "Lomas de Zamora",
+  "grupo": "Intendentes",
+  "claves": [
+   "otermin",
+   "otermín"
+  ]
+ },
+ {
+  "n": "Fernando Espinoza",
+  "cargo": "Intendente",
+  "lugar": "La Matanza",
+  "grupo": "Intendentes",
+  "claves": [
+   "fernando espinoza"
+  ]
+ },
+ {
+  "n": "Jorge Ferraresi",
+  "cargo": "Intendente",
+  "lugar": "Avellaneda",
+  "grupo": "Intendentes",
+  "claves": [
+   "ferraresi"
+  ]
+ },
+ {
+  "n": "Julián Álvarez",
+  "cargo": "Intendente",
+  "lugar": "Lanús",
+  "grupo": "Intendentes",
+  "claves": [
+   "julian alvarez lanus",
+   "intendente julian alvarez",
+   "julián álvarez lanús"
+  ]
+ },
+ {
+  "n": "Mayra Mendoza",
+  "cargo": "Intendenta",
+  "lugar": "Quilmes",
+  "grupo": "Intendentes",
+  "claves": [
+   "mayra mendoza"
+  ]
+ },
+ {
+  "n": "Juan José Fabiani",
+  "cargo": "Intendente",
+  "lugar": "Almirante Brown",
+  "grupo": "Intendentes",
+  "claves": [
+   "fabiani"
+  ]
+ },
+ {
+  "n": "Carlos Balor",
+  "cargo": "Intendente",
+  "lugar": "Berazategui",
+  "grupo": "Intendentes",
+  "claves": [
+   "balor"
+  ]
+ },
+ {
+  "n": "Andrés Watson",
+  "cargo": "Intendente",
+  "lugar": "Florencio Varela",
+  "grupo": "Intendentes",
+  "claves": [
+   "andres watson",
+   "andrés watson"
+  ]
+ },
+ {
+  "n": "Fernando Gray",
+  "cargo": "Intendente",
+  "lugar": "Esteban Echeverría",
+  "grupo": "Intendentes",
+  "claves": [
+   "fernando gray"
+  ]
+ },
+ {
+  "n": "Gastón Granados",
+  "cargo": "Intendente",
+  "lugar": "Ezeiza",
+  "grupo": "Intendentes",
+  "claves": [
+   "gaston granados",
+   "gastón granados"
+  ]
+ },
+ {
+  "n": "Leonardo Nardini",
+  "cargo": "Intendente",
+  "lugar": "Malvinas Argentinas",
+  "grupo": "Intendentes",
+  "claves": [
+   "nardini"
+  ]
+ },
+ {
+  "n": "Mario Ishii",
+  "cargo": "Intendente",
+  "lugar": "José C. Paz",
+  "grupo": "Intendentes",
+  "claves": [
+   "ishii"
+  ]
+ },
+ {
+  "n": "Jaime Méndez",
+  "cargo": "Intendente",
+  "lugar": "San Miguel",
+  "grupo": "Intendentes",
+  "claves": [
+   "jaime mendez",
+   "jaime méndez"
+  ]
+ },
+ {
+  "n": "Fernando Moreira",
+  "cargo": "Intendente",
+  "lugar": "San Martín",
+  "grupo": "Intendentes",
+  "claves": [
+   "fernando moreira"
+  ]
+ },
+ {
+  "n": "Rodrigo Aybar",
+  "cargo": "Intendente",
+  "lugar": "Tres de Febrero",
+  "grupo": "Intendentes",
+  "claves": [
+   "aybar"
+  ]
+ },
+ {
+  "n": "Diego Valenzuela",
+  "cargo": "Intendente",
+  "lugar": "Tres de Febrero (con licencia)",
+  "grupo": "Intendentes",
+  "claves": [
+   "diego valenzuela"
+  ]
+ },
+ {
+  "n": "Lucas Ghi",
+  "cargo": "Intendente",
+  "lugar": "Morón",
+  "grupo": "Intendentes",
+  "claves": [
+   "lucas ghi"
+  ]
+ },
+ {
+  "n": "Damián Selci",
+  "cargo": "Intendente",
+  "lugar": "Hurlingham",
+  "grupo": "Intendentes",
+  "claves": [
+   "selci"
+  ]
+ },
+ {
+  "n": "Pablo Descalzo",
+  "cargo": "Intendente",
+  "lugar": "Ituzaingó",
+  "grupo": "Intendentes",
+  "claves": [
+   "descalzo"
+  ]
+ },
+ {
+  "n": "Gustavo Menéndez",
+  "cargo": "Intendente",
+  "lugar": "Merlo",
+  "grupo": "Intendentes",
+  "claves": [
+   "gustavo menendez",
+   "gustavo menéndez"
+  ]
+ },
+ {
+  "n": "Mariel Fernández",
+  "cargo": "Intendenta",
+  "lugar": "Moreno",
+  "grupo": "Intendentes",
+  "claves": [
+   "mariel fernandez",
+   "mariel fernández"
+  ]
+ },
+ {
+  "n": "Juan Andreotti",
+  "cargo": "Intendente",
+  "lugar": "San Fernando",
+  "grupo": "Intendentes",
+  "claves": [
+   "andreotti"
+  ]
+ },
+ {
+  "n": "Ramón Lanús",
+  "cargo": "Intendente",
+  "lugar": "San Isidro",
+  "grupo": "Intendentes",
+  "claves": [
+   "ramon lanus",
+   "ramón lanús"
+  ]
+ },
+ {
+  "n": "Julio Zamora",
+  "cargo": "Intendente",
+  "lugar": "Tigre",
+  "grupo": "Intendentes",
+  "claves": [
+   "julio zamora"
+  ]
+ },
+ {
+  "n": "Soledad Martínez",
+  "cargo": "Intendenta",
+  "lugar": "Vicente López",
+  "grupo": "Intendentes",
+  "claves": [
+   "soledad martinez",
+   "soledad martínez"
+  ]
+ },
+ {
+  "n": "Federico Achával",
+  "cargo": "Intendente",
+  "lugar": "Pilar",
+  "grupo": "Intendentes",
+  "claves": [
+   "achaval",
+   "achával"
+  ]
+ },
+ {
+  "n": "Ariel Sujarchuk",
+  "cargo": "Intendente",
+  "lugar": "Escobar",
+  "grupo": "Intendentes",
+  "claves": [
+   "sujarchuk"
+  ]
+ },
+ {
+  "n": "Julio Alak",
+  "cargo": "Intendente",
+  "lugar": "La Plata",
+  "grupo": "Intendentes",
+  "claves": [
+   "alak"
+  ]
+ },
+ {
+  "n": "Jorge Macri",
+  "cargo": "Jefe de Gobierno",
+  "lugar": "Ciudad de Buenos Aires",
+  "grupo": "Gobernadores",
+  "claves": [
+   "jorge macri"
+  ]
+ },
+ {
+  "n": "Raúl Jalil",
+  "cargo": "Gobernador",
+  "lugar": "Catamarca",
+  "grupo": "Gobernadores",
+  "claves": [
+   "jalil"
+  ]
+ },
+ {
+  "n": "Leandro Zdero",
+  "cargo": "Gobernador",
+  "lugar": "Chaco",
+  "grupo": "Gobernadores",
+  "claves": [
+   "zdero"
+  ]
+ },
+ {
+  "n": "Ignacio Torres",
+  "cargo": "Gobernador",
+  "lugar": "Chubut",
+  "grupo": "Gobernadores",
+  "claves": [
+   "nacho torres",
+   "ignacio torres"
+  ]
+ },
+ {
+  "n": "Martín Llaryora",
+  "cargo": "Gobernador",
+  "lugar": "Córdoba",
+  "grupo": "Gobernadores",
+  "claves": [
+   "llaryora"
+  ]
+ },
+ {
+  "n": "Juan Pablo Valdés",
+  "cargo": "Gobernador",
+  "lugar": "Corrientes",
+  "grupo": "Gobernadores",
+  "claves": [
+   "juan pablo valdes",
+   "juan pablo valdés"
+  ]
+ },
+ {
+  "n": "Rogelio Frigerio",
+  "cargo": "Gobernador",
+  "lugar": "Entre Ríos",
+  "grupo": "Gobernadores",
+  "claves": [
+   "frigerio"
+  ]
+ },
+ {
+  "n": "Gildo Insfrán",
+  "cargo": "Gobernador",
+  "lugar": "Formosa",
+  "grupo": "Gobernadores",
+  "claves": [
+   "insfran",
+   "insfrán"
+  ]
+ },
+ {
+  "n": "Carlos Sadir",
+  "cargo": "Gobernador",
+  "lugar": "Jujuy",
+  "grupo": "Gobernadores",
+  "claves": [
+   "sadir"
+  ]
+ },
+ {
+  "n": "Sergio Ziliotto",
+  "cargo": "Gobernador",
+  "lugar": "La Pampa",
+  "grupo": "Gobernadores",
+  "claves": [
+   "ziliotto"
+  ]
+ },
+ {
+  "n": "Ricardo Quintela",
+  "cargo": "Gobernador",
+  "lugar": "La Rioja",
+  "grupo": "Gobernadores",
+  "claves": [
+   "quintela"
+  ]
+ },
+ {
+  "n": "Alfredo Cornejo",
+  "cargo": "Gobernador",
+  "lugar": "Mendoza",
+  "grupo": "Gobernadores",
+  "claves": [
+   "alfredo cornejo"
+  ]
+ },
+ {
+  "n": "Hugo Passalacqua",
+  "cargo": "Gobernador",
+  "lugar": "Misiones",
+  "grupo": "Gobernadores",
+  "claves": [
+   "passalacqua"
+  ]
+ },
+ {
+  "n": "Rolando Figueroa",
+  "cargo": "Gobernador",
+  "lugar": "Neuquén",
+  "grupo": "Gobernadores",
+  "claves": [
+   "rolando figueroa"
+  ]
+ },
+ {
+  "n": "Alberto Weretilneck",
+  "cargo": "Gobernador",
+  "lugar": "Río Negro",
+  "grupo": "Gobernadores",
+  "claves": [
+   "weretilneck"
+  ]
+ },
+ {
+  "n": "Gustavo Sáenz",
+  "cargo": "Gobernador",
+  "lugar": "Salta",
+  "grupo": "Gobernadores",
+  "claves": [
+   "gustavo saenz",
+   "gustavo sáenz"
+  ]
+ },
+ {
+  "n": "Marcelo Orrego",
+  "cargo": "Gobernador",
+  "lugar": "San Juan",
+  "grupo": "Gobernadores",
+  "claves": [
+   "orrego"
+  ]
+ },
+ {
+  "n": "Claudio Poggi",
+  "cargo": "Gobernador",
+  "lugar": "San Luis",
+  "grupo": "Gobernadores",
+  "claves": [
+   "poggi"
+  ]
+ },
+ {
+  "n": "Claudio Vidal",
+  "cargo": "Gobernador",
+  "lugar": "Santa Cruz",
+  "grupo": "Gobernadores",
+  "claves": [
+   "claudio vidal"
+  ]
+ },
+ {
+  "n": "Maximiliano Pullaro",
+  "cargo": "Gobernador",
+  "lugar": "Santa Fe",
+  "grupo": "Gobernadores",
+  "claves": [
+   "pullaro"
+  ]
+ },
+ {
+  "n": "Gerardo Zamora",
+  "cargo": "Gobernador",
+  "lugar": "Santiago del Estero",
+  "grupo": "Gobernadores",
+  "claves": [
+   "gerardo zamora"
+  ]
+ },
+ {
+  "n": "Gustavo Melella",
+  "cargo": "Gobernador",
+  "lugar": "Tierra del Fuego",
+  "grupo": "Gobernadores",
+  "claves": [
+   "melella"
+  ]
+ },
+ {
+  "n": "Osvaldo Jaldo",
+  "cargo": "Gobernador",
+  "lugar": "Tucumán",
+  "grupo": "Gobernadores",
+  "claves": [
+   "jaldo"
+  ]
+ },
+ {
+  "n": "Cristina Kirchner",
+  "cargo": "Ex presidenta",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "cfk",
+   "cristina kirchner",
+   "cristina fernandez",
+   "cristina fernández"
+  ]
+ },
+ {
+  "n": "Mauricio Macri",
+  "cargo": "Ex presidente",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "mauricio macri"
+  ]
+ },
+ {
+  "n": "Sergio Massa",
+  "cargo": "Frente Renovador",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "massa"
+  ]
+ },
+ {
+  "n": "Máximo Kirchner",
+  "cargo": "Diputado nacional",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "maximo kirchner",
+   "máximo kirchner"
+  ]
+ },
+ {
+  "n": "Juan Grabois",
+  "cargo": "Dirigente social",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "grabois"
+  ]
+ },
+ {
+  "n": "Myriam Bregman",
+  "cargo": "Diputada nacional",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "bregman"
+  ]
+ },
+ {
+  "n": "José Luis Espert",
+  "cargo": "Diputado nacional",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "espert"
+  ]
+ },
+ {
+  "n": "Horacio Rodríguez Larreta",
+  "cargo": "Ex jefe de Gobierno",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "larreta"
+  ]
+ },
+ {
+  "n": "Luis Petri",
+  "cargo": "Diputado nacional",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "petri"
+  ]
+ },
+ {
+  "n": "Guillermo Francos",
+  "cargo": "Ex jefe de Gabinete",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "francos"
+  ]
+ }
+]

@@ -39,6 +39,7 @@ CLIENTE = {"clientName": "WEB", "clientVersion": "2.20251120.01.00", "hl": "en",
 P_STREAMS = "EgdzdHJlYW1z8gYECgJ6AA%3D%3D"
 P_BUSCAR_CANAL = "EgIQAg%3D%3D"
 P_BUSCAR_VIVO = "EgJAAQ%3D%3D"
+P_BUSCAR_MES = "EgIIBA%3D%3D"     # videos subidos este mes
 
 Q_ES = ["en vivo", "en directo", "noticias en vivo", "radio en vivo", "stream en vivo", "tv en vivo", "futbol en vivo", "en vivo hoy"]
 Q_EN = ["live", "live news", "live stream", "24/7 live", "radio live", "live now"]
@@ -688,6 +689,9 @@ def generar_programas_y_audiencia(canales):
         except Exception: traceback.print_exc()
         try: generar_pronostico(canales)
         except Exception: traceback.print_exc()
+        if p == "AR":
+            try: seguir_politicos(canales)
+            except Exception: traceback.print_exc()
         # audiencia acumulada (horas vistas, promedio, minutos al aire) por periodo
         res = leer(f"resumen/{p}.json", {})
         hoy = ahora.date()
@@ -894,15 +898,17 @@ MARCAS = {
     "La Serenísima": _rx("la seren[ií]sima", "serenisima"), "Toyota": _rx("toyota"), "Fiat": _rx("fiat"), "Volkswagen": _rx("volkswagen"),
     "Tiendanube": _rx("tienda ?nube"), "Spotify": _rx("spotify"), "Havanna": _rx("havanna"), "Lay's": _rx("lay'?s"), "Doritos": _rx("doritos"),
 }
-POLITICOS = {
-    "Javier Milei": _rx("milei", "javo"), "Karina Milei": _rx("karina milei"), "Victoria Villarruel": _rx("villarruel"),
-    "Cristina Kirchner": _rx("cfk", "cristina kirchner", "cristina fern[aá]ndez", "kirchner"), "Axel Kicillof": _rx("kicillof"), "Mauricio Macri": _rx("macri"), "Patricia Bullrich": _rx("bullrich"),
-    "Sergio Massa": _rx("massa"), "Luis Caputo": _rx("caputo", "toto caputo"), "Manuel Adorni": _rx("adorni"), "Guillermo Francos": _rx("francos"),
-    "Juan Grabois": _rx("grabois"), "Máximo Kirchner": _rx("m[aá]ximo kirchner"), "Jorge Macri": _rx("jorge macri"), "José Luis Espert": _rx("espert"),
-    "Horacio Rodríguez Larreta": _rx("larreta"), "Martín Llaryora": _rx("llaryora"), "Maximiliano Pullaro": _rx("pullaro"), "Myriam Bregman": _rx("bregman"),
-    "Martín Menem": _rx("menem"), "Federico Sturzenegger": _rx("sturzenegger"), "Santiago Caputo": _rx("santiago caputo"), "Sandra Pettovello": _rx("pettovello"),
-    "Luis Petri": _rx("petri"), "Diego Santilli": _rx("santilli"), "Gildo Insfrán": _rx("insfr[aá]n"), "Ricardo Quintela": _rx("quintela"),
-}
+POLITICOS_CFG = os.path.join(RAIZ, "politicos.json")
+def cargar_politicos():
+    """Lista de politicos a seguir (politicos.json): nombre completo y formas en que los nombran."""
+    try: lista = json.load(open(POLITICOS_CFG, encoding="utf-8"))
+    except Exception: lista = []
+    out = {}
+    for p in lista:
+        claves = [p["n"].lower()] + [c.lower() for c in p.get("claves", [])]
+        out[p["n"]] = _rx(*[re.sub(r"[aá]", "[aá]", re.sub(r"[eé]", "[eé]", re.sub(r"[ií]", "[ií]", re.sub(r"[oó]", "[oó]", re.sub(r"[uú]", "[uú]", unicodedata.normalize("NFC", c)))))) for c in claves])
+    return out, lista
+POLITICOS, POLITICOS_LISTA = cargar_politicos()
 
 def registrar_menciones(canales, activos, t):
     """Cuenta menciones de marcas y politicos en titulos (minutos de exposicion) y en el chat."""
@@ -920,6 +926,9 @@ def registrar_menciones(canales, activos, t):
                 r = reg[grupo].setdefault(nombre, {"tit": 0, "chat": 0, "exp": 0, "can": {}})
                 if en_tit:
                     r["tit"] += 1; r["exp"] += v * MUESTRA_MIN          # espectador-minutos con la mencion en el titulo
+                    if grupo == "politicos":                              # cada vivo donde aparece (entrevista, programa)
+                        x = r.setdefault("vids", {}).setdefault(a["vid"], [tit[:140], a["cid"], t, 0, 0])
+                        x[3] = max(x[3], v); x[4] += MUESTRA_MIN
                 r["chat"] += n_chat
                 k = r["can"].setdefault(a["cid"], [0, 0, 0]); k[0] += int(en_tit); k[1] += n_chat; k[2] = max(k[2], v)
     escribir(f"menciones/{hoy}.json", reg)
@@ -943,6 +952,79 @@ def detectar_momentos(canales, activos, t):
                            "ini": a.get("ini"), "titulo": a.get("titulo")})
     escribir("momentos.json", mom[:400])
 
+
+# ---------------------------------------------------------------- politicos: fichas con entrevistas, vivos y canal propio
+def _sin_acentos(t): return unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+
+def videos_recientes_de(p):
+    """Busca en YouTube videos de este mes donde el politico figura en el titulo (entrevistas, notas, discursos)."""
+    rx = POLITICOS.get(p["n"])
+    r = yt("search", query=p["n"], params=P_BUSCAR_MES)
+    out, vistos = [], set()
+    for d in recorrer(r):
+        vr = d.get("videoRenderer")
+        if not vr or vr.get("videoId") in vistos: continue
+        tit = texto(vr.get("title"))
+        if not rx or not rx.search(tit): continue
+        vistos.add(vr["videoId"])
+        owner = vr.get("ownerText") or vr.get("longBylineText") or {}
+        cid = next((run.get("navigationEndpoint", {}).get("browseEndpoint", {}).get("browseId") for run in owner.get("runs", []) if run.get("navigationEndpoint")), None)
+        out.append({"vid": vr["videoId"], "tit": tit[:150], "canal": texto(owner)[:60], "cid": cid,
+                    "vistas": numero(texto(vr.get("viewCountText"))) or 0, "hace": texto(vr.get("publishedTimeText"))[:30]})
+    out.sort(key=lambda x: -x["vistas"])
+    return out[:12]
+
+def seguir_politicos(canales):
+    global POLITICOS, POLITICOS_LISTA
+    POLITICOS, POLITICOS_LISTA = cargar_politicos()
+    t = tmin_ahora()
+    est = leer("politicos_estado.json", {"videos": {}, "canal": {}})
+    # 1) canal propio de YouTube: solo si el nombre del canal es exactamente el del politico (para no equivocarnos)
+    sin_buscar = [p for p in POLITICOS_LISTA if p["n"] not in est["canal"]][:12]
+    for p in sin_buscar:
+        try: cid = buscar_por_nombre(p["n"]) or ""
+        except Exception: continue
+        est["canal"][p["n"]] = cid
+        if cid and cid not in canales:
+            try: i = info_canal(cid)
+            except Exception: i = {}
+            if i.get("nombre"):
+                canales[cid] = {"id": cid, "auto": True, "pedido": True, "pais": "AR", "cat": "Noticias y Política", "politico": p["n"],
+                                "nombre": i.get("nombre"), "imagen": i.get("imagen"), "handle": i.get("handle"), "verificado": i.get("verificado"), "alta": t}
+                log("canal propio de", p["n"], "->", cid)
+    # 2) entrevistas y videos del mes en YouTube: 15 politicos por vuelta, cada uno se renueva una vez por dia
+    pend = sorted(POLITICOS_LISTA, key=lambda p: est["videos"].get(p["n"], {}).get("t", 0))
+    for p in [p for p in pend if t - est["videos"].get(p["n"], {}).get("t", 0) > 1440][:15]:
+        try: est["videos"][p["n"]] = {"t": t, "l": videos_recientes_de(p)}
+        except Exception: pass
+    escribir("politicos_estado.json", est)
+    # 3) resumen de los ultimos 30 dias de vivos (titulo y chat)
+    carpeta = os.path.join(DATOS, "menciones")
+    fs = sorted(f for f in os.listdir(carpeta) if f.endswith(".json"))[-30:] if os.path.isdir(carpeta) else []
+    agg = {}
+    for f in fs:
+        reg = leer(f"menciones/{f}", {}).get("politicos", {})
+        for n, x in reg.items():
+            a = agg.setdefault(n, {"exp": 0, "chat": 0, "tit": 0, "can": {}, "vids": {}, "hoy": 0})
+            a["exp"] += x.get("exp", 0); a["chat"] += x.get("chat", 0); a["tit"] += x.get("tit", 0)
+            if f == fs[-1]: a["hoy"] = x.get("exp", 0)
+            for cid, k in x.get("can", {}).items():
+                c = a["can"].setdefault(cid, [0, 0]); c[0] += k[0]; c[1] += k[1]
+            for vid, v in (x.get("vids") or {}).items():
+                w = a["vids"].get(vid)
+                if not w: a["vids"][vid] = list(v)
+                else: w[3] = max(w[3], v[3]); w[4] += v[4]
+    out = []
+    for p in POLITICOS_LISTA:
+        a = agg.get(p["n"], {"exp": 0, "chat": 0, "tit": 0, "can": {}, "vids": {}, "hoy": 0})
+        vivos = sorted(([vid] + v for vid, v in a["vids"].items()), key=lambda x: -x[4])[:25]
+        cid = est["canal"].get(p["n"]) or None
+        out.append({"n": p["n"], "cargo": p["cargo"], "lugar": p["lugar"], "grupo": p["grupo"], "canal": cid if cid in canales else None,
+                    "horas": round(a["exp"] / 60), "chat": a["chat"], "hoy": round(a["hoy"] / 60),
+                    "canales": sorted(a["can"].items(), key=lambda x: -(x[1][0] * 10 + x[1][1]))[:8],
+                    "vivos": [{"vid": x[0], "tit": x[1], "cid": x[2], "t": x[3], "pico": x[4], "min": x[5]} for x in vivos],
+                    "videos": est["videos"].get(p["n"], {}).get("l", [])})
+    escribir("politicos/AR.json", {"t": t, "dias": len(fs), "lista": out})
 
 # ---------------------------------------------------------------- invitados y pronostico de pico
 _NO_INVITADO = re.compile(r"^(invitados?|amigos|la banda|todos|el equipo|ustedes|vos|la gente|sorpresas?|m[aá]s|y m[aá]s|muchos m[aá]s|varios|el pibe|la previa|en vivo|live|hoy)$", re.I)
@@ -1660,7 +1742,7 @@ def hay_codigo_nuevo():
     try:
         r = subprocess.run(["git", "ls-remote", "origin", "refs/heads/main"], cwd=RAIZ, capture_output=True, text=True, timeout=30)
         nuevo = (r.stdout.split() or [""])[0]
-        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/recolectar.py", "canales.json", "excluidos.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
+        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/recolectar.py", "canales.json", "excluidos.json", "politicos.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
     except Exception: return False
 
 def fetch_main():

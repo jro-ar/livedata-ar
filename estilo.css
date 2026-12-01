@@ -1120,3 +1120,4 @@ a.tile:active{transform:scale(.98)}
 .facc .btn{flex:none}
 .crece{display:flex;flex-direction:column;gap:6px;border-color:rgba(56,189,248,.35)!important;background:linear-gradient(135deg,rgba(56,189,248,.12),transparent)!important}
 .crece b{font-size:17px}.crece span{color:var(--t2);font-size:14px}.crece div{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.av-ini{width:40px;height:40px;border-radius:50%;background:#1d2b45;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}

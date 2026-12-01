@@ -54,7 +54,7 @@ const MENU = [
   ["Rankings", [["ranking", "Ranking de YouTube", "podium"], ["audiencia", "Horas vistas en vivo", "clock"], ["programas", "Programas más vistos", "tv"], ["podios", "Récords", "flame"], ["tendencias", "En alza", "trend"], ["franjas", "Ganador de cada hora", "clock"]]],
   ["Programación", [["grilla", "Grilla del día", "tv"], ["pronostico", "Pronóstico de pico", "trend"], ["invitados", "Invitados", "users"], ["finalizados", "Vivos anteriores", "film"]]],
   ["Canales", [["favoritos", "Mis canales", "star"], ["categorias", "Categorías", "cats"], ["comparador", "Comparar canales", "bars"], ["real", "Audiencia real", "shield"], ["contenido", "Videos y shorts", "film"], ["pedir", "Pedí tu canal", "userplus"]]],
-  ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"], ["marcas", "Marcas en el stream", "tag"], ["politica", "Política en el stream", "landmark"]]],
+  ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"], ["marcas", "Marcas en el stream", "tag"], ["politica", "Políticos en el stream", "landmark"]]],
   ["Ajustes", [["notificaciones", "Alertas", "bell"], ["medimos", "Cómo medimos", "shield"], ["perfil", "Mi perfil", "user"], ["explorar", "Otros países", "compass"]]],
 ];
 document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Explorar</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div><div class="mosaico">` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}"><span class="mi">${ic(i)}</span>${t}</a>`).join("") + "</div>").join("");
@@ -1061,10 +1061,6 @@ V.marcas = (per) => vistaMenciones("marcas", per, { ruta: "marcas", titulo: "Rad
   bajada: "Qué marcas aparecen en los vivos de streaming y cuánta gente las vio: en el título de la transmisión (auspicios y presentaciones) y en lo que escribe la audiencia en el chat.",
   vacio: "Todavía no detectamos marcas. El radar arranca con la próxima tanda del recolector y se va llenando durante el día.",
   metodo: "Buscamos más de 70 marcas que suelen invertir en streaming (bancos, telefonía, bebidas, apuestas, comida, apps y otras). Las palabras ambiguas, como «claro» o «personal», solo cuentan cuando aparecen en un contexto que asegura que se habla de la marca." });
-V.politica = (per) => vistaMenciones("politicos", per, { ruta: "politica", titulo: "Política en el stream", en_titulo: "su nombre en el título",
-  bajada: "Qué políticos aparecen en los vivos de streaming, en qué canales y con cuánta audiencia, y de quién se habla en el chat.",
-  vacio: "Todavía no detectamos menciones. El termómetro arranca con la próxima tanda del recolector y se va llenando durante el día.",
-  metodo: "Seguimos a los principales dirigentes nacionales y gobernadores. Contamos menciones, no opiniones: que se nombre a alguien no dice si es a favor o en contra." });
 
 /* ---------------- Momentos de pico */
 
@@ -1636,6 +1632,43 @@ V.finalizados = async () => {
   <div class="nota-pie">El número es el pico: la mayor cantidad de gente que tuvo a la vez.</div>`;
   alCambiarPais(() => { finLimite = 60; ruta(); });
   const mf = $("#mas-fin"); if (mf) mf.onclick = () => { finLimite += 60; ruta(); };
+};
+
+/* ---------------- Políticos: lista y ficha de cada uno */
+const slugP = (n) => n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const GRUPOS_P = ["Nación", "Gobernadores", "Provincia de Buenos Aires", "Intendentes", "Referentes"];
+V.politica = async (grupo) => {
+  const [po, can] = await Promise.all([cargar("politicos/AR.json", 30), D.canales()]);
+  if (!po) return sinDatos("Las fichas de los políticos se arman una vez por hora. En un rato aparecen.");
+  grupo = grupo ? decodeURIComponent(grupo) : "";
+  const lista = po.lista.filter((x) => !grupo || x.grupo === grupo).sort((a, b) => b.horas - a.horas || b.chat - a.chat || b.videos.length - a.videos.length);
+  const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  $("#vista").innerHTML = `${cabSimple("Últimos 30 días", "Políticos en el stream", "Cuánto aparece cada político en los vivos y en YouTube")}
+  <div class="chips-cat"><button data-g="" class="${!grupo ? "activo" : ""}">Todos</button>${GRUPOS_P.map((g) => `<button data-g="${esc(g)}" class="${grupo === g ? "activo" : ""}">${esc(g)}</button>`).join("")}</div>
+  <div class="lista-acc mt">${lista.map((x, i) => `<a class="facc" href="#/politico/${slugP(x.n)}"><span class="fa-n">${i + 1}</span>${x.canal && can[x.canal] ? av(can[x.canal], "av40") : `<span class="av-ini">${esc(ini(x.n))}</span>`}<span class="fa-t"><b>${esc(x.n)}</b><small>${esc(x.cargo)}${x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""}</small></span><span class="fa-v"><b>${x.horas ? K(x.horas) + " h" : x.videos.length ? x.videos.length + (x.videos.length === 1 ? " video" : " videos") : "—"}</b></span></a>`).join("")}</div>
+  <div class="nota-pie">Las horas son el tiempo que la gente pasó mirando vivos con su nombre en el título. Tocá un político para ver sus entrevistas, en qué canales aparece y sus videos del mes en YouTube.</div>`;
+  $$(".chips-cat button").forEach((b) => (b.onclick = () => (location.hash = "#/politica/" + encodeURIComponent(b.dataset.g))));
+};
+V.politico = async (sl) => {
+  const [po, can] = await Promise.all([cargar("politicos/AR.json", 30), D.canales()]);
+  const x = po?.lista.find((p) => slugP(p.n) === sl);
+  if (!x) return sinDatos("No encontramos ese político.");
+  const vid = (v) => `<a class="facc" href="${ytv(v.vid)}" target="_blank" rel="noopener"><img class="fa-th" src="${thumb(v.vid)}" loading="lazy" alt=""><span class="fa-t"><b>${esc(v.tit)}</b><small>${esc(v.sub)}</small></span><span class="fa-v"><b>${v.val}</b></span></a>`;
+  $("#vista").innerHTML = `<a href="#/politica" class="sub" style="display:inline-flex;align-items:center;gap:4px">${ic("back")} Políticos</a>
+  ${cabSimple(esc(x.cargo) + (x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""), esc(x.n), "")}
+  <div class="tiles">
+    <div class="tile"><span class="tl-et">Horas en vivos</span><b class="tl-v">${K(x.horas)}</b><span class="tl-s">con su nombre en el título</span></div>
+    <div class="tile"><span class="tl-et">Vivos</span><b class="tl-v">${x.vivos.length}</b><span class="tl-s">entrevistas y programas</span></div>
+    <div class="tile"><span class="tl-et">En el chat</span><b class="tl-v">${K(x.chat)}</b><span class="tl-s">veces que lo nombraron</span></div>
+    <div class="tile"><span class="tl-et">Videos del mes</span><b class="tl-v">${x.videos.length}</b><span class="tl-s">en YouTube</span></div>
+  </div>
+  ${x.canal && can[x.canal] ? `<div class="sec-cab"><h2>Su canal</h2></div><div class="lista-acc">${filaAcc(can[x.canal], null, "", null, null, "Ver audiencia de sus vivos")}</div>` : ""}
+  <div class="sec-cab"><h2>Vivos donde apareció</h2></div>
+  <div class="lista-acc">${x.vivos.map((v) => vid({ vid: v.vid, tit: v.tit, sub: `${can[v.cid] ? nom(can[v.cid]) : ""} · ${fechaHora(v.t)}`, val: K(v.pico) })).join("") || '<div class="vacio">Todavía no apareció en el título de un vivo que midamos. Lo vamos a detectar apenas pase.</div>'}</div>
+  <div class="sec-cab"><h2>Videos de este mes en YouTube</h2></div>
+  <div class="lista-acc">${x.videos.map((v) => vid({ vid: v.vid, tit: v.tit, sub: `${v.canal} · ${v.hace}`, val: K(v.vistas) })).join("") || '<div class="vacio">Buscando… se actualiza una vez por día.</div>'}</div>
+  ${x.canales.length ? `<div class="sec-cab"><h2>Canales que más lo nombran</h2></div><div class="lista-acc">${x.canales.filter(([c]) => can[c]).map(([c, k]) => filaAcc(can[c], null, "", null, null, `${k[0] ? k[0] + " veces en títulos" : ""}${k[0] && k[1] ? " · " : ""}${k[1] ? k[1] + " en el chat" : ""}`)).join("")}</div>` : ""}
+  <div class="nota-pie">El número de cada vivo es su pico de audiencia. El de cada video, sus vistas.</div>`;
 };
 
 /* ============================================================ GRILLA, COMPARADOR, PEDIDOS, METODO */
