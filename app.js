@@ -1220,6 +1220,12 @@ async function actualizado() {
   if (a) { const m = Math.max(0, tAhora() - a.t); $("#actualizado").innerHTML = `<span class="dot vivo"></span> Actualizado ${m <= 1 ? "recién" : `hace ${m} min`}`; }
 }
 /* franja de marcadores (como los resultados en vivo de una app deportiva) */
+const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || /vivosARApp/.test(navigator.userAgent);
+async function compartirApp() {
+  const d = { title: "RatingStream", text: "Mirá quién está ganando ahora en el streaming argentino, minuto a minuto:", url: "https://jro-ar.github.io/livedata-ar/" };
+  if (navigator.share) { try { await navigator.share(d); } catch {} return; }
+  try { await navigator.clipboard.writeText(d.text + " " + d.url); aviso("Link copiado: pegalo donde quieras"); } catch { aviso(d.url); }
+}
 /* ============================================================ ESTILO SIMPLE (inspirado en Acciones y Clima de Apple)
    Regla: una idea por pantalla, un número protagonista, el detalle solo si se toca. */
 function sparkAcc(v, d) {
@@ -1271,8 +1277,11 @@ V.dash = async () => {
   <div class="sec-cab"><h2>Los más vistos ahora</h2><a href="#/en-vivo">Ver todos ›</a></div>
   <div class="lista-acc">${top.map((c, i) => filaAcc(can[c], i + 1, K(pc[c]), pctDe(pc[c], p1[c]), serieDe(s3, c), esc(can[c].cat || ""))).join("")}</div>
   <div class="atajos">
-    <a href="#/grilla">${ic("tv")}<span>Grilla del día</span></a><a href="#/ranking">${ic("podium")}<span>Ranking</span></a><a href="#/pizarra">${ic("board")}<span>Multipantalla</span></a><a href="#/nota">${ic("pen")}<span>Nota del día</span></a>
-  </div>`;
+    <a href="#/grilla">${ic("tv")}<span>Grilla del día</span></a><a href="#/ranking">${ic("podium")}<span>Ranking</span></a><a href="#/pizarra">${ic("board")}<span>Multipantalla</span></a><a href="#/notificaciones">${ic("bell")}<span>Alertas</span></a>
+  </div>
+  ${instalada() ? "" : `<div class="card mt crece"><b>Llevá RatingStream en el celular</b><span>Gratis. Te avisa quién gana cada mañana y cuando tus canales salen en vivo.</span><div><button class="btn" id="b-inst">Instalar la app</button><button class="btn gris" id="b-comp">Compartir</button></div></div>`}`;
+  if ($("#b-inst")) $("#b-inst").onclick = () => (window.__instalar ? window.__instalar.prompt() : /android/i.test(navigator.userAgent) ? (location.href = APK) : aviso("En el navegador: menú ⋮ o Compartir → «Agregar a pantalla de inicio»"));
+  if ($("#b-comp")) $("#b-comp").onclick = compartirApp;
   alCambiarPais(ruta);
   if (p !== "GL") {
     const tot = await D.totales(p); const hoy = tot?.[hoyAR()] || [], ayer = tot?.[hoyAR(1)] || [];

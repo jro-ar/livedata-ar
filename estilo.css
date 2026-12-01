@@ -1118,3 +1118,5 @@ a.tile:active{transform:scale(.98)}
 .al-paso ol{margin:8px 0 12px;padding-left:20px;line-height:1.6;color:var(--t2)}.al-paso ol a,.al-paso .sub a{color:var(--primary)}
 .al-cod{font-size:13px;background:rgba(255,255,255,.06);padding:6px 9px;border-radius:8px;color:var(--t1)}
 .facc .btn{flex:none}
+.crece{display:flex;flex-direction:column;gap:6px;border-color:rgba(56,189,248,.35)!important;background:linear-gradient(135deg,rgba(56,189,248,.12),transparent)!important}
+.crece b{font-size:17px}.crece span{color:var(--t2);font-size:14px}.crece div{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}

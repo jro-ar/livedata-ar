@@ -1,0 +1,27 @@
+name: Paginas publicas
+on:
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paginas
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar los datos publicados
+        run: |
+          git fetch --depth=1 origin datos
+          mkdir -p /tmp/d && git --work-tree=/tmp/d checkout FETCH_HEAD -- . && git reset -q
+      - name: Armar las paginas
+        run: python3 recolector/paginas.py /tmp/d .
+      - name: Publicar si cambiaron
+        run: |
+          git add p sitemap.xml robots.txt
+          if git diff --cached --quiet; then echo "sin cambios"; exit 0; fi
+          git -c user.name=paginas -c user.email=paginas@ratingstream commit -qm "Paginas publicas del dia"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
