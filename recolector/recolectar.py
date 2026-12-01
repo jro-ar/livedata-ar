@@ -16,6 +16,12 @@ AR = timezone(timedelta(hours=-3))
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.environ.get("DATOS_DIR", os.path.join(RAIZ, "datos"))
 CANALES_CFG = os.path.join(RAIZ, "canales.json")
+EXCLUIDOS_CFG = os.path.join(RAIZ, "excluidos.json")
+
+def excluidos():
+    """Canales que Jorge pidio sacar: no se miden ni se vuelven a sumar solos."""
+    try: return {e["id"] for e in json.load(open(EXCLUIDOS_CFG, encoding="utf-8")) if e.get("id")}
+    except Exception: return set()
 VERSION_DATOS = "3"
 DIAS_GUARDADOS = 35
 FINALIZADOS_MAX = 4000
@@ -372,6 +378,10 @@ def unir_cats_totales(tc):
 def asegurar_canales():
     cfg = json.load(open(CANALES_CFG, encoding="utf-8"))
     canales = leer("canales.json", {})
+    fuera = excluidos()
+    if fuera:
+        canales = {k: v for k, v in canales.items() if k not in fuera}
+        rech = leer("rechazados.json", {}); rech.update({k: "excluido" for k in fuera}); escribir("rechazados.json", rech)
     for c in canales.values():
         if c.get("cat") in CATS_UNIDAS: c["cat"] = CATS_UNIDAS[c["cat"]]
     pend = leer("pendientes.json", {})
@@ -1051,7 +1061,7 @@ def procesar_pedidos(canales):
                                 if b: cid = b; break
                 except Exception: cid = None
         p = {"_t": m.get("time"), "fecha": time.strftime("%d/%m %H:%M", time.gmtime((m.get("time") or 0) - 3 * 3600)), "texto": q}
-        if not cid or not cid.startswith("UC"): p["estado"] = "no"
+        if not cid or not cid.startswith("UC") or cid in excluidos(): p["estado"] = "no"
         elif cid in canales: p.update(estado="ya", cid=cid, nombre=canales[cid].get("nombre"))
         else:
             try: i = info_canal(cid)
@@ -1516,7 +1526,7 @@ def hay_codigo_nuevo():
     try:
         r = subprocess.run(["git", "ls-remote", "origin", "refs/heads/main"], cwd=RAIZ, capture_output=True, text=True, timeout=30)
         nuevo = (r.stdout.split() or [""])[0]
-        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/recolectar.py", "canales.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
+        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/recolectar.py", "canales.json", "excluidos.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
     except Exception: return False
 
 def fetch_main():
