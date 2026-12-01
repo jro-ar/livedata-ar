@@ -1,0 +1,42 @@
+name: Auditoria
+on:
+  schedule:
+    - cron: "17 0,6,12,18 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app.js", "estilo.css", "index.html", "recolector/recolectar.py", "recolector/auditar.py", "recolector/humo.py"]
+permissions:
+  contents: write
+concurrency:
+  group: auditoria
+  cancel-in-progress: true
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Esperar a que el recolector tome el cambio
+        if: github.event_name == 'push'
+        run: sleep 900
+      - name: Bajar los datos publicados
+        run: |
+          git fetch --depth=1 origin datos
+          mkdir d && git --work-tree=d checkout FETCH_HEAD -- . && git reset -q
+      - name: Revisar los datos
+        run: python3 recolector/auditar.py d || true
+      - name: Revisar todas las pantallas
+        run: |
+          pip install -q playwright==1.48.0
+          (python3 -m http.server 8000 > /dev/null 2>&1 &)
+          sleep 2
+          CHROME=/usr/bin/google-chrome python3 recolector/humo.py http://localhost:8000/ || true
+      - name: Avisar al celular y guardar el informe
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          python3 recolector/aviso_auditoria.py
+          cd informe && git init -q && git checkout -q -b auditoria && git add . \
+            && git -c user.name=auditor -c user.email=auditor@ratingstream commit -qm "Informe" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" auditoria
