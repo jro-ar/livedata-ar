@@ -1637,6 +1637,9 @@ V.finalizados = async () => {
 /* ---------------- Políticos: lista y ficha de cada uno */
 const slugP = (n) => n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const GRUPOS_P = ["Nación", "Gobernadores", "Provincia de Buenos Aires", "Intendentes", "Referentes"];
+const COL_GRUPO = { "Nación": "#38bdf8", "Gobernadores": "#f59e0b", "Provincia de Buenos Aires": "#22c55e", "Intendentes": "#a78bfa", "Referentes": "#f472b6" };
+const TIT_GRUPO = { "Nación": "del Gobierno nacional", "Gobernadores": "de gobernadores", "Provincia de Buenos Aires": "del gobierno bonaerense", "Intendentes": "de intendentes", "Referentes": "de referentes" };
+const avIni = (x) => `<span class="av-ini" style="color:${COL_GRUPO[x.grupo] || "var(--primary)"};background:${(COL_GRUPO[x.grupo] || "#38bdf8")}22;border:1.5px solid ${(COL_GRUPO[x.grupo] || "#38bdf8")}66">${esc(x.n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span>`;
 V.politica = async (grupo) => {
   const [po, can] = await Promise.all([cargar("politicos/AR.json", 30), D.canales()]);
   if (!po) return sinDatos("Las fichas de los políticos se arman una vez por hora. En un rato aparecen.");
@@ -1644,11 +1647,12 @@ V.politica = async (grupo) => {
   const aud = (x) => x.aud ?? (x.videos || []).reduce((s, v) => s + (v.vistas || 0), 0) + (x.vivos || []).reduce((s, v) => s + (v.pico || 0), 0);
   const lista = po.lista.filter((x) => !grupo || x.grupo === grupo).sort((a, b) => aud(b) - aud(a) || b.chat - a.chat);
   const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
-  $("#vista").innerHTML = `${cabSimple("Este mes", "Rating de políticos", "Quién junta más audiencia, de mayor a menor")}
-  <div class="chips-cat"><button data-g="" class="${!grupo ? "activo" : ""}">Todos</button>${GRUPOS_P.map((g) => `<button data-g="${esc(g)}" class="${grupo === g ? "activo" : ""}">${esc(g)}</button>`).join("")}</div>
-  <div class="lista-acc mt">${lista.map((x, i) => `<a class="facc" href="#/politico/${slugP(x.n)}"><span class="fa-n">${i + 1}</span>${x.canal && can[x.canal] ? av(can[x.canal], "av40") : `<span class="av-ini">${esc(ini(x.n))}</span>`}<span class="fa-t"><b>${esc(x.n)}</b><small>${esc(x.cargo)}${x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""}</small></span><span class="fa-v"><b>${aud(x) ? K(aud(x)) : "—"}</b></span></a>`).join("")}</div>
+  $("#vista").innerHTML = `${cabSimple("Este mes", "Rating " + (grupo ? TIT_GRUPO[grupo] || "" : "de políticos"), `Quién junta más audiencia, de mayor a menor · ${lista.length} ${({ "Nación": "funcionarios", "Gobernadores": "gobernadores", "Provincia de Buenos Aires": "funcionarios", "Intendentes": "intendentes", "Referentes": "referentes" })[grupo] || "políticos"}`)}
+  <div class="chips-cat"><button data-g="" class="${!grupo ? "activo" : ""}">Todos</button>${GRUPOS_P.map((g) => `<button data-g="${esc(g)}" class="${grupo === g ? "activo" : ""}"><span class="pto" style="background:${COL_GRUPO[g]}"></span>${esc(g === "Provincia de Buenos Aires" ? "Provincia de Bs. As." : g)}</button>`).join("")}</div>
+  <div class="lista-acc mt">${lista.map((x, i) => `<a class="facc" href="#/politico/${slugP(x.n)}"><span class="fa-n">${i + 1}</span>${x.canal && can[x.canal] ? av(can[x.canal], "av40") : avIni(x)}<span class="fa-t"><b>${esc(x.n)}</b><small>${esc(x.cargo)}${x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""}</small></span><span class="fa-v"><b>${aud(x) ? K(aud(x)) : "—"}</b></span></a>`).join("")}</div>
   <div class="nota-pie"><b>Cómo se calcula:</b> sumamos las vistas de sus videos del mes en YouTube y la gente que miraba cada vivo donde apareció con su nombre en el título. Así queda un solo número para comparar a todos. Tocá un político para ver el detalle.</div>`;
   $$(".chips-cat button").forEach((b) => (b.onclick = () => (location.hash = "#/politica/" + encodeURIComponent(b.dataset.g))));
+  const act = $(".chips-cat .activo"); if (act) act.parentElement.scrollLeft = act.offsetLeft - 16;
 };
 V.politico = async (sl) => {
   const [po, can] = await Promise.all([cargar("politicos/AR.json", 30), D.canales()]);
