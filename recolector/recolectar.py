@@ -1027,7 +1027,10 @@ def seguir_politicos(canales, lote=15):
         a = agg.get(p["n"], {"exp": 0, "chat": 0, "tit": 0, "can": {}, "vids": {}, "hoy": 0})
         vivos = sorted(([vid] + v for vid, v in a["vids"].items()), key=lambda x: -x[4])[:25]
         cid = est["canal"].get(p["n"]) or None
-        out.append({"n": p["n"], "cargo": p["cargo"], "lugar": p["lugar"], "grupo": p["grupo"], "canal": cid if cid in canales and canales[cid].get("verificado") else None,
+        vids_yt = est["videos"].get(p["n"], {}).get("l", [])
+        en_vivos = sum(v[3] for v in a["vids"].values())                  # personas en los vivos donde aparecio (pico de cada uno)
+        en_videos = sum(v.get("vistas", 0) for v in vids_yt)              # vistas de sus videos del mes en YouTube
+        out.append({"n": p["n"], "aud": en_vivos + en_videos, "aud_vivos": en_vivos, "aud_videos": en_videos, "cargo": p["cargo"], "lugar": p["lugar"], "grupo": p["grupo"], "canal": cid if cid in canales and canales[cid].get("verificado") else None,
                     "horas": round(a["exp"] / 60), "chat": a["chat"], "hoy": round(a["hoy"] / 60),
                     "canales": sorted(a["can"].items(), key=lambda x: -(x[1][0] * 10 + x[1][1]))[:8],
                     "vivos": [{"vid": x[0], "tit": x[1], "cid": x[2], "t": x[3], "pico": x[4], "min": x[5]} for x in vivos],
