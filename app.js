@@ -1335,6 +1335,7 @@ V["en-vivo"] = async () => {
   if ($("#vmas")) $("#vmas").onclick = () => { sessionStorage.setItem("vz_vlim", lim + 30); ruta(); };
 };
 
+const finMes = (m) => { const [y, mm] = m.split("-").map(Number); return new Date(Date.UTC(y, mm, 0)).toISOString().slice(0, 10); };
 V.ranking = async (pais, cat, per) => {
   const [idx, can, paisesN] = await Promise.all([cargar("rankings/indice.json", 30), D.canales(), D.paises()]);
   if (!idx || !idx.periodos?.length || !can) return sinDatos("El ranking se calcula una vez por hora con las estadísticas de YouTube.");
@@ -1355,7 +1356,7 @@ V.ranking = async (pais, cat, per) => {
   const enlace = `${URL_PUBLICA}#/ranking/${pais}/${encodeURIComponent(cat)}/${per}`;
   const puesto = (f, i) => { if (!hayPrev) return ""; const pp = posP[f.cid]; if (!pp) return " · nuevo"; const d = pp - (i + 1); return d > 0 ? ` · <span class="verde">subió ${d}</span>` : d < 0 ? ` · <span class="rojo">bajó ${-d}</span>` : ""; };
   $("#vista").innerHTML = `
-  <div class="hoy-cab"><div><div class="fecha">${esc(R.nombre)} · del ${fechaCorta(R.desde)} al ${fechaCorta(R.hasta)}</div><h1>Ranking</h1></div></div>
+  <div class="hoy-cab"><div><div class="fecha">${esc(R.nombre)} · del ${fechaCorta(R.desde)} al ${fechaCorta(/^\d{4}-\d{2}$/.test(per) && R.hasta > finMes(per) ? finMes(per) : R.hasta)}</div><h1>Ranking</h1></div></div>
   <div class="hn-mini">Los canales de YouTube con más vistas nuevas</div>
   <div class="rk-filtros">
     <span class="select"><select id="rk-per">${idx.periodos.map((x) => `<option value="${x.clave}" ${x.clave === per ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select></span>

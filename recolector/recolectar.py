@@ -622,10 +622,10 @@ def generar_rankings(st, ult):
         return out
     d = lambda f, n: (datetime.strptime(f, "%Y-%m-%d") + timedelta(days=n)).strftime("%Y-%m-%d")
     fin = ult[-1]; periodos = []
-    def armar(clave, nombre, a, b, pa, pb):
+    def armar(clave, nombre, a, b, pa, pb, cerrado=False):
         cur, prev = ganado(a, b), ganado(pa, pb)
         c = {cid: [v, prev.get(cid)] for cid, v in cur.items() if v > 0}
-        escribir(f"rankings/{clave}.json", {"clave": clave, "nombre": nombre, "desde": a, "hasta": b, "prev_desde": pa if prev else None, "prev_hasta": pb if prev else None, "c": c})
+        escribir(f"rankings/{clave}.json", {"clave": clave, "nombre": nombre, "desde": a, "hasta": b, "prev_desde": pa if prev else None, "prev_hasta": pb if prev else None, "cerrado": cerrado, "c": c})
         periodos.append({"clave": clave, "nombre": nombre, "desde": a, "hasta": b, "dias": (datetime.strptime(b, "%Y-%m-%d") - datetime.strptime(a, "%Y-%m-%d")).days})
     for clave, nombre, n in (("semana", "Últimos 7 días", 7), ("d30", "Últimos 30 días", 30)):
         a = en_o_antes(d(fin, -n)) or ult[0]
@@ -633,12 +633,24 @@ def generar_rankings(st, ult):
     meses = sorted({f[:7] for f in ult}, reverse=True)
     for m in meses:
         y, mm = int(m[:4]), int(m[5:])
+        viejo = leer(f"rankings/{m}.json", None)
+        if viejo and viejo.get("cerrado"):           # un mes terminado queda guardado tal cual (archivo historico)
+            periodos.append({k: viejo[k] for k in ("clave", "nombre", "desde", "hasta")} | {"dias": 0}); continue
         ini = f"{m}-01"; sig = f"{y + (mm == 12)}-{(mm % 12) + 1:02d}-01"
         a = en_o_antes(ini) or en_o_despues(ini); b = en_o_antes(sig)
         if not a or not b or a >= b: continue
         ant = f"{y - (mm == 1)}-{((mm - 2) % 12) + 1:02d}-01"
         pa = en_o_antes(ant); pb = a if pa and pa < a else None
-        armar(m, f"{MESES[mm - 1]} {y}" + ("" if b >= d(sig, -1) else " (en curso)"), a, b, pa, pb)
+        cerrado = b >= d(sig, -1) and fin > b              # ya hay datos del mes siguiente: el mes quedo completo
+        armar(m, f"{MESES[mm - 1]} {y}" + ("" if b >= d(sig, -1) else " (en curso)"), a, b, pa, pb, cerrado)
+    # meses viejos que ya salieron de la ventana de 95 dias: siguen en el archivo
+    carpeta = os.path.join(DATOS, "rankings")
+    ya = {p["clave"] for p in periodos}
+    for f in sorted(os.listdir(carpeta), reverse=True) if os.path.isdir(carpeta) else []:
+        k = f[:-5]
+        if re.fullmatch(r"\d{4}-\d{2}", k) and k not in ya:
+            v = leer(f"rankings/{f}", None)
+            if v: periodos.append({"clave": k, "nombre": v.get("nombre", k), "desde": v.get("desde"), "hasta": v.get("hasta"), "dias": 0})
     escribir("rankings/indice.json", {"generado": tmin_ahora(), "periodos": periodos})
 
 # ---------------------------------------------------------------- programas y audiencia acumulada
