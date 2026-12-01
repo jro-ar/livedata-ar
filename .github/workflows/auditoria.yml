@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Esperar a que el recolector tome el cambio
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[ya]')
         run: sleep 900
       - name: Bajar los datos publicados
         run: |
@@ -27,12 +27,14 @@ jobs:
       - name: Revisar los datos
         run: python3 recolector/auditar.py d || true
       - name: Revisar todas las pantallas
+        continue-on-error: true
         run: |
-          pip install -q playwright==1.48.0
+          python3 -m pip install -q --break-system-packages playwright==1.48.0 || python3 -m pip install -q playwright==1.48.0
           (python3 -m http.server 8000 > /dev/null 2>&1 &)
           sleep 2
           CHROME=/usr/bin/google-chrome python3 recolector/humo.py http://localhost:8000/ || true
       - name: Avisar al celular y guardar el informe
+        if: always()
         env:
           EVENTO: ${{ github.event_name }}
         run: |
