@@ -969,5 +969,62 @@
    "maria jose gentile",
    "maría josé gentile"
   ]
+ },
+ {
+  "n": "Martín Lousteau",
+  "cargo": "Dirigente (UCR)",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "lousteau"
+  ]
+ },
+ {
+  "n": "Emilio Monzó",
+  "cargo": "Ex presidente de la Cámara de Diputados",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "monzo",
+   "monzó"
+  ]
+ },
+ {
+  "n": "Guillermo Moreno",
+  "cargo": "Ex secretario de Comercio",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "guillermo moreno"
+  ]
+ },
+ {
+  "n": "Mariano Recalde",
+  "cargo": "Dirigente peronista (CABA)",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "recalde"
+  ]
+ },
+ {
+  "n": "Víctor Santa María",
+  "cargo": "Dirigente peronista y sindical (CABA)",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "victor santa maria",
+   "víctor santa maría",
+   "santa maria"
+  ]
+ },
+ {
+  "n": "Leandro Santoro",
+  "cargo": "Dirigente peronista (CABA)",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "santoro"
+  ]
  }
 ]
