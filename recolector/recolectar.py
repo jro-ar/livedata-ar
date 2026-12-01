@@ -979,6 +979,12 @@ def seguir_politicos(canales):
     POLITICOS, POLITICOS_LISTA = cargar_politicos()
     t = tmin_ahora()
     est = leer("politicos_estado.json", {"videos": {}, "canal": {}})
+    # arreglo: solo cuentan canales verificados por YouTube (los otros pueden ser de fans o copias)
+    for cid, c in list(canales.items()):
+        if c.get("politico") and not c.get("verificado"):
+            del canales[cid]; log("canal no oficial descartado:", c.get("nombre"))
+    for n, cid in list(est["canal"].items()):
+        if cid and cid not in canales: est["canal"][n] = ""
     # 1) canal propio de YouTube: solo si el nombre del canal es exactamente el del politico (para no equivocarnos)
     sin_buscar = [p for p in POLITICOS_LISTA if p["n"] not in est["canal"]][:12]
     for p in sin_buscar:
@@ -988,6 +994,7 @@ def seguir_politicos(canales):
         if cid and cid not in canales:
             try: i = info_canal(cid)
             except Exception: i = {}
+            if not i.get("verificado"): est["canal"][p["n"]] = ""; continue
             if i.get("nombre"):
                 canales[cid] = {"id": cid, "auto": True, "pedido": True, "pais": "AR", "cat": "Noticias y Política", "politico": p["n"],
                                 "nombre": i.get("nombre"), "imagen": i.get("imagen"), "handle": i.get("handle"), "verificado": i.get("verificado"), "alta": t}
@@ -1019,7 +1026,7 @@ def seguir_politicos(canales):
         a = agg.get(p["n"], {"exp": 0, "chat": 0, "tit": 0, "can": {}, "vids": {}, "hoy": 0})
         vivos = sorted(([vid] + v for vid, v in a["vids"].items()), key=lambda x: -x[4])[:25]
         cid = est["canal"].get(p["n"]) or None
-        out.append({"n": p["n"], "cargo": p["cargo"], "lugar": p["lugar"], "grupo": p["grupo"], "canal": cid if cid in canales else None,
+        out.append({"n": p["n"], "cargo": p["cargo"], "lugar": p["lugar"], "grupo": p["grupo"], "canal": cid if cid in canales and canales[cid].get("verificado") else None,
                     "horas": round(a["exp"] / 60), "chat": a["chat"], "hoy": round(a["hoy"] / 60),
                     "canales": sorted(a["can"].items(), key=lambda x: -(x[1][0] * 10 + x[1][1]))[:8],
                     "vivos": [{"vid": x[0], "tit": x[1], "cid": x[2], "t": x[3], "pico": x[4], "min": x[5]} for x in vivos],
