@@ -1695,6 +1695,9 @@ def vuelta_completa(canales):
         elif faltan:
             actualizar_estadisticas(canales, hoy, solo=faltan[:40])
     except Exception: traceback.print_exc()
+    if not os.path.exists(os.path.join(DATOS, "politicos", "AR.json")):
+        try: seguir_politicos(canales)
+        except Exception: traceback.print_exc()
     if time.time() - ctrl.get("deriv", 0) > 3600:
         try: generar_derivados(canales); ctrl["deriv"] = time.time()
         except Exception: traceback.print_exc()
