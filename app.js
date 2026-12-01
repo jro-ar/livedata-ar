@@ -4,6 +4,8 @@ const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
 const COL = ["#38bdf8", "#a78bfa", "#f59e0b", "#34d399", "#f472b6", "#ef4444", "#a3e635", "#fb923c", "#2563eb", "#cbd5e1"];
 const CATS_UNIDAS = { "Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política" };
+const ORDEN_CAT = ["Streaming", "Noticias y Política", "Televisión", "Radio", "Deportes", "Entretenimiento", "Youtubers", "Música", "Gaming y Esports", "Contenido Infantil", "Educación y Aprendizaje", "Tecnología", "Gobierno e Institucional", "Otros / Especializados"];
+const ordenCat = (a, b) => { const i = (x) => { const k = ORDEN_CAT.indexOf(x); return k < 0 ? 99 : k; }; return i(a) - i(b) || String(a).localeCompare(String(b)); };
 const COL_CAT = { "Televisión": "#38bdf8", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Política": "#10b981", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
   "Contenido Infantil": "#ec4899", "Deportes": "#ef4444", "Youtubers": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#6366f1", "Entretenimiento": "#fb7185",
   "Política y Opinión": "#facc15", "Otros / Especializados": "#b4c2d4" };
@@ -1251,7 +1253,7 @@ V["en-vivo"] = async () => {
   const pv = (cid, k) => mc[cid]?.[k]?.vivo || 0;
   const enP = a.lives.filter(enPais(p));
   const cats = {}; enP.forEach((l) => { const c = can[l.cid]?.cat || "Otros / Especializados"; cats[c] = (cats[c] || 0) + l.viewers; });
-  const co = Object.entries(cats).sort((x, y) => y[1] - x[1]);
+  const co = Object.entries(cats).sort((x, y) => ordenCat(x[0], y[0]));
   const m = {};
   enP.filter((l) => !cat || can[l.cid]?.cat === cat).forEach((l) => { const x = (m[l.cid] ||= { cid: l.cid, yt: 0, ant: 0 }); x.yt += l.viewers; x.ant += l.v1h || 0; });
   for (const cid of Object.keys(mc)) if (can[cid] && !m[cid] && (pv(cid, "tw") || pv(cid, "kk")) && (!cat || can[cid].cat === cat)) m[cid] = { cid, yt: 0, ant: 0 };
@@ -1305,7 +1307,7 @@ V.ranking = async (pais, cat, per) => {
   <div class="rk-filtros">
     <span class="select"><select id="rk-per">${idx.periodos.map((x) => `<option value="${x.clave}" ${x.clave === per ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select></span>
     <span class="select"><select id="rk-pais"><option value="GL" ${pais === "GL" ? "selected" : ""}>🌎 Global</option>${paises.map(([k, n]) => `<option value="${k}" ${k === pais ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></span>
-    <span class="select"><select id="rk-cat"><option value="todas">Todas las categorías</option>${Object.entries(cuentaCat).sort((a, b) => b[1] - a[1]).map(([k]) => `<option value="${esc(k)}" ${k === cat ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></span>
+    <span class="select"><select id="rk-cat"><option value="todas">Todas las categorías</option>${Object.entries(cuentaCat).sort((a, b) => ordenCat(a[0], b[0])).map(([k]) => `<option value="${esc(k)}" ${k === cat ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></span>
     <button class="btn" id="rk-comp">Compartir</button>
   </div>
   <div class="lista-acc mt">${lista.slice(0, 100).map((f, i) => filaAcc(f.c, i + 1, K(f.v), hayPrev ? pctDe(f.v, f.vp) : null, null, `${esc(f.c.cat || "")}${puesto(f, i)}`)).join("") || '<div class="vacio">Sin canales para este filtro</div>'}</div>
@@ -1617,7 +1619,7 @@ V.grilla = async (fecha) => {
   let lista = Object.values(filas).filter((f) => !cat || can[f.cid].cat === cat);
   lista.sort((x, y) => y.pico - x.pico || x.items[0].ini - y.items[0].ini);
   const nTot = lista.length; if (!todos) lista = lista.slice(0, 40);
-  const cats = [...new Set(Object.keys(filas).map((c) => can[c].cat))].sort();
+  const cats = [...new Set(Object.keys(filas).map((c) => can[c].cat))].sort(ordenCat);
   const n = { vivo: 0, fin: 0, prog: 0 }; Object.values(filas).forEach((f) => f.items.forEach((i) => n[i.est]++));
   const pos = (t) => (((t - t0) / 1440) * 100).toFixed(3) + "%";
   const barra = (i) => `<a class="g-barra ${i.est}" style="left:${pos(i.ini)};width:calc(${(((i.fin - i.ini) / 1440) * 100).toFixed(3)}% - 2px)" href="${ytv(i.vid)}" target="_blank" rel="noopener" title="${esc(i.tit)}\n${hm2(i.ini)} a ${i.est === "vivo" ? "ahora" : hm2(i.fin)}${i.pico ? " · pico " + miles(i.pico) : i.est === "prog" ? " · programado" : ""}"><span>${i.est === "vivo" ? "● " : ""}${esc(i.tit)}</span></a>`;
