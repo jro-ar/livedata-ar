@@ -1045,3 +1045,13 @@ td .menc-can span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-
 .mv-pie{display:flex;align-items:center;gap:6px;padding:8px 9px 0;min-width:0}
 .mv-pie b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mv-num{padding:4px 9px 9px;font-size:13.5px;display:flex;align-items:center;gap:5px}
+.mv-encab{margin-bottom:12px}
+@media (max-width:899px){.mv-encab{display:none}}
+@media (min-width:900px){
+  .mv-wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:22px;align-items:start}
+  .mv-fijo{margin:0;padding:0;box-shadow:none;background:none;top:calc(var(--cab-total,0px) + 14px)}
+  .mv-lado{max-height:calc(100vh - var(--cab-total,0px) - 40px);overflow-y:auto;padding-right:4px}
+  .mv-lado .mv-tit{margin-top:0}
+  .mv-info b{font-size:18px}.mv-big{font-size:22px}
+}
+@media (min-width:1300px){.mv-wrap{grid-template-columns:minmax(0,1fr) 480px}}
