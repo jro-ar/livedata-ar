@@ -909,6 +909,7 @@ def cargar_politicos():
         out[p["n"]] = _rx(*[re.sub(r"[aá]", "[aá]", re.sub(r"[eé]", "[eé]", re.sub(r"[ií]", "[ií]", re.sub(r"[oó]", "[oó]", re.sub(r"[uú]", "[uú]", unicodedata.normalize("NFC", c)))))) for c in claves])
     return out, lista
 POLITICOS, POLITICOS_LISTA = cargar_politicos()
+_POL_INICIO = False
 
 def registrar_menciones(canales, activos, t):
     """Cuenta menciones de marcas y politicos en titulos (minutos de exposicion) y en el chat."""
@@ -1702,7 +1703,9 @@ def vuelta_completa(canales):
         elif faltan:
             actualizar_estadisticas(canales, hoy, solo=faltan[:40])
     except Exception: traceback.print_exc()
-    if not os.path.exists(os.path.join(DATOS, "politicos", "AR.json")):
+    global _POL_INICIO
+    if not _POL_INICIO:
+        _POL_INICIO = True
         try: seguir_politicos(canales)
         except Exception: traceback.print_exc()
     if time.time() - ctrl.get("deriv", 0) > 3600:
