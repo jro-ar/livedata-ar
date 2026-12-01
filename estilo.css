@@ -1055,3 +1055,48 @@ td .menc-can span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-
   .mv-info b{font-size:18px}.mv-big{font-size:22px}
 }
 @media (min-width:1300px){.mv-wrap{grid-template-columns:minmax(0,1fr) 480px}}
+
+/* ===================== ESTILO SIMPLE (Acciones + Clima de Apple) ===================== */
+:root{--marc-h:0px!important;--cinta-h:0px!important}
+#marcadores{display:none!important}
+.hero-num{background:linear-gradient(180deg,rgba(56,189,248,.10),rgba(56,189,248,0) 70%),var(--card);border:1px solid var(--borde);border-radius:22px;padding:20px 20px 10px;margin-top:6px}
+.hn-et{font-size:14px;color:var(--t2);font-weight:600}
+.hn-num{font-family:"Space Grotesk",sans-serif;font-size:clamp(48px,13vw,84px);font-weight:700;letter-spacing:-.04em;line-height:1.02;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.hn-frase{font-size:15px;font-weight:700;color:var(--t2)}.hn-frase.sube{color:var(--verde)}.hn-frase.baja{color:var(--vivo)}
+.l140{height:140px!important;margin-top:10px}
+.hn-mini{font-size:16px;color:var(--t2);margin:2px 0 14px}.hn-mini b{color:var(--t1);font-size:22px;font-family:"Space Grotesk",sans-serif}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (min-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--borde);border-radius:18px;padding:14px 15px;display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--t1);text-decoration:none}
+a.tile:active{transform:scale(.98)}
+.tl-et{font-size:12.5px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tl-v{font-size:24px;font-family:"Space Grotesk",sans-serif;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.tl-s{font-size:13px;color:var(--t2)}
+.lista-acc{background:var(--card);border:1px solid var(--borde);border-radius:18px;overflow:hidden}
+.facc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--borde);color:var(--t1);text-decoration:none;min-height:64px}
+.facc:last-child{border-bottom:0}.facc:active,.facc:hover{background:var(--hover)}
+.fa-n{width:22px;text-align:center;color:var(--t3);font-weight:700;font-size:14px;flex:none;font-variant-numeric:tabular-nums}
+.fa-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fa-t b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa-t small{font-size:13px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa-sp{width:64px;height:26px;flex:none}
+.fa-v{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;min-width:66px}
+.fa-v b{font-size:18px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.fa-v i{font-style:normal;font-size:12px;font-weight:800;padding:2px 7px;border-radius:7px;color:#fff;min-width:46px;text-align:center}
+.fa-v i.sube{background:#1f9d55}.fa-v i.baja{background:#d93848}
+@media (max-width:380px){.fa-sp{display:none}}
+.atajos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.atajos a{background:var(--card);border:1px solid var(--borde);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--t1);text-decoration:none;font-size:12.5px;font-weight:600;text-align:center}
+.atajos svg{width:24px;height:24px;stroke:var(--primary);fill:none;stroke-width:1.8}
+.nota-pie{font-size:13px;color:var(--t3);margin:14px 4px;line-height:1.5}.nota-pie a{color:var(--primary)}
+.mas-datos{background:var(--card);border:1px solid var(--borde);border-radius:18px;padding:4px 16px}
+.mas-datos>summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:700;font-size:15px;color:var(--primary);display:flex;align-items:center}
+.mas-datos>summary::after{content:"›";margin-left:auto;font-size:22px;transition:transform .2s}
+.mas-datos[open]>summary::after{transform:rotate(90deg)}
+.mas-datos[open]{padding-bottom:16px}
+#card-graf .zb,#card-graf .sw{display:none!important}
+.ficha-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media (max-width:700px){.ficha-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.sec-cab h2{font-size:20px}
+.chips-cat button{font-size:13.5px}
+.rk-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
