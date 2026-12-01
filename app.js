@@ -466,33 +466,6 @@ V.perfil = async () => {
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.__instalar = e; });
 
 /* ---------------- Tendencias */
-V.tendencias = async () => {
-  const p = S.pais;
-  const [a, can, rec, vt, diasIdx] = await Promise.all([D.ahora(), D.canales(), D.records(), cargar(`videos_top/${p}.json`, 30), D.dias()]);
-  if (!a || !can) return sinDatos();
-  const lives = a.lives.filter(enPais(p));
-  const hayHistoria = (diasIdx?.[p === "GL" ? "AR" : p] || []).length >= 3;
-  const t = a.t;
-  const ascenso = lives.map((l) => { const base = l.v1h != null ? l.v1h : t - l.ini <= 60 ? 0 : null; return base == null ? null : { l, g: l.viewers - base, pc: base ? pct(l.viewers, base) : null }; }).filter((x) => x && x.g > 0).sort((x, y) => y.g - x.g).slice(0, 12);
-  const mg = lives.filter((l) => l.mg2h > 0).sort((x, y) => y.mg2h - x.mg2h).slice(0, 12);
-  const recien = lives.filter((l) => t - l.ini <= 20).sort((x, y) => y.viewers - x.viewers).slice(0, 12);
-  const pcv = {}; lives.forEach((l) => (pcv[l.cid] = (pcv[l.cid] || 0) + l.viewers));
-  const maximo = Object.entries(pcv).map(([cid, n]) => ({ cid, n, r: Math.max(n, rec?.[cid] || n), f: n / Math.max(n, rec?.[cid] || n) })).filter((x) => hayHistoria && x.f >= 0.5 && x.r >= 100).sort((x, y) => y.f - x.f).slice(0, 12);
-  const carrusel = (titulo, sub, color, items) => `<div class="sec-cab"><h2><span class="pto" style="background:${color}"></span>${titulo}</h2><span class="muted">${sub}</span></div>
-    <div class="carrusel">${items.join("") || '<div class="card vacio" style="flex:1">Nada por ahora</div>'}</div>`;
-  const tarj = (href, ext, cid, arriba, grande, abajo, color) => `<a class="tarj-alza" style="--c:${color}" href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ""}><div class="s-top"><span class="live">LIVE</span><span>${arriba}</span></div>
-    <div class="m-fila">${av(can[cid], "av36")}<b class="m-nom">${nom(can[cid])}</b></div><div class="ta-num">${grande}</div><div class="s-tit" style="border:0;padding:0">${abajo}</div></a>`;
-  const vids = (lista, short) => lista.map((v) => `<a class="tarj-vid ${short ? "short" : ""}" href="${short ? "https://www.youtube.com/shorts/" + v.vid : ytv(v.vid)}" target="_blank" rel="noopener"><div class="th"><img src="${short ? `https://i.ytimg.com/vi/${v.vid}/oar2.jpg` : thumb(v.vid)}" onerror="this.onerror=null;this.src='${thumb(v.vid)}'" loading="lazy" alt=""><span class="dur">+${K(v.g7)}</span></div><div class="fc-txt"><div class="t">${esc(v.titulo)}</div><div class="c">${av(can[v.cid], "av18")} ${nom(can[v.cid])}</div></div></a>`);
-  $("#vista").innerHTML = `
-  <div class="hoy-cab"><div><div class="fecha">Lo que está creciendo ahora</div><h1>En alza</h1></div>${await selectorPais(true, true)}</div>
-  ${carrusel("Subiendo fuerte", "más espectadores en la última hora", "#2fd27a", ascenso.map((x) => tarj(`#/canal/${x.l.cid}`, false, x.l.cid, alAire(t - x.l.ini), "+" + K(x.g), x.pc != null ? `+${x.pc}% en una hora · ${K(x.l.viewers)} mirando` : `${K(x.l.viewers)} mirando`, "#2fd27a")))}
-  ${carrusel("Lluvia de me gusta", "más me gusta en las últimas 2 horas", "#f472b6", mg.map((l) => tarj(`#/canal/${l.cid}`, false, l.cid, alAire(t - l.ini), "+" + K(l.mg2h), `${K(l.viewers)} mirando`, "#f472b6")))}
-  ${carrusel("Recién arrancan", "empezaron hace menos de 20 minutos", "#38bdf8", recien.map((l) => tarj(ytv(l.vid), true, l.cid, `hace ${Math.max(1, t - l.ini)} min`, K(l.viewers), esc(l.titulo), "#38bdf8")))}
-  ${carrusel("Rozando su récord", hayHistoria ? "cerca de su máximo histórico" : "se calcula con 3 días de datos", "#fbbf24", maximo.map((x) => tarj(`#/canal/${x.cid}`, false, x.cid, `récord ${K(x.r)}`, Math.round(x.f * 100) + "%", `${K(x.n)} mirando ahora`, "#fbbf24")))}
-  ${carrusel("Videos que explotan", "más vistas en 7 días", "#a78bfa", vids((vt?.explotando || []).slice(0, 12), false))}
-  ${carrusel("Shorts virales", "más vistas en 7 días", "#fb923c", vids((vt?.shorts || []).slice(0, 12), true))}`;
-  alCambiarPais(ruta);
-};
 
 /* ---------------- Canales en vivo (pestañas: canales / transmisiones) */
 /* ---------------- Pizarra en vivo (varios vivos a la vez) */
@@ -738,40 +711,6 @@ V.contenido = async () => {
 };
 
 /* ---------------- Podios globales */
-V.podios = async (sel) => {
-  const p = S.pais;
-  const [po, can] = await Promise.all([cargar(`podios/${p}.json`, 30), D.canales()]);
-  if (!can) return sinDatos();
-  const TIPOS = [
-    ["pico_vivo7", "Vivo más visto", "Pico de espectadores en un vivo terminado · 7 días", (x) => K(x.v), true],
-    ["vivo_largo", "Vivo más largo", "Incluye los que siguen al aire", (x) => dur(x.dur), true],
-    ["vistas7", "Más vistas", "Vistas ganadas en YouTube · 7 días", (x) => "+" + K(x.v)],
-    ["vistas30", "Más vistas del mes", "Vistas ganadas en YouTube · 30 días", (x) => "+" + K(x.v)],
-    ["subs7", "Más suscriptores", "Suscriptores ganados · 7 días", (x) => "+" + K(x.v)],
-    ["subs30", "Suscriptores del mes", "Suscriptores ganados · 30 días", (x) => "+" + K(x.v)],
-    ["crec_mes", "Mayor crecimiento", "Vistas: este mes contra el anterior", (x) => "+" + x.pct + "%"],
-    ["salto", "Mayor salto en un día", "Vistas ganadas de un día al otro · 30 días", (x) => "+" + K(x.v)],
-    ["videos7", "Más videos subidos", "Videos nuevos · 7 días", (x) => miles(x.v)],
-    ["mas_vivos30", "Más vivos", "Transmisiones publicadas · 30 días", (x) => miles(x.v)],
-    ["short7", "Short más visto", "Vistas ganadas · 7 días", (x) => "+" + K(x.g7), true],
-  ];
-  const disp = TIPOS.filter((t) => (po?.[t[0]] || []).length);
-  sel = disp.find((t) => t[0] === sel) ? sel : disp[0]?.[0];
-  const T = TIPOS.find((t) => t[0] === sel);
-  const lista = (po?.[sel] || []).slice(0, 10);
-  const link = (x) => (T?.[4] ? (x.short ? `https://www.youtube.com/shorts/${x.vid}` : ytv(x.vid)) : `#/canal/${x.cid}`);
-  const tgt = T?.[4] ? ' target="_blank" rel="noopener"' : "";
-  const escalon = (x, pos) => x ? `<a class="esc e${pos}" href="${link(x)}"${tgt}>${av(can[x.cid], pos === 1 ? "av80" : "av56")}<b class="en">${nom(can[x.cid])}</b>${T[4] && x.titulo ? `<small>${esc(x.titulo)}</small>` : ""}<span class="ev">${T[3](x)}</span><div class="bloque-p">${pos}</div></a>` : "<div></div>";
-  $("#vista").innerHTML = `
-  <div class="hoy-cab"><div><div class="fecha">Salón de récords</div><h1>Récords</h1></div>${await selectorPais(false, true)}</div>
-  <div class="chips-cat">${disp.map((t) => `<button data-k="${t[0]}" class="${t[0] === sel ? "activo" : ""}">${t[1]}</button>`).join("")}</div>
-  ${T ? `<div class="sub mt" style="color:var(--t3)">${T[2]}</div>
-  <div class="podio-gr mt">${escalon(lista[1], 2)}${escalon(lista[0], 1)}${escalon(lista[2], 3)}</div>
-  <div class="card mt" style="padding:4px 14px">${lista.slice(3).map((x, i) => `<a class="fila-fuera" href="${link(x)}"${tgt}><span class="rk-pos">${i + 4}</span>${av(can[x.cid], "av36")}<span class="s-txt"><b>${nom(can[x.cid])}</b>${T[4] && x.titulo ? `<small>${esc(x.titulo)}</small>` : ""}</span><b style="margin-left:auto;font-family:var(--disp);font-size:18px">${T[3](x)}</b></a>`).join("")}</div>`
-  : '<div class="card vacio mt">Los récords se calculan con los días medidos. En unas horas aparecen.</div>'}`;
-  alCambiarPais(ruta);
-  $$(".chips-cat button").forEach((b) => (b.onclick = () => (location.hash = "#/podios/" + b.dataset.k)));
-};
 
 /* ---------------- Comparar canales */
 V.comparar = async (pre, pre2) => {
@@ -1192,42 +1131,6 @@ const URL_PUBLICA = "https://jro-ar.github.io/livedata-ar/";
 function percentil(arr, v) { if (!arr.length || v == null) return null; const menores = arr.filter((x) => x < v).length, iguales = arr.filter((x) => x === v).length; return ((menores + iguales / 2) / arr.length) * 100; }
 
 /* ---------------- Audiencia real: interacción por cada 1.000 espectadores */
-V.real = async () => {
-  const [a, can] = await Promise.all([D.ahora(), D.canales()]);
-  if (!a || !can) return sinDatos();
-  const base = a.lives.filter((l) => l.p === "AR" && l.viewers >= 1000).map((l) => {
-    const mgH = l.mg2h != null && l.mg2h_min ? (l.mg2h * 60) / l.mg2h_min : null;
-    return { l, c: can[l.cid], chatK: l.chat != null ? (l.chat / l.viewers) * 1000 : null, mgK: mgH != null ? (mgH / l.viewers) * 1000 : null };
-  });
-  const chats = base.map((x) => x.chatK).filter((x) => x != null), mgs = base.map((x) => x.mgK).filter((x) => x != null);
-  base.forEach((x) => {
-    const ps = [percentil(chats, x.chatK), percentil(mgs, x.mgK)].filter((p) => p != null);
-    x.score = ps.length ? Math.round(ps.reduce((s, p) => s + p, 0) / ps.length) : null;
-    x.nivel = x.score == null ? ["Sin datos", "gris"] : x.score >= 65 ? ["Muy alta", "verde"] : x.score >= 40 ? ["Normal", "azul"] : x.score >= 15 ? ["Baja", "amarillo"] : ["Muy baja", "rojo"];
-  });
-  const con = base.filter((x) => x.score != null).sort((p, q) => q.score - p.score);
-  const sinChat = !chats.length;
-  const tarjeta = (x) => `<a class="real-card" href="#/canal/${x.l.cid}"><div class="rc-top">${av(x.c, "av36")}<div class="s-txt"><b>${nom(x.c)}</b><small>${K(x.l.viewers)} mirando · ${esc(x.c?.cat || "")}</small></div><span class="nivel ${x.nivel[1]}">${x.nivel[0]}</span></div>
-    <div class="medidor"><i style="width:${x.score ?? 0}%"></i></div><div class="rc-nums"><span>💬 <b>${x.chatK != null ? x.chatK.toFixed(1).replace(".", ",") : "—"}</b> msj/min</span><span>❤️ <b>${x.mgK != null ? x.mgK.toFixed(1).replace(".", ",") : "—"}</b> MG/hora</span><span class="muted">cada 1.000 espectadores</span></div></a>`;
-  $("#vista").innerHTML = `
-  <div class="rk-cab"><div class="volanta">Exclusivo de RatingStream</div><h1>Audiencia real</h1>
-    <p>No alcanza con saber cuántos miran: importa cuántos participan. Medimos cuánto chatean y cuántos "me gusta" ponen por cada 1.000 espectadores, y lo comparamos con el resto de los vivos. Una interacción muy baja para el tamaño de la audiencia es una señal de alerta.</p></div>
-  ${sinChat ? '<div class="card" style="margin-bottom:14px">💬 La medición del chat se activa con la próxima tanda del recolector. Mientras tanto el índice usa solo los "me gusta".</div>' : ""}
-  <div class="grid-2">
-    <div><div class="sec-cab" style="margin-top:0"><h2>Más participación</h2></div>${con.slice(0, 5).map(tarjeta).join("") || '<div class="card vacio">Juntando datos…</div>'}</div>
-    <div><div class="sec-cab" style="margin-top:0"><h2>Menos participación</h2></div>${con.slice(-5).reverse().map(tarjeta).join("") || '<div class="card vacio">Juntando datos…</div>'}</div>
-  </div>
-  <div class="card mt"><div class="card-cab"><div><h3>Todos los vivos con más de 1.000 espectadores</h3><small>Ordená tocando cada columna</small></div></div>
-  ${tabla([
-    { t: "Canal", v: (x) => x.c?.nombre || "", h: (x) => `<a class="celda-canal" href="#/canal/${x.l.cid}">${av(x.c, "av28")}<span>${nom(x.c)}<small>${esc(x.c?.cat || "")}</small></span></a>` },
-    { t: "Mirando", n: 1, v: (x) => x.l.viewers, h: (x) => K(x.l.viewers) },
-    { t: "Chat c/1000", n: 1, v: (x) => x.chatK, h: (x) => (x.chatK != null ? x.chatK.toFixed(1).replace(".", ",") : "—") },
-    { t: "MG/h c/1000", n: 1, v: (x) => x.mgK, h: (x) => (x.mgK != null ? x.mgK.toFixed(1).replace(".", ",") : "—") },
-    { t: "Índice", n: 1, v: (x) => x.score, h: (x) => (x.score != null ? `<span class="nivel ${x.nivel[1]}">${x.score} · ${x.nivel[0]}</span>` : "—") },
-  ], base, { orden: 4 })}</div>
-  <div class="card mt metodo"><h3>Cómo se calcula</h3><p>Para cada vivo tomamos los mensajes por minuto del chat y los "me gusta" por hora, y los dividimos por la cantidad de espectadores. Después vemos en qué lugar queda contra todos los vivos argentinos con más de 1.000 espectadores (0 = el que menos participa, 100 = el que más). El índice es el promedio de las dos posiciones.</p>
-  <p><b>Importante:</b> un índice bajo no prueba que haya audiencia falsa. Hay formatos que chatean poco por naturaleza, como las señales de noticias de 24 horas o los vivos con el chat restringido. Es una señal para mirar con más atención, no una acusación.</p></div>`;
-};
 
 /* ---------------- Menciones: marcas y política */
 async function menciones(dias) {
@@ -1394,31 +1297,6 @@ V.duelo = async (c1, c2) => {
 };
 
 /* ---------------- Ganador de cada hora (como el rating de la tele) */
-V.franjas = async (fecha) => {
-  const [dias, can] = await Promise.all([D.dias(), D.canales()]);
-  const fs = ((dias || {}).AR || []).slice(-7).reverse();
-  fecha = fecha || fs[0] || hoyAR();
-  const s = await seriesDias("AR", [fecha], 0);
-  const horas = [];
-  for (let h = 0; h < 24; h++) {
-    const prom = {};
-    Object.entries(s.por).forEach(([cid, o]) => { const vs = Object.entries(o).filter(([t]) => new Date(+t * 60000 - 3 * 3600000).getUTCHours() === h).map(([, v]) => v); if (vs.length) prom[cid] = vs.reduce((p, q) => p + q, 0) / vs.length; });
-    const r = Object.entries(prom).filter(([cid]) => can[cid]).sort((x, y) => y[1] - x[1]);
-    if (r.length) horas.push({ h, g: r[0], s: r[1] });
-  }
-  const cuenta = {}; horas.forEach((x) => (cuenta[x.g[0]] = (cuenta[x.g[0]] || 0) + 1));
-  const tabla = Object.entries(cuenta).sort((x, y) => y[1] - x[1]);
-  $("#vista").innerHTML = `
-  <div class="rk-cab"><div class="volanta">Rating por franja</div><h1>Ganador de cada hora</h1><p>Como el rating de la tele: quién tuvo más espectadores promedio en cada hora del día.</p></div>
-  ${pestanasPer(fecha, fs.map((f) => [f, f === hoyAR() ? "Hoy" : DIA_TXT(f)]), "dia")}
-  <div class="grid-2 mt">
-    <div class="card"><div class="card-cab"><div><h3>Hora por hora</h3><small>Promedio de espectadores en esa hora</small></div></div>
-      ${horas.map((x) => `<a class="fila-hora" href="#/canal/${x.g[0]}"><span class="hh">${String(x.h).padStart(2, "0")}h</span>${av(can[x.g[0]], "av28")}<span class="nm">${nom(can[x.g[0]])}</span><b>${K(x.g[1])}</b>${x.s ? `<small class="muted">2° ${esc(can[x.s[0]]?.nombre || "")} ${K(x.s[1])}</small>` : ""}</a>`).join("") || '<div class="vacio">Sin datos para este día</div>'}</div>
-    <div class="card"><div class="card-cab"><div><h3>Horas ganadas</h3><small>Cuántas franjas ganó cada canal</small></div></div>
-      ${tabla.map(([cid, n]) => `<a class="fila-asc" href="#/canal/${cid}">${av(can[cid], "av28")}<span class="nm">${nom(can[cid])}</span><span class="g" style="color:var(--primary)">${n} h</span><div class="riel-mini"><i style="width:${(n / Math.max(1, horas.length)) * 100}%"></i></div></a>`).join("")}</div>
-  </div>`;
-  alPestana("dia", (k) => (location.hash = "#/franjas/" + k));
-};
 
 /* ---------------- Ranking de invitados */
 V.invitados = async (tipo) => {
@@ -1441,27 +1319,6 @@ V.invitados = async (tipo) => {
 };
 
 /* ---------------- Pronóstico de pico */
-V.pronostico = async () => {
-  const [pr, a, can] = await Promise.all([cargar("pronostico/AR.json", 60), D.ahora(), D.canales()]);
-  if (!pr || !a || !can) return sinDatos("El pronóstico se calcula una vez por hora con los días medidos.");
-  const hoy = hoyAR(), finde = (f) => [0, 6].includes(new Date(f + "T12:00:00-03:00").getDay()), hoyFinde = finde(hoy);
-  const med = (v) => { const o = v.slice().sort((x, y) => x - y); const m = Math.floor(o.length / 2); return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
-  const hhmm = (x) => `${String(Math.floor(x)).padStart(2, "0")}:${String(Math.round((x % 1) * 60 / 15) * 15 % 60).padStart(2, "0")}`;
-  const filas = Object.entries(pr).map(([cid, ds]) => {
-    const prev = ds.filter((d) => d[0] !== hoy), mismos = prev.filter((d) => finde(d[0]) === hoyFinde), base = mismos.length >= 2 ? mismos : prev;
-    if (base.length < 2) return null;
-    const hoyD = ds.find((d) => d[0] === hoy);
-    return { cid, est: Math.round(med(base.map((d) => d[1]))), hora: med(base.map((d) => d[2])), n: base.length, hoy: hoyD?.[1] || 0, ahora: a.por_canal?.[cid] || 0 };
-  }).filter(Boolean).filter((x) => can[x.cid]).sort((x, y) => y.est - x.est).slice(0, 40);
-  const hAhora = new Date(Date.now() - 3 * 3600000).getUTCHours() + new Date().getUTCMinutes() / 60;
-  $("#vista").innerHTML = `
-  <div class="rk-cab"><div class="volanta">Exclusivo de RatingStream</div><h1>Pronóstico de pico</h1><p>Según cómo le fue los días anteriores${hoyFinde ? " (fines de semana)" : " (días de semana)"}, cuánta gente esperamos que tenga hoy cada canal en su mejor momento y a qué hora.</p></div>
-  <div class="grid-score">${filas.map((x) => { const pct = Math.min(100, Math.round((Math.max(x.hoy, x.ahora) / x.est) * 100)); const ya = Math.max(x.hoy, x.ahora);
-    return `<a class="score" href="#/canal/${x.cid}"><div class="s-top"><span>Pico esperado ~${hhmm(x.hora)} h</span><span class="s-pos">${x.n} días de base</span></div>
-    <div class="s-fila">${av(can[x.cid], "av44")}<div class="s-txt"><b>${nom(can[x.cid])}</b><small>${x.ahora ? `${K(x.ahora)} mirando ahora` : "fuera del aire"}</small></div><div class="s-num">${K(x.est)}<span class="pill ${ya >= x.est ? "sube" : ""}">${ya >= x.est ? "¡superado!" : pct + "%"}</span></div></div>
-    <div class="medidor" style="margin-top:0"><i style="width:${pct}%"></i></div><div class="s-tit">Hoy lleva un máximo de ${miles(ya)} · ${hAhora < x.hora ? "todavía no llegó su horario fuerte" : "ya pasó su horario fuerte"}</div></a>`; }).join("") || '<div class="card vacio">Hacen falta al menos 2 días medidos por canal.</div>'}</div>
-  <div class="card mt metodo"><h3>Cómo se calcula</h3><p>Para cada canal tomamos el pico de cada día de las últimas 3 semanas (separando días de semana y fines de semana) y usamos el valor del medio, que no se deja engañar por un día excepcional. Con más días medidos, el pronóstico se afina.</p></div>`;
-};
 
 /* las pantallas se dibujan de a una: si navegás rápido, siempre queda la última que pediste */
 let colaRuta = Promise.resolve();
@@ -1682,6 +1539,113 @@ V.momentos = async () => {
   $("#vista").innerHTML = `${cabSimple("Cuando un vivo suma mucha gente de golpe", "Momentos de pico", "Tocá uno para ver el video justo en ese minuto")}
   <div class="lista-acc">${lista.slice(0, 60).map((m) => filaAcc(can[m.cid], null, "+" + K(m.a - m.de), null, null, `${fechaHora(m.t)} · ${esc(m.titulo || "")}`, link(m)).replace('<a class="facc"', '<a class="facc" target="_blank" rel="noopener"')).join("") || '<div class="vacio">Todavía no hubo saltos grandes de audiencia.</div>'}</div>
   <div class="nota-pie">Aparece acá cuando un vivo sube más de un 30% (y al menos 2.500 personas) en pocos minutos.</div>`;
+};
+
+V.tendencias = async (k) => {
+  const p = S.pais;
+  const [a, can, rec, diasIdx] = await Promise.all([D.ahora(), D.canales(), D.records(), D.dias()]);
+  if (!a || !can) return sinDatos();
+  const lives = a.lives.filter(enPais(p)).filter((l) => can[l.cid]);
+  const hayHistoria = (diasIdx?.[p === "GL" ? "AR" : p] || []).length >= 3;
+  const t = a.t; k = k || "sube";
+  const pcv = {}, p1 = {}; lives.forEach((l) => { pcv[l.cid] = (pcv[l.cid] || 0) + l.viewers; p1[l.cid] = (p1[l.cid] || 0) + (l.v1h ?? 0); });
+  let filas = [];
+  if (k === "sube") filas = Object.keys(pcv).filter((c) => p1[c] > 0 && pcv[c] > p1[c]).sort((x, y) => (pcv[y] - p1[y]) - (pcv[x] - p1[x])).slice(0, 25)
+    .map((c, i) => filaAcc(can[c], i + 1, "+" + K(pcv[c] - p1[c]), pctDe(pcv[c], p1[c]), null, `${K(pcv[c])} mirando ahora`));
+  if (k === "nuevos") filas = lives.filter((l) => t - l.ini <= 30).sort((x, y) => y.viewers - x.viewers).slice(0, 25)
+    .map((l, i) => filaAcc(can[l.cid], i + 1, K(l.viewers), null, null, `empezó hace ${Math.max(1, t - l.ini)} min · ${esc(l.titulo)}`));
+  if (k === "record") filas = hayHistoria ? Object.keys(pcv).map((c) => ({ c, r: Math.max(pcv[c], rec?.[c] || pcv[c]) })).filter((x) => x.r >= 300 && pcv[x.c] / x.r >= 0.5).sort((x, y) => pcv[y.c] / y.r - pcv[x.c] / x.r).slice(0, 25)
+    .map((x, i) => filaAcc(can[x.c], i + 1, Math.round((pcv[x.c] / x.r) * 100) + "%", null, null, `${K(pcv[x.c])} mirando · su récord es ${K(x.r)}`)) : [];
+  const txt = { sube: "Los que más gente sumaron en la última hora", nuevos: "Vivos que empezaron hace menos de media hora", record: "Qué tan cerca están de su récord histórico" }[k];
+  $("#vista").innerHTML = `${cabSimple("Lo que está creciendo ahora", "En alza", txt, await selectorPais(true, true))}
+  ${pestanasPer(k, [["sube", "Subiendo"], ["nuevos", "Recién empiezan"], ["record", "Cerca del récord"]], "ten")}
+  <div class="lista-acc mt">${filas.join("") || '<div class="vacio">Nada por ahora</div>'}</div>`;
+  alCambiarPais(ruta);
+  alPestana("ten", (x) => (location.hash = "#/tendencias/" + x));
+};
+
+V.podios = async (sel) => {
+  const p = S.pais;
+  const [po, can] = await Promise.all([cargar(`podios/${p}.json`, 30), D.canales()]);
+  if (!can) return sinDatos();
+  const TIPOS = [
+    ["pico_vivo7", "Vivo más visto", "El vivo con más gente a la vez en los últimos 7 días", (x) => K(x.v), true],
+    ["vivo_largo", "Vivo más largo", "Las transmisiones más largas", (x) => dur(x.dur), true],
+    ["vistas7", "Más vistas", "Vistas nuevas en YouTube en 7 días", (x) => "+" + K(x.v)],
+    ["subs7", "Más suscriptores", "Suscriptores nuevos en 7 días", (x) => "+" + K(x.v)],
+    ["crec_mes", "Mayor crecimiento", "Cuánto crecieron sus vistas este mes contra el anterior", (x) => "+" + x.pct + "%"],
+    ["salto", "Mayor salto en un día", "Más vistas ganadas de un día para el otro", (x) => "+" + K(x.v)],
+    ["short7", "Short más visto", "El short con más vistas en 7 días", (x) => "+" + K(x.g7), true],
+  ];
+  const disp = TIPOS.filter((t) => (po?.[t[0]] || []).length);
+  sel = disp.find((t) => t[0] === sel) ? sel : disp[0]?.[0];
+  const T = TIPOS.find((t) => t[0] === sel);
+  const lista = (po?.[sel] || []).filter((x) => can[x.cid]).slice(0, 15);
+  const link = (x) => (T?.[4] ? (x.short ? `https://www.youtube.com/shorts/${x.vid}` : ytv(x.vid)) : `#/canal/${x.cid}`);
+  $("#vista").innerHTML = `${cabSimple("Salón de récords", "Récords", T ? T[2] : "", await selectorPais(false, true))}
+  <div class="chips-cat">${disp.map((t) => `<button data-k="${t[0]}" class="${t[0] === sel ? "activo" : ""}">${t[1]}</button>`).join("")}</div>
+  <div class="lista-acc mt">${T ? lista.map((x, i) => { const f = filaAcc(can[x.cid], i + 1, T[3](x), null, null, T[4] && x.titulo ? esc(x.titulo) : esc(can[x.cid].cat || ""), link(x)); return T[4] ? f.replace('<a class="facc"', '<a class="facc" target="_blank" rel="noopener"') : f; }).join("") : '<div class="vacio">Los récords se calculan con los días medidos. En unas horas aparecen.</div>'}</div>`;
+  alCambiarPais(ruta);
+  $$(".chips-cat button").forEach((b) => (b.onclick = () => (location.hash = "#/podios/" + b.dataset.k)));
+};
+
+V.real = async (k) => {
+  const [a, can] = await Promise.all([D.ahora(), D.canales()]);
+  if (!a || !can) return sinDatos();
+  k = k || "mas";
+  const base = a.lives.filter((l) => l.p === "AR" && l.viewers >= 1000 && can[l.cid]).map((l) => {
+    const mgH = l.mg2h != null && l.mg2h_min ? (l.mg2h * 60) / l.mg2h_min : null;
+    return { l, chatK: l.chat != null ? (l.chat / l.viewers) * 1000 : null, mgK: mgH != null ? (mgH / l.viewers) * 1000 : null };
+  });
+  const chats = base.map((x) => x.chatK).filter((x) => x != null), mgs = base.map((x) => x.mgK).filter((x) => x != null);
+  base.forEach((x) => { const ps = [percentil(chats, x.chatK), percentil(mgs, x.mgK)].filter((q) => q != null); x.score = ps.length ? Math.round(ps.reduce((s, q) => s + q, 0) / ps.length) : null; });
+  const con = base.filter((x) => x.score != null).sort((p, q) => (k === "mas" ? q.score - p.score : p.score - q.score));
+  const nivel = (s) => (s >= 65 ? "Muy alta" : s >= 40 ? "Normal" : s >= 15 ? "Baja" : "Muy baja");
+  $("#vista").innerHTML = `${cabSimple("Vivos con más de 1.000 personas", "Audiencia real", "¿Cuánta gente participa (chatea y pone me gusta) además de mirar?")}
+  ${pestanasPer(k, [["mas", "Más participan"], ["menos", "Menos participan"]], "rl")}
+  <div class="lista-acc mt">${con.slice(0, 30).map((x, i) => filaAcc(can[x.l.cid], i + 1, nivel(x.score), null, null, `${K(x.l.viewers)} mirando · ${x.chatK != null ? x.chatK.toFixed(1).replace(".", ",") + " mensajes por minuto c/1.000" : "sin chat"}`)).join("") || '<div class="vacio">Juntando datos…</div>'}</div>
+  <div class="nota-pie">Comparamos los mensajes del chat y los "me gusta" de cada vivo contra el resto. Que participe poca gente no prueba que la audiencia sea falsa: las señales de noticias 24 horas, por ejemplo, chatean poco.</div>`;
+  alPestana("rl", (x) => (location.hash = "#/real/" + x));
+};
+
+V.pronostico = async () => {
+  const [pr, a, can] = await Promise.all([cargar("pronostico/AR.json", 60), D.ahora(), D.canales()]);
+  if (!pr || !a || !can) return sinDatos("El pronóstico se calcula una vez por hora con los días medidos.");
+  const hoy = hoyAR(), finde = (f) => [0, 6].includes(new Date(f + "T12:00:00-03:00").getDay()), hoyFinde = finde(hoy);
+  const med = (v) => { const o = v.slice().sort((x, y) => x - y); const m = Math.floor(o.length / 2); return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
+  const hhmm = (x) => `${String(Math.floor(x)).padStart(2, "0")}:${String(Math.round((x % 1) * 60 / 15) * 15 % 60).padStart(2, "0")}`;
+  const filas = Object.entries(pr).map(([cid, ds]) => {
+    const prev = ds.filter((d) => d[0] !== hoy), mismos = prev.filter((d) => finde(d[0]) === hoyFinde), base = mismos.length >= 2 ? mismos : prev;
+    if (base.length < 2) return null;
+    const hoyD = ds.find((d) => d[0] === hoy);
+    return { cid, est: Math.round(med(base.map((d) => d[1]))), hora: med(base.map((d) => d[2])), hoy: Math.max(hoyD?.[1] || 0, a.por_canal?.[cid] || 0) };
+  }).filter(Boolean).filter((x) => can[x.cid]).sort((x, y) => y.est - x.est).slice(0, 40);
+  $("#vista").innerHTML = `${cabSimple("Según cómo le fue los días anteriores", "Pronóstico de hoy", "Cuánta gente esperamos que tenga cada canal en su mejor momento")}
+  <div class="lista-acc">${filas.map((x, i) => filaAcc(can[x.cid], i + 1, K(x.est), null, null, `a las ${hhmm(x.hora)} · ${x.hoy >= x.est ? '<span class="verde">¡ya lo superó!</span>' : "hoy lleva " + K(x.hoy)}`)).join("") || '<div class="vacio">Hacen falta al menos 2 días medidos por canal.</div>'}</div>`;
+};
+
+V.franjas = async (fecha, k) => {
+  const [dias, can] = await Promise.all([D.dias(), D.canales()]);
+  const fs = ((dias || {}).AR || []).slice(-7).reverse();
+  fecha = fecha || fs[0] || hoyAR(); k = k || "hora";
+  const s = await seriesDias("AR", [fecha], 0);
+  const horas = [];
+  for (let h = 0; h < 24; h++) {
+    const prom = {};
+    Object.entries(s.por).forEach(([cid, o]) => { const vs = Object.entries(o).filter(([t]) => new Date(+t * 60000 - 3 * 3600000).getUTCHours() === h).map(([, v]) => v); if (vs.length) prom[cid] = vs.reduce((p, q) => p + q, 0) / vs.length; });
+    const r = Object.entries(prom).filter(([cid]) => can[cid]).sort((x, y) => y[1] - x[1]);
+    if (r.length) horas.push({ h, g: r[0] });
+  }
+  const cuenta = {}; horas.forEach((x) => (cuenta[x.g[0]] = (cuenta[x.g[0]] || 0) + 1));
+  const lista = k === "hora"
+    ? horas.map((x) => filaAcc(can[x.g[0]], String(x.h).padStart(2, "0") + "h", K(x.g[1]), null, null, "promedio en esa hora"))
+    : Object.entries(cuenta).sort((x, y) => y[1] - x[1]).map(([cid, n], i) => filaAcc(can[cid], i + 1, n + (n === 1 ? " hora" : " horas"), null, null, "horas en las que fue el más visto"));
+  $("#vista").innerHTML = `${cabSimple("Como el rating de la tele", "Ganador de cada hora", "Quién tuvo más gente en cada hora del día")}
+  ${pestanasPer(fecha, fs.map((f) => [f, DIA_TXT(f)]), "dia")}
+  <div class="mt">${pestanasPer(k, [["hora", "Hora por hora"], ["total", "Quién ganó más horas"]], "fk")}</div>
+  <div class="lista-acc mt">${lista.join("") || '<div class="vacio">Sin datos para ese día</div>'}</div>`;
+  alPestana("dia", (x) => (location.hash = `#/franjas/${x}/${k}`));
+  alPestana("fk", (x) => (location.hash = `#/franjas/${fecha}/${x}`));
 };
 
 /* ============================================================ GRILLA, COMPARADOR, PEDIDOS, METODO */

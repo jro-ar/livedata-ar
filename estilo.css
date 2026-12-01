@@ -1104,3 +1104,7 @@ a.tile:active{transform:scale(.98)}
 .rp{display:grid;grid-template-columns:130px 1fr 42px;align-items:center;gap:10px;font-size:13.5px;color:var(--t2)}
 .rp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp b{text-align:right;color:var(--t1)}
 .rp .riel{height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.rp .riel i{display:block;height:100%;background:var(--primary);border-radius:5px}
+.pestanas{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pestanas::-webkit-scrollbar{display:none}.pestanas button{white-space:nowrap;flex:none}
+.fa-n{width:auto;min-width:22px}
+.chips-cat{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.chips-cat::-webkit-scrollbar{display:none}.chips-cat button{flex:none;white-space:nowrap}
