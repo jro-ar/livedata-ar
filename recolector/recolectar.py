@@ -1766,7 +1766,11 @@ def prueba_proximos():
         except Exception as e: out[cid] = str(e)
     with open("diag.json", "w") as f: json.dump(out, f, ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_pedido():
+    req = urllib.request.Request(f"{NTFY}/{TOPICO_PEDIDOS}", data="https://www.youtube.com/@resumidoinfo".encode(), method="POST")
+    with open("diag.json", "w") as f: json.dump({"r": urllib.request.urlopen(req, timeout=15).read().decode()[:300]}, f)
+
+MODOS_PRUEBA = {"pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
