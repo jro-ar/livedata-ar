@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "41 10 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["recolector/paginas.py", ".github/workflows/paginas.yml"]
 permissions:
   contents: write
 concurrency:
