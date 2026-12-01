@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app.js", "estilo.css", "index.html", "recolector/recolectar.py", "recolector/auditar.py", "recolector/humo.py"]
+    paths: ["app.js", "estilo.css", "index.html", "recolector/recolectar.py", "recolector/auditar.py", "recolector/humo.py", ".github/workflows/auditoria.yml"]
 permissions:
   contents: write
 concurrency:
