@@ -550,29 +550,22 @@ let finLimite = 60;
 function varCelda(n) { return n == null ? '<span class="muted">—</span>' : `<span class="delta ${n > 0 ? "sube" : n < 0 ? "baja" : "muted"}">${n > 0 ? "+" : ""}${miles(n)}</span>`; }
 async function informe(campo, titulo, icono) {
   const p = S.pais;
-  const per = +(sessionStorage.getItem("vz_iper") || 7), cat = sessionStorage.getItem("vz_icat") || "";
+  const per = +(sessionStorage.getItem("vz_iper") || 7);
   const [can, s0, sA, sB] = await Promise.all([D.canales(), statsEn(0), statsEn(per), statsEn(per * 2)]);
   if (!can || !s0.fecha) return sinDatos("Las estadísticas de los canales se actualizan cada 6 horas.");
   const v = (s, cid) => s.datos?.[cid]?.[campo];
-  const filas = Object.values(can).filter((c) => (p === "GL" || c.pais === p) && (!cat || c.cat === cat)).map((c) => {
+  const filas = Object.values(can).filter((c) => p === "GL" || c.pais === p).map((c) => {
     const g = sA.fecha !== s0.fecha && v(s0, c.id) != null && v(sA, c.id) != null ? v(s0, c.id) - v(sA, c.id) : null;
     const gp = sB.fecha !== sA.fecha && v(sA, c.id) != null && v(sB, c.id) != null ? v(sA, c.id) - v(sB, c.id) : null;
     return { c, g, var: g != null && gp ? Math.round(((g - gp) * 100) / Math.abs(gp)) : null };
-  }).filter((f) => f.g != null);
-  const todasCats = [...new Set(Object.values(can).map((c) => c.cat))].sort();
-  $("#vista").innerHTML = `<div class="cab"><h1>${ic(icono)} ${titulo}</h1></div>
-  <div class="filtros"><span class="etq">País:</span>${await selectorPais(false, true)}<span class="etq">Categoría:</span><span class="select"><select id="i-cat"><option value="">Todas</option>${todasCats.map((x) => `<option ${x === cat ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></span>
-  <span class="etq">Período:</span><span class="select"><select id="i-per">${[7, 14, 30, 60, 90].map((d) => `<option value="${d}" ${d === per ? "selected" : ""}>Últimos ${d} días</option>`).join("")}</select></span></div>
-  ${filas.length ? "" : `<div class="tarjeta vacio" style="margin-bottom:14px">Para este período todavía no hay historial suficiente (los datos empezaron el ${(await D.statsIdx())?.[0] || "—"}). Se completa solo con los días.</div>`}
-  <div class="tarjeta" style="padding:6px 8px">${tabla([
-    { t: "#", h: (f, i) => `<span class="muted">${i + 1}</span>` },
-    { t: "Canal", v: (f) => f.c.nombre, h: (f) => `<a class="celda-canal" href="#/canal/${f.c.id}">${av(f.c, "av28")}<div style="min-width:0"><span style="display:block">${nom(f.c)}</span><span class="sub" style="font-weight:400">${esc(f.c.cat)}</span></div></a>` },
-    { t: "Total", n: 1, v: (f) => f.g, h: (f) => `<b>${campo === "videos" ? miles(f.g) : K(f.g)}</b>` },
-    { t: "Variación", n: 1, v: (f) => f.var, h: (f) => (f.var == null ? '<span class="muted">—</span>' : `<span class="delta ${f.var >= 0 ? "sube" : "baja"}" title="Comparado con los ${per} días anteriores">${f.var >= 0 ? "+" : ""}${f.var}% ℹ</span>`) },
-  ], filas, { orden: 2, limite: 300 })}</div>`;
+  }).filter((f) => f.g != null && f.g > 0).sort((a, b) => b.g - a.g);
+  const que = { vistas: "vistas nuevas", subs: "suscriptores nuevos", videos: "videos subidos" }[campo];
+  $("#vista").innerHTML = `${cabSimple("Fuera del vivo", titulo, `Los canales con más ${que} en los últimos ${per} días`, await selectorPais(false, true))}
+  ${pestanasPer(String(per), [["7", "7 días"], ["30", "30 días"], ["90", "90 días"]], "iper")}
+  <div class="lista-acc mt">${filas.slice(0, 80).map((f, i) => filaAcc(f.c, i + 1, "+" + (campo === "videos" ? miles(f.g) : K(f.g)), f.var, null, esc(f.c.cat || ""))).join("") || '<div class="vacio">Todavía no hay historial suficiente para este período. Se completa solo con los días.</div>'}</div>
+  <div class="nota-pie">El % compara con los ${per} días anteriores.</div>`;
   alCambiarPais(ruta);
-  $("#i-cat").onchange = (e) => { sessionStorage.setItem("vz_icat", e.target.value); ruta(); };
-  $("#i-per").onchange = (e) => { sessionStorage.setItem("vz_iper", e.target.value); ruta(); };
+  alPestana("iper", (k) => { sessionStorage.setItem("vz_iper", k); ruta(); });
 }
 V.vistas = () => informe("vistas", "Vistas ganadas", "eye");
 V.suscriptores = () => informe("subs", "Suscriptores ganados", "userplus");
@@ -591,14 +584,15 @@ V.contenido = async () => {
   let tipo = sessionStorage.getItem("vz_ctipo") || "v", orden = sessionStorage.getItem("vz_cord") || "rec";
   const ORD = [["rec", "Más recientes"], ["d7", "Más vistos (7 días)"], ["d30", "Más vistos (30 días)"], ["d90", "Más vistos (90 días)"]];
   $("#vista").innerHTML = `<div class="hoy-cab"><div><div class="fecha">Fuera del vivo · <span id="cuenta"></span></div><h1>Videos y shorts</h1></div></div>
-  <div class="filtros"><div class="pestanas" id="tipo"><button data-v="v">Videos</button><button data-v="s">Shorts</button></div>
+  <div class="rk-filtros"><div class="pestanas" id="tipo"><button data-v="v">Videos</button><button data-v="s">Shorts</button></div>
   <span class="select"><select id="c-pais"><option value="GL">Todos los países</option>${Object.entries(ps || {}).map(([k, v]) => `<option value="${k}" ${k === p ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></span>
   <span class="select"><select id="c-ord">${ORD.map(([k, t]) => `<option value="${k}" ${k === orden ? "selected" : ""}>${t}</option>`).join("")}</select></span></div><div id="cont"></div>`;
   const pintar = () => {
     $$("#tipo button").forEach((b) => b.classList.toggle("activo", b.dataset.v === tipo));
     const lista = (vt?.[orden] || []).filter((x) => (tipo === "s") === !!x.short && can[x.cid]);
     $("#cuenta").textContent = `${lista.length} ${tipo === "s" ? "shorts" : "videos"}`;
-    $("#cont").innerHTML = lista.length ? `<div class="${tipo === "s" ? "grid-shorts" : "grid-videos"}">${lista.map((x) => tarjetaVideo(x, can)).join("")}</div>` : '<div class="tarjeta vacio">No se encontró contenido con los filtros seleccionados.</div>';
+    const val = (x) => K(x.vistas ?? 0);
+    $("#cont").innerHTML = lista.length ? `<div class="lista-acc">${lista.slice(0, 60).map((x, i) => `<a class="facc" href="${x.short ? "https://www.youtube.com/shorts/" + x.vid : ytv(x.vid)}" target="_blank" rel="noopener"><span class="fa-n">${i + 1}</span><img class="fa-th" src="${thumb(x.vid)}" loading="lazy" alt=""><span class="fa-t"><b>${esc(x.titulo || "")}</b><small>${nom(can[x.cid])}${x.publicado ? " · " + haceTxt(Math.floor((Date.now() - Date.parse(x.publicado)) / 60000)) : ""}</small></span><span class="fa-v"><b>${val(x)}</b></span></a>`).join("")}</div>` : '<div class="vacio">No se encontró contenido con los filtros seleccionados.</div>';
   };
   $("#tipo").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tipo = b.dataset.v; sessionStorage.setItem("vz_ctipo", tipo); pintar(); };
   $("#c-ord").onchange = (e) => { orden = e.target.value; sessionStorage.setItem("vz_cord", orden); pintar(); };
@@ -1039,26 +1033,26 @@ V.nota = async (cual) => {
   const [u, d2, d3] = porPico;
   const nombre = (x) => can[x?.cid]?.nombre || "—";
   const totHv = P.canales.reduce((s, x) => s + x.hv, 0);
-  const fechaTxt = P.hasta ? new Date(P.hasta + "T12:00:00-03:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) : "";
+  const fechaTxt = (P.hasta || cual !== "ayer") ? new Date((P.hasta || hoyAR()) + "T12:00:00-03:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) : "";
   const momD = (mom || []).filter((m) => m.p === "AR" && fechaHora(m.t).startsWith(P.hasta ? P.hasta.split("-").reverse().slice(0, 2).join("/") : "--")).sort((x, y) => y.a - y.de - (x.a - x.de))[0];
   const progs = (pr?.d7 || []).filter((x) => x.min / x.emisiones <= 720).slice(0, 3);
   const titulo = u ? `${nombre(u)} fue el streaming más visto ${cual === "ayer" ? "de ayer" : "de hoy"}: tocó ${miles(u.pico)} espectadores en vivo` : "Ranking del streaming";
   const parrafos = u ? [
-    `${fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1)}. ${nombre(u)} lideró la audiencia del streaming argentino en YouTube con un pico de ${miles(u.pico)} personas mirando al mismo tiempo y un promedio de ${miles(u.prom)} espectadores mientras estuvo al aire.`,
+    `${fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1)}. ${nombre(u)} lideró la audiencia del streaming argentino en YouTube con un pico de ${miles(u.pico)} personas mirando al mismo tiempo${u.hv ? ` y un promedio de ${miles(u.prom)} espectadores mientras estuvo al aire` : ""}.`,
     d2 && d3 ? `Lo siguieron ${nombre(d2)}, con un pico de ${miles(d2.pico)}, y ${nombre(d3)}, con ${miles(d3.pico)}.` : "",
-    `En total, los ${P.canales.length} canales medidos sumaron ${miles(totHv)} horas vistas${cual === "hoy" ? " en lo que va del día" : ""}.`,
+    totHv ? `En total, los ${P.canales.length} canales medidos sumaron ${miles(totHv)} horas vistas${cual === "hoy" ? " en lo que va del día" : ""}.` : "",
     momD ? `El momento de mayor crecimiento fue en ${nombre(momD)}: pasó de ${miles(momD.de)} a ${miles(momD.a)} espectadores en pocos minutos durante «${momD.titulo}».` : "",
     progs.length ? `En la semana, los programas con más horas vistas son ${progs.map((x) => `${nomProg(x)} (${nombre(x)})`).join(", ").replace(/, ([^,]*)$/, " y $1")}.` : "",
     "Fuente: RatingStream, con datos públicos de YouTube medidos cada 2 a 10 minutos.",
   ].filter(Boolean) : [];
   const top5 = porPico.slice(0, 5);
-  const texto = [titulo, "", ...parrafos, "", "Top 5 por pico de espectadores:", ...top5.map((x, i) => `${i + 1}. ${nombre(x)}: ${miles(x.pico)} (promedio ${miles(x.prom)})`)].join("\n");
+  const texto = [titulo, "", ...parrafos, "", "Top 5 por pico de espectadores:", ...top5.map((x, i) => `${i + 1}. ${nombre(x)}: ${miles(x.pico)}${x.hv ? ` (promedio ${miles(x.prom)})` : ""}`)].join("\n");
   $("#vista").innerHTML = `
   <div class="rk-cab"><div class="volanta">Para medios</div><h1>Nota del día</h1><p>Una nota lista para publicar en tu sitio con los números del streaming. Se arma sola con los datos medidos; copiala, retocala si querés y publicala.</p></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${pestanasPer(cual, [["hoy", "Hoy (hasta ahora)"], ["ayer", "Ayer (completo)"]], "per")}
     <button class="btn" id="n-copiar" style="margin-left:auto">📋 Copiar nota</button><a class="btn gris" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">WhatsApp</a></div>
   <article class="card mt nota-dia"><h2>${esc(titulo)}</h2>${parrafos.map((p) => `<p>${esc(p)}</p>`).join("")}
-    ${top5.length ? `<h3>Top 5 por pico de espectadores</h3><ol>${top5.map((x) => `<li><b>${nom(can[x.cid])}</b>: ${miles(x.pico)} <span class="muted">(promedio ${miles(x.prom)})</span></li>`).join("")}</ol>` : ""}</article>`;
+    ${top5.length ? `<h3>Top 5 por pico de espectadores</h3><ol>${top5.map((x) => `<li><b>${nom(can[x.cid])}</b>: ${miles(x.pico)}${x.hv ? ` <span class="muted">(promedio ${miles(x.prom)})</span>` : ""}</li>`).join("")}</ol>` : ""}</article>`;
   alPestana("per", (k) => (location.hash = "#/nota/" + k));
   $("#n-copiar").onclick = async () => { try { await navigator.clipboard.writeText(texto); aviso("Nota copiada"); } catch { aviso("No se pudo copiar"); } };
 };
@@ -1615,7 +1609,7 @@ V.grilla = async (fecha) => {
       f.pico = Math.max(f.pico, s.pico); });
   }
   for (const p of prox?.lista || []) {
-    if (!can[p.cid] || p.t < t0 || p.t >= t1 || porVid[p.vid]) continue;
+    if (!can[p.cid] || p.t < t0 || p.t >= t1 || porVid[p.vid] || (fecha === hoy && p.t < ahora - 30)) continue;
     const f = (filas[p.cid] ||= { cid: p.cid, pico: 0, items: [] });
     f.items.push({ vid: p.vid, tit: p.titulo || "", ini: p.t, fin: Math.min(p.t + 120, t1), pico: 0, est: "prog" });
   }
