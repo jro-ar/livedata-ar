@@ -31,6 +31,8 @@ RECIENTE_HORAS = 12
 NTFY = "https://ntfy.sh"
 TOPICO_CFG = "vivosar-cfg-904bb5d3cd2b"      # la app publica aca la lista de favoritos y que avisos quiere
 TOPICO_ALERTAS = "vivosar-377c0f4512c7"      # el celular de Jorge (app ntfy) escucha este tema
+TOPICO_USUARIOS = "ratingstream-u-7f3a91c2e5"  # cada celular publica aca sus favoritos y alertas a medida (con su propio tema de avisos)
+TOPICO_RESUMEN = "ratingstream-resumen"        # tema publico: cualquiera se suscribe y recibe el resumen de la manana y el informe semanal
 MAX_CANALES_PAIS = 45   # canales seguidos por pais (fuera de Argentina)
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 CLIENTE = {"clientName": "WEB", "clientVersion": "2.20251120.01.00", "hl": "en", "gl": "AR", "timeZone": "America/Argentina/Buenos_Aires"}
@@ -1097,19 +1099,39 @@ def leer_config_alertas():
         pass
     return cfg or {}
 
-def publicar_alerta(titulo, cuerpo, url, etiqueta):
+def publicar_alerta(titulo, cuerpo, url, etiqueta, topico=TOPICO_ALERTAS):
     try:
-        datos = json.dumps({"topic": TOPICO_ALERTAS, "title": titulo, "message": cuerpo, "click": url}).encode("utf-8")
+        datos = json.dumps({"topic": topico, "title": titulo, "message": cuerpo, "click": url}).encode("utf-8")
         req = urllib.request.Request(NTFY, data=datos, method="POST", headers={"Content-Type": "application/json"})
         urllib.request.urlopen(req, timeout=15).read()
     except Exception as e:
         log("no se pudo avisar:", e)
 
+def leer_usuarios():
+    """Configuraciones de cada celular (favoritos, tipos de aviso y alertas a medida). ntfy guarda los mensajes 12 horas:
+    por eso se acumulan aca."""
+    us = leer("usuarios.json", {})
+    ult = max([u.get("_t", 0) for u in us.values()] or [0])
+    try:
+        txt = http(f"{NTFY}/{TOPICO_USUARIOS}/json?poll=1&since={ult + 1 if ult else 'all'}", intentos=2, timeout=15)
+        for linea in txt.splitlines():
+            try:
+                m = json.loads(linea)
+                if m.get("event") != "message": continue
+                x = json.loads(m["message"])
+                u = str(x.get("u") or "")
+                if not re.fullmatch(r"rs-[a-z0-9]{10,20}", u): continue
+                us[u] = {"favs": [f for f in (x.get("favs") or []) if isinstance(f, str)][:200], "tipos": x.get("tipos") or {},
+                         "solo1": bool(x.get("solo1")), "reglas": [r for r in (x.get("reglas") or []) if isinstance(r, dict)][:30], "_t": m.get("time", 0)}
+            except Exception: pass
+        escribir("usuarios.json", us)
+    except Exception: pass
+    return us
+
 def revisar_alertas(canales, activos, t):
     cfg = leer_config_alertas()
-    favs = set(cfg.get("favs") or [])
-    tipos = cfg.get("tipos") or {"ascenso": True, "record": True, "recien": True, "mg": True}
-    solo1 = bool(cfg.get("solo1"))
+    usuarios = {TOPICO_ALERTAS: {"favs": cfg.get("favs") or [], "tipos": cfg.get("tipos") or {}, "solo1": cfg.get("solo1"), "reglas": cfg.get("reglas") or []}}
+    usuarios.update(leer_usuarios())
     records = leer("records.json", {})
     estado = leer("alertas_estado.json", {})
     hist = leer("alertas.json", [])
@@ -1144,18 +1166,75 @@ def revisar_alertas(canales, activos, t):
         if r >= 1000 and n >= 0.9 * r:
             a = max((x for x in vivos if x["cid"] == cid), key=lambda x: x["viewers"])
             eventos.append(("record", a, True, f"🏆 {canales[cid]['nombre']} cerca de su récord", f"{n:,} espectadores ({round(n * 100 / r)}% de su máximo)".replace(",", ".")))
-    for tipo, a, es1, titulo, cuerpo in eventos:
-        cid = a["cid"]
-        if cid not in favs or not tipos.get(tipo, True) or (solo1 and not es1): continue
-        clave = f"{cid}:{tipo}"
-        if t - estado.get(clave, 0) < 360: continue          # como mucho un aviso de cada tipo cada 6 horas por canal
-        estado[clave] = t
-        url = f"https://jro-ar.github.io/livedata-ar/#/canal/{cid}"
-        publicar_alerta(titulo, cuerpo, url, {"ascenso": "fire", "mg": "heart", "recien": "zap", "record": "trophy"}[tipo])
-        hist.insert(0, {"t": t, "tipo": tipo, "cid": cid, "vid": a["vid"], "titulo": titulo, "cuerpo": cuerpo})
-        log("aviso:", titulo)
+    nombre = lambda c: canales.get(c, {}).get("nombre", "un canal")
+    fmt = lambda n: f"{n:,}".replace(",", ".")
+    for topico, u in usuarios.items():
+        favs = set(u.get("favs") or [])
+        tipos = {"ascenso": True, "record": True, "recien": True, "mg": True, **(u.get("tipos") or {})}
+        solo1 = bool(u.get("solo1"))
+        pref = "" if topico == TOPICO_ALERTAS else topico + ":"
+        envios = []
+        for tipo, a, es1, titulo, cuerpo in eventos:
+            cid = a["cid"]
+            if cid not in favs or not tipos.get(tipo, True) or (solo1 and not es1): continue
+            clave = f"{pref}{cid}:{tipo}"
+            if t - estado.get(clave, 0) < 360: continue          # como mucho un aviso de cada tipo cada 6 horas por canal
+            envios.append((clave, tipo, cid, a.get("vid"), titulo, cuerpo))
+        # alertas a medida: se avisan una vez por dia cada una
+        for i, r in enumerate(u.get("reglas") or []):
+            cid, tipo = r.get("cid"), r.get("tipo")
+            if cid not in canales: continue
+            n = pc.get(cid, 0)
+            ok, titulo, cuerpo = False, "", ""
+            if tipo == "vivo" and n > 0: ok, titulo, cuerpo = True, f"⚡ {nombre(cid)} está en vivo", f"{fmt(n)} personas mirando ahora"
+            elif tipo == "supera" and r.get("n") and n >= int(r["n"]): ok, titulo, cuerpo = True, f"🎯 {nombre(cid)} pasó los {fmt(int(r['n']))}", f"Ahora tiene {fmt(n)} personas mirando"
+            elif tipo == "gana" and r.get("cid2") in canales and n > 0 and n > pc.get(r["cid2"], 0):
+                ok, titulo, cuerpo = True, f"🥊 {nombre(cid)} le gana a {nombre(r['cid2'])}", f"{fmt(n)} contra {fmt(pc.get(r['cid2'], 0))}"
+            clave = f"{pref}regla:{cid}:{tipo}:{r.get('n') or r.get('cid2') or ''}"
+            if ok and t - estado.get(clave, 0) >= 720: envios.append((clave, "regla", cid, None, titulo, cuerpo))
+        for clave, tipo, cid, vid, titulo, cuerpo in envios:
+            estado[clave] = t
+            url = f"https://jro-ar.github.io/livedata-ar/#/canal/{cid}"
+            publicar_alerta(titulo, cuerpo, url, "bell", topico)
+            if topico == TOPICO_ALERTAS:
+                hist.insert(0, {"t": t, "tipo": tipo, "cid": cid, "vid": vid, "titulo": titulo, "cuerpo": cuerpo})
+                log("aviso:", titulo)
     escribir("alertas_estado.json", {k: v for k, v in estado.items() if t - v < 1440})
+    try: resumen_manana(canales, t)
+    except Exception: traceback.print_exc()
     escribir("alertas.json", hist[:300])
+
+def resumen_manana(canales, t):
+    """Todos los dias a las 9 manda el resumen de ayer; los lunes, ademas, el aviso del informe semanal."""
+    ahora = datetime.fromtimestamp(t * 60, AR)
+    if ahora.hour < 9: return
+    est = leer("resumen_estado.json", {})
+    hoy = fecha(ahora)
+    if est.get("dia") == hoy: return
+    ayer = fecha(ahora - timedelta(days=1))
+    res = (leer("resumen/AR.json", {}) or {}).get(ayer) or {}
+    if not res: return
+    nombre = lambda c: canales.get(c, {}).get("nombre", "—")
+    fmt = lambda n: f"{int(n):,}".replace(",", ".")
+    top = sorted(res.items(), key=lambda x: -(x[1].get("pico") or 0))[:3]
+    tot = (leer("totales/AR.json", {}) or {}).get(ayer) or []
+    pico_tot = max([n for _, n in tot] or [0])
+    hv = sorted(res.items(), key=lambda x: -(x[1].get("horas") or 0))[:1]
+    lineas = [f"🥇 {nombre(top[0][0])}: pico de {fmt(top[0][1]['pico'])}"] if top else []
+    lineas += [f"{['🥈', '🥉'][i]} {nombre(c)}: {fmt(x['pico'])}" for i, (c, x) in enumerate(top[1:3])]
+    if pico_tot: lineas.append(f"👥 Pico total del streaming: {fmt(pico_tot)} personas a la vez")
+    if hv: lineas.append(f"⏱ Más horas vistas: {nombre(hv[0][0])} ({fmt(hv[0][1].get('horas') or 0)} h)")
+    titulo = f"Resumen de ayer: ganó {nombre(top[0][0])}" if top else "Resumen de ayer"
+    cuerpo = "\n".join(lineas)
+    escribir("resumen_dia.json", {"fecha": ayer, "titulo": titulo, "lineas": lineas})
+    for topico in (TOPICO_RESUMEN, TOPICO_ALERTAS):
+        publicar_alerta(titulo, cuerpo, "https://jro-ar.github.io/livedata-ar/#/nota/ayer", "sunrise", topico)
+    if ahora.weekday() == 0:
+        for topico in (TOPICO_RESUMEN, TOPICO_ALERTAS):
+            publicar_alerta("📊 Ya está el informe de la semana", "Ranking de canales, programas y marcas de los últimos 7 días. Tocá para verlo o bajarlo en PDF.",
+                            "https://jro-ar.github.io/livedata-ar/#/informe/d7", "chart", topico)
+    est["dia"] = hoy; escribir("resumen_estado.json", est)
+    log("resumen de la manana enviado")
 
 # ---------------------------------------------------------------- muestras
 def escanear(canales, solo_ar=False):

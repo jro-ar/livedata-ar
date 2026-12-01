@@ -379,10 +379,24 @@ function guardarComparacion(A, B) {
 /* ---------------- Avisos (notificaciones al celular con ntfy) */
 const NTFY = "https://ntfy.sh", TOPICO_CFG = "vivosar-cfg-904bb5d3cd2b", TOPICO_ALERTAS = "vivosar-377c0f4512c7";
 function cfgAvisos() { try { return JSON.parse(localStorage.getItem("vz_avisos") || "null") || { tipos: { ascenso: true, record: true, recien: true, mg: true }, solo1: false }; } catch { return { tipos: { ascenso: true, record: true, recien: true, mg: true }, solo1: false }; } }
+/* Cada celular tiene su propio tema de avisos (rs-...). El de Jorge sigue usando el tema original. */
+const TOPICO_USUARIOS = "ratingstream-u-7f3a91c2e5", TOPICO_RESUMEN = "ratingstream-resumen";
+try { if (!localStorage.getItem("vz_migr")) { if (localStorage.getItem("vz_avisos")) localStorage.setItem("vz_legacy", "1"); localStorage.setItem("vz_migr", "1"); } } catch {}
+const esLegado = () => { try { return localStorage.getItem("vz_legacy") === "1"; } catch { return false; } };
+function miTopico() {
+  if (esLegado()) return TOPICO_ALERTAS;
+  let u = null; try { u = localStorage.getItem("vz_u"); } catch {}
+  if (!u) { const a = new Uint8Array(8); crypto.getRandomValues(a); u = "rs-" + [...a].map((x) => (x % 36).toString(36)).join("") + Date.now().toString(36).slice(-4); try { localStorage.setItem("vz_u", u); } catch {} }
+  return u;
+}
+const misReglas = () => { try { return JSON.parse(localStorage.getItem("vz_reglas") || "[]"); } catch { return []; } };
 async function publicarConfig() {
   const c = cfgAvisos();
-  const msg = JSON.stringify({ favs: S.favs(), tipos: c.tipos, solo1: c.solo1 });
-  try { await fetch(NTFY, { method: "POST", body: JSON.stringify({ topic: TOPICO_CFG, message: msg }) }); } catch {}
+  const datos = { favs: S.favs(), tipos: c.tipos, solo1: c.solo1, reglas: misReglas() };
+  try {
+    if (esLegado()) await fetch(NTFY, { method: "POST", body: JSON.stringify({ topic: TOPICO_CFG, message: JSON.stringify(datos) }) });
+    else await fetch(NTFY, { method: "POST", body: JSON.stringify({ topic: TOPICO_USUARIOS, message: JSON.stringify({ u: miTopico(), ...datos }) }) });
+  } catch {}
 }
 function modal(html) {
   const m = document.createElement("div"); m.className = "modal-fondo"; m.innerHTML = `<div class="modal">${html}</div>`;
@@ -394,9 +408,9 @@ function abrirConfigAvisos() {
   const m = modal(`<h3 style="margin:0 0 4px">Notificaciones</h3><div class="sub" style="margin-bottom:14px">Te aviso al celular cuando uno de tus favoritos esté en tendencia.</div>
     ${TIPOS_AVISO.map(([k, t]) => `<label class="check"><input type="checkbox" data-k="${k}" ${c.tipos[k] !== false ? "checked" : ""}> ${t}</label>`).join("")}
     <label class="check" style="margin-top:6px;border-top:1px solid var(--borde);padding-top:10px"><input type="checkbox" id="solo1" ${c.solo1 ? "checked" : ""}> Notificarme solo cuando sea tendencia #1</label>
-    <div class="bloque mt" style="font-size:12.5px;line-height:1.5"><b>Para recibirlos en el celular</b> (una sola vez):<br>1. Instalá la app gratis <b>ntfy</b> (<a class="rojo" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a> · <a class="rojo" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>).<br>2. Tocá <b>+</b> y suscribite al tema <b class="copiar" title="Tocá para copiar">${TOPICO_ALERTAS}</b>.<br>En la compu también podés recibirlos desde <a class="rojo" href="${NTFY}/${TOPICO_ALERTAS}" target="_blank" rel="noopener">esta página</a>.</div>
+    <div class="bloque mt" style="font-size:12.5px;line-height:1.5"><b>Para recibirlos en el celular</b> (una sola vez):<br>1. Instalá la app gratis <b>ntfy</b> (<a class="rojo" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a> · <a class="rojo" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>).<br>2. Tocá <b>+</b> y suscribite al tema <b class="copiar" title="Tocá para copiar">${miTopico()}</b>.<br>En la compu también podés recibirlos desde <a class="rojo" href="${NTFY}/${miTopico()}" target="_blank" rel="noopener">esta página</a>.</div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn gris" id="m-cancel">Cancelar</button><button class="btn" id="m-ok">Guardar</button></div>`);
-  $(".copiar", m).onclick = () => navigator.clipboard?.writeText(TOPICO_ALERTAS);
+  $(".copiar", m).onclick = () => navigator.clipboard?.writeText(miTopico());
   $("#m-cancel", m).onclick = () => m.remove();
   $("#m-ok", m).onclick = async () => {
     const tipos = {}; $$("input[data-k]", m).forEach((x) => (tipos[x.dataset.k] = x.checked));
@@ -409,11 +423,45 @@ function aviso(txt) { const d = document.createElement("div"); d.className = "to
 /* ---------------- Notificaciones (historial) y perfil */
 const TXT_TIPO = { ascenso: "En ascenso", record: "Cerca del récord", recien: "Recién arrancó", mg: "MG al rojo" };
 V.notificaciones = async () => {
-  const [al, can] = await Promise.all([cargar("alertas.json", 2), D.canales()]);
-  const lista = (al || []).filter((x) => can?.[x.cid]);
-  $("#vista").innerHTML = `<div style="max-width:760px;margin:0 auto"><div class="cab"><h1>${ic("bell")} Notificaciones</h1><div class="der"><button class="btn gris" id="b-cfg">Configurar</button></div></div>
-    <div class="tarjeta" style="padding:6px 10px">${lista.length ? lista.map((x) => `<a class="fila-notif" href="#/canal/${x.cid}">${av(can[x.cid], "av36")}<div style="min-width:0;flex:1"><b>${esc(x.titulo)}</b><div class="sub">${esc(x.cuerpo)}</div></div><div style="text-align:right"><span class="chip">${TXT_TIPO[x.tipo] || x.tipo}</span><div class="sub" style="margin-top:4px">${haceTxt(tAhora() - x.t)}</div></div></a>`).join("") : '<div class="vacio">No tenés notificaciones.<br>Cuando tus favoritos estén en tendencia, las vas a ver acá.</div>'}</div></div>`;
-  $("#b-cfg").onclick = abrirConfigAvisos;
+  const [al, can, rd] = await Promise.all([cargar("alertas.json", 2), D.canales(), cargar("resumen_dia.json", 30)]);
+  const reglas = misReglas();
+  const nomC = (id) => (can?.[id] ? nom(can[id]) : "—");
+  const txtRegla = (r) => (r.tipo === "vivo" ? `Cuando ${nomC(r.cid)} salga en vivo` : r.tipo === "supera" ? `Cuando ${nomC(r.cid)} pase los ${miles(r.n)}` : `Cuando ${nomC(r.cid)} le gane a ${nomC(r.cid2)}`);
+  const lista = esLegado() ? (al || []).filter((x) => can?.[x.cid]).slice(0, 30) : [];
+  const ntfyLink = (t) => `https://ntfy.sh/${t}`;
+  const opts = Object.values(can || {}).filter((c) => c.pais === "AR").sort((x, y) => (x.nombre || "").localeCompare(y.nombre || ""));
+  $("#vista").innerHTML = `${cabSimple("Avisos al celular", "Alertas", "")}
+  <section class="hero-num"><div class="hn-et">☀️ Resumen de la mañana</div><div class="al-txt">Todos los días a las 9: quién ganó ayer, el pico del día y el más visto. Los lunes, además, el informe de la semana.</div>
+    ${rd ? `<div class="al-ult"><b>${esc(rd.titulo)}</b>${rd.lineas.map((l) => `<div>${esc(l)}</div>`).join("")}</div>` : ""}
+    <a class="btn" href="${ntfyLink(TOPICO_RESUMEN)}" target="_blank" rel="noopener" style="margin-top:12px">Recibirlo en el celular</a></section>
+  <div class="sec-cab"><h2>Mis alertas</h2><button class="btn gris" id="al-nueva">+ Nueva</button></div>
+  <div class="lista-acc">${reglas.map((r, i) => `<div class="facc"><span class="fa-t"><b>${txtRegla(r)}</b><small>te aviso una vez por día</small></span><button class="btn gris al-x" data-i="${i}">Quitar</button></div>`).join("") || '<div class="vacio">Todavía no creaste alertas. Ejemplo: "avisame cuando LUZU pase los 100 mil".</div>'}</div>
+  <div class="card mt al-paso"><b>Para que te lleguen (una sola vez):</b><ol><li>Instalá la app gratis <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">ntfy</a>.</li><li>Tocá este botón y elegí abrirlo con ntfy (o en ntfy tocá + y escribí el código).</li></ol>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a class="btn" href="${ntfyLink(miTopico())}" target="_blank" rel="noopener">Activar mis alertas</a><code class="al-cod">${miTopico()}</code><button class="btn gris" id="al-cp">Copiar código</button></div>
+    <div class="sub" style="margin-top:8px">Si seguís canales (★), también te aviso cuando arrancan, suben fuerte o están cerca de su récord. <a href="javascript:void 0" id="al-tipos">Elegir qué avisos</a></div></div>
+  ${lista.length ? `<div class="sec-cab"><h2>Últimos avisos</h2></div><div class="lista-acc">${lista.map((x) => filaAcc(can[x.cid], null, "", null, null, `${esc(x.titulo)} · ${haceTxt(tAhora() - x.t)}`)).join("")}</div>` : ""}`;
+  $("#al-cp").onclick = () => { navigator.clipboard?.writeText(miTopico()); aviso("Código copiado"); };
+  $("#al-tipos").onclick = abrirConfigAvisos;
+  $$(".al-x").forEach((b) => (b.onclick = async () => { const r = misReglas(); r.splice(+b.dataset.i, 1); try { localStorage.setItem("vz_reglas", JSON.stringify(r)); } catch {} await publicarConfig(); ruta(); }));
+  $("#al-nueva").onclick = () => {
+    const m = modal(`<h3 style="margin:0 0 12px">Nueva alerta</h3>
+      <label class="sub">Canal</label><input class="inp" id="r-c" list="r-l" placeholder="Escribí el nombre…" style="width:100%;margin:4px 0 12px"><datalist id="r-l">${opts.map((c) => `<option value="${esc(c.nombre || "")}">`).join("")}</datalist>
+      <label class="sub">Avisame</label><span class="select" style="display:block;margin:4px 0 12px"><select id="r-t" style="width:100%"><option value="vivo">cuando salga en vivo</option><option value="supera">cuando pase de cierta cantidad</option><option value="gana">cuando le gane a otro canal</option></select></span>
+      <div id="r-extra"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn gris" id="r-no">Cancelar</button><button class="btn" id="r-ok">Guardar</button></div>`);
+    const porNom = Object.fromEntries(opts.map((c) => [(c.nombre || "").toLowerCase(), c.id]));
+    const extra = () => { const t = $("#r-t", m).value; $("#r-extra", m).innerHTML = t === "supera" ? '<label class="sub">Cantidad de personas</label><input class="inp" id="r-n" type="number" min="100" step="100" value="50000" style="width:100%;margin-top:4px">' : t === "gana" ? '<label class="sub">Contra</label><input class="inp" id="r-c2" list="r-l" placeholder="Otro canal…" style="width:100%;margin-top:4px">' : ""; };
+    $("#r-t", m).onchange = extra; extra();
+    $("#r-no", m).onclick = () => m.remove();
+    $("#r-ok", m).onclick = async () => {
+      const cid = porNom[$("#r-c", m).value.trim().toLowerCase()]; if (!cid) return aviso("Elegí un canal de la lista");
+      const r = { tipo: $("#r-t", m).value, cid };
+      if (r.tipo === "supera") { r.n = Math.max(100, +$("#r-n", m).value || 0); }
+      if (r.tipo === "gana") { r.cid2 = porNom[($("#r-c2", m).value || "").trim().toLowerCase()]; if (!r.cid2 || r.cid2 === cid) return aviso("Elegí el otro canal de la lista"); }
+      const lst = misReglas(); lst.push(r); try { localStorage.setItem("vz_reglas", JSON.stringify(lst.slice(-30))); } catch {}
+      await publicarConfig(); m.remove(); aviso("Alerta guardada"); ruta();
+    };
+  };
 };
 const EN_APP = /vivosARApp/.test(navigator.userAgent);
 const APK = "https://github.com/jro-ar/livedata-ar/releases/latest/download/RatingStream.apk";

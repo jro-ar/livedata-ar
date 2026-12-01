@@ -1113,3 +1113,8 @@ a.tile:active{transform:scale(.98)}
 .facc .fa-t small{white-space:nowrap}
 .hn-ley{display:flex;gap:14px;font-size:12px;color:var(--t3);margin:2px 0 6px}.hn-ley span{display:flex;align-items:center;gap:6px}
 .hn-ley i{width:16px;height:3px;border-radius:2px;display:inline-block}.hn-ley i.pt{background:repeating-linear-gradient(90deg,#64748b 0 4px,transparent 4px 7px)}
+.al-txt{font-size:15px;color:var(--t2);margin-top:6px;line-height:1.5}
+.al-ult{margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14px;line-height:1.6}.al-ult b{display:block;margin-bottom:4px}
+.al-paso ol{margin:8px 0 12px;padding-left:20px;line-height:1.6;color:var(--t2)}.al-paso ol a,.al-paso .sub a{color:var(--primary)}
+.al-cod{font-size:13px;background:rgba(255,255,255,.06);padding:6px 9px;border-radius:8px;color:var(--t1)}
+.facc .btn{flex:none}
