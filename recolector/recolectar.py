@@ -918,7 +918,7 @@ DISTINTIVOS = {"milei", "villarruel", "santilli", "pettovello", "sturzenegger", 
                "cascallares", "nardini", "selci", "mieri", "susbielles", "achaval", "achával", "sujarchuk", "alak", "zdero", "llaryora", "frigerio",
                "insfran", "insfrán", "sadir", "ziliotto", "passalacqua", "weretilneck", "pullaro", "jaldo", "melella", "grabois", "bregman",
                "espert", "larreta", "lousteau", "monzo", "monzó", "recalde", "quirno", "ravier",
-               "galperin", "eurnekian", "migoya", "mindlin", "sigman", "bulgheroni", "magnetto", "madanes", "figoli", "karagozian", "grobocopatel"}
+               "galperin", "eurnekian", "migoya", "mindlin", "bulgheroni", "magnetto", "madanes", "figoli", "karagozian", "grobocopatel"}
 # nombres comunes que comparten otras personas (un futbolista, un actor): solo cuentan si el titulo tambien nombra su cargo o su lugar
 CONTEXTO = {"Julián Álvarez": "lanus|lanús|intendente", "Pablo López": "ministro|economia bonaerense|economía bonaerense|kicillof|provincia",
             "Javier Rodríguez": "ministro|agrario|kicillof", "Javier Alonso": "ministro|seguridad|kicillof|provincia",
@@ -931,7 +931,7 @@ CONTEXTO = {"Julián Álvarez": "lanus|lanús|intendente", "Pablo López": "mini
             "Rolando Figueroa": "neuquen|neuquén|gobernador", "Lorena Espina": "jose c|josé c|paz|intendenta", "Andrés Watson": "varela|intendente",
             "Gustavo Menéndez": "merlo|intendente", "Daniela Vilar": "ministra|ambiente|kicillof", "Jesica Rey": "ministra|comunicacion|comunicación|kicillof",
             "Mario Lugones": "ministro|salud", "Carlos Presti": "ministro|defensa", "Guillermo Moreno": "comercio|peronis|kirchner|moreno dijo|guillermo moreno:",
-            "Juan José Mussi": "berazategui|intendente|mussi", "Luis Petri": "diputado|ministro|defensa|petri", "Sergio Massa": "massa"}
+            "Juan José Mussi": "berazategui|intendente|mussi", "Cristóbal López": "indalo|empresari|c5n|oil|juego|casino", "Hugo Sigman": "insud|empresari|laboratorio|vacuna|elea|sigman", "Luis Petri": "diputado|ministro|defensa|petri", "Sergio Massa": "massa"}
 
 def _acentos(c):
     for a, b in (("a", "[aá]"), ("e", "[eé]"), ("i", "[ií]"), ("o", "[oó]"), ("u", "[uú]")):
@@ -1029,7 +1029,10 @@ def seguir_politicos(canales, lote=15):
     POLITICOS, POLITICOS_LISTA = cargar_politicos()
     t = tmin_ahora()
     est = leer("politicos_estado.json", {"videos": {}, "canal": {}})
-    if est.get("regla") != 2: est["videos"] = {}; est["regla"] = 2          # se rehacen con la regla estricta de nombres
+    if est.get("regla") != 3:                                                   # se rehacen con la regla estricta de nombres
+        for n in ("Hugo Sigman", "Cristóbal López"): est["videos"].pop(n, None)
+        if est.get("regla") != 2: est["videos"] = {}
+        est["regla"] = 3          # se rehacen con la regla estricta de nombres
     # arreglo: solo cuentan canales verificados por YouTube (los otros pueden ser de fans o copias)
     for cid, c in list(canales.items()):
         if c.get("politico") and not c.get("verificado"):
