@@ -345,6 +345,9 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
     """Categoria segun el nombre del canal, su descripcion y lo que transmite."""
     n = norm(nombre)
     t = " " + unicodedata.normalize("NFKD", (texto or "") + " " + (titulos or "")).encode("ascii", "ignore").decode().lower() + " "
+    if re.search(r"hipodromo|turf", n): return "Deportes"
+    if re.search(r"loteria|quiniela|iglesia|ministerios?cristian|pastor|profeta|prophet|paranormal|ufo|ovni", n): return "Otros / Especializados"
+    if re.search(r"municipio|municipalidad", n): return "Gobierno e Institucional"
     if re.search(r"radio|fm\d|\d{2,3}fm|am\d{3}|fm$|^fm", n): return "Radio"
     if re.search(r"kids|infantil|nino|plimplim|toddler|cocomelon|cartoon", n): return "Contenido Infantil"
     if re.search(r"senado|diputados|congreso|gobierno|presidencia|casarosada|municipalidad|legislatura|concejo|ministerio", n): return "Gobierno e Institucional"
@@ -362,6 +365,7 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
               ("Música", r" musica| cumbia| folklore| cuarteto| rock | banda | recital| dj "),
               ("Televisión", r" canal de television| television abierta| senal | canal \d"),
               ("Contenido Infantil", r" infantil| ninos| para chicos| canciones infantiles"),
+              ("Otros / Especializados", r" iglesia| pastor| culto| predica| oracion| loteria| quiniela| sorteo| paranormal| ovni"),
               ("Streaming", r" streaming| stream| podcast| en vivo todos los dias| programa en vivo| charla| entrevista")]
     for cat, rx in reglas:
         if re.search(rx, t): return cat
