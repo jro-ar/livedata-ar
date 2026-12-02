@@ -1130,3 +1130,4 @@ a.tile:active{transform:scale(.98)}
 .cmp-et{grid-column:1/-1;font-size:12.5px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .cmp-l b{font-size:20px;font-family:"Space Grotesk",sans-serif;color:var(--t2)}.cmp-l b.gana{color:var(--t1)}
 .cmp-b{height:7px;border-radius:5px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden}.cmp-b i{display:block;height:100%;border-radius:5px}
+.guia-ins{margin:0 0 12px;padding-left:20px;line-height:1.7;font-size:15px}.ic-ios{display:inline-block;border:1.5px solid var(--primary);border-radius:5px;padding:0 4px;color:var(--primary);font-size:12px}

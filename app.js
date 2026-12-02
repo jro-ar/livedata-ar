@@ -1217,6 +1217,16 @@ async function actualizado() {
   if (a) { const m = Math.max(0, tAhora() - a.t); $("#actualizado").innerHTML = `<span class="dot vivo"></span> Actualizado ${m <= 1 ? "recién" : `hace ${m} min`}`; }
 }
 /* franja de marcadores (como los resultados en vivo de una app deportiva) */
+const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function guiaInstalar() {
+  const ios = esIOS();
+  const m = modal(`<h3 style="margin:0 0 6px">Instalar RatingStream</h3><div class="sub" style="margin-bottom:12px">${ios ? "En iPhone y iPad, desde Safari:" : "Desde el navegador:"}</div>
+    <ol class="guia-ins">${ios ? `<li>Tocá el botón <b>Compartir</b> <span class="ic-ios">⬆︎</span> (abajo en el iPhone, arriba en el iPad).</li><li>Bajá y tocá <b>«Agregar a inicio»</b>.</li><li>Tocá <b>Agregar</b>. Listo: queda como una app más.</li>`
+      : `<li>Tocá el menú <b>⋮</b> del navegador.</li><li>Elegí <b>«Instalar app»</b> o <b>«Agregar a pantalla de inicio»</b>.</li>`}</ol>
+    ${ios ? '<div class="sub">Si estás en Chrome o en otra app, abrí el link en <b>Safari</b> primero.</div>' : ""}
+    <button class="btn mt" id="gi-ok" style="width:100%;justify-content:center">Entendido</button>`);
+  $("#gi-ok", m).onclick = () => m.remove();
+}
 const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || /vivosARApp/.test(navigator.userAgent);
 async function compartirApp() {
   const d = { title: "RatingStream", text: "Mirá quién está ganando ahora en el streaming argentino, minuto a minuto:", url: "https://jro-ar.github.io/livedata-ar/" };
@@ -1277,7 +1287,7 @@ V.dash = async () => {
     <a href="#/grilla">${ic("tv")}<span>Grilla del día</span></a><a href="#/ranking">${ic("podium")}<span>Ranking</span></a><a href="#/pizarra">${ic("board")}<span>Multipantalla</span></a><a href="#/notificaciones">${ic("bell")}<span>Alertas</span></a>
   </div>
   ${instalada() ? "" : `<div class="card mt crece"><b>Llevá RatingStream en el celular</b><span>Gratis. Te avisa quién gana cada mañana y cuando tus canales salen en vivo.</span><div><button class="btn" id="b-inst">Instalar la app</button><button class="btn gris" id="b-comp">Compartir</button></div></div>`}`;
-  if ($("#b-inst")) $("#b-inst").onclick = () => (window.__instalar ? window.__instalar.prompt() : /android/i.test(navigator.userAgent) ? (location.href = APK) : aviso("En el navegador: menú ⋮ o Compartir → «Agregar a pantalla de inicio»"));
+  if ($("#b-inst")) $("#b-inst").onclick = () => (window.__instalar ? window.__instalar.prompt() : /android/i.test(navigator.userAgent) ? (location.href = APK) : guiaInstalar());
   if ($("#b-comp")) $("#b-comp").onclick = compartirApp;
   alCambiarPais(ruta);
   if (p !== "GL") {
