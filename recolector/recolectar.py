@@ -67,7 +67,7 @@ PAISES = {
     "EC": {"nombre": "Ecuador", "en": "Ecuador", "hl": "es", "q": Q_ES},
 }
 EN_A_ISO = {v["en"]: k for k, v in PAISES.items()}
-CATEGORIAS = ["Televisión", "Streaming", "Radio", "Noticias y Política", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
+CATEGORIAS = ["Televisión", "Streaming", "Radio", "Noticias y Política", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
               "Contenido Infantil", "Gobierno e Institucional", "Youtubers", "Educación y Aprendizaje", "Tecnología",
               "Naturaleza y Animales", "Economía y Finanzas", "Religioso y Espiritual", "Marcas y Empresas", "Otros / Especializados"]
 
@@ -345,21 +345,21 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
     """Categoria segun el nombre del canal, su descripcion y lo que transmite."""
     n = norm(nombre)
     t = " " + unicodedata.normalize("NFKD", (texto or "") + " " + (titulos or "")).encode("ascii", "ignore").decode().lower() + " "
-    if re.search(r"hipodromo|turf", n): return "Deportes"
+    if re.search(r"hipodromo|turf|espn|tyc|tnt ?sports|fox ?sports|clubatletico|^liga|afa|asociacion|federacion", n): return "Deportes"
     if re.search(r"loteria|quiniela|iglesia|ministerios?cristian|pastor|profeta|prophet|paranormal|ufo|ovni", n): return "Otros / Especializados"
     if re.search(r"municipio|municipalidad", n): return "Gobierno e Institucional"
     if re.search(r"radio|fm\d|\d{2,3}fm|am\d{3}|fm$|^fm", n): return "Radio"
     if re.search(r"kids|infantil|nino|plimplim|toddler|cocomelon|cartoon", n): return "Contenido Infantil"
     if re.search(r"senado|diputados|congreso|gobierno|presidencia|casarosada|municipalidad|legislatura|concejo|ministerio", n): return "Gobierno e Institucional"
     if re.search(r"noticias|news|diario|periodico|informa", n): return "Noticias y Política"
-    if re.search(r"sport|deport|futbol|esporte|racing|boca|river|liga|gol|hincha", n): return "Deportes"
+    if re.search(r"sport|deport|futbol|esporte|racing|boca|river|liga|gol|hincha|xeneize|millonari|tripero|quemero|cicl", n): return "Streaming deportivo"
     if re.search(r"gaming|gamer|games|juegos|minecraft|fortnite|roblox", n): return "Gaming y Esports"
     if re.search(r"stream|podcast", n): return "Streaming"
     if re.search(r"music|musica|hits|cumbia|folklore", n): return "Música"
     if re.search(r"tv$|^tv|canal|television|telefe|trece", n): return "Televisión"
     # por descripcion y titulos de sus vivos
     reglas = [("Radio", r" radio | fm | am \d| emisora"), ("Gaming y Esports", r" gaming| gamer| videojuego| minecraft| fortnite| roblox| gta | twitch| stream de juegos| partida"),
-              ("Deportes", r" futbol| deport| hincha| partido| boca juniors| river plate| racing| independiente| san lorenzo| afa | liga profesional| previa| post partido"),
+              ("Streaming deportivo", r" futbol| deport| hincha| partido| boca juniors| river plate| racing| independiente| san lorenzo| afa | liga profesional| previa| post partido"),
               ("Noticias y Política", r" politica| opinion| analisis politico| milei| kirchner| peronismo| libertario"),
               ("Noticias y Política", r" noticias| periodismo| periodistico| informativo| actualidad"),
               ("Música", r" musica| cumbia| folklore| cuarteto| rock | banda | recital| dj "),

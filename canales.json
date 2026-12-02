@@ -590,27 +590,27 @@
  {
   "nombre": "Velez A Fondo",
   "id": "UCjW6Se17dvFHVdCfmU7NFqw",
-  "cat": "Deportes"
+  "cat": "Streaming deportivo"
  },
  {
   "nombre": "EL SHOW DE VÉLEZ",
   "id": "UCW2lvHKcxz4fmIVdCCY3srA",
-  "cat": "Deportes"
+  "cat": "Streaming deportivo"
  },
  {
   "nombre": "Rojos De Pasion",
   "id": "UCOCCqq7PwUZRrcNc7VIf3tA",
-  "cat": "Deportes"
+  "cat": "Streaming deportivo"
  },
  {
   "nombre": "Cadena Xeneize",
   "id": "UCL3W-Z5sp2nOVAB2uANeUlQ",
-  "cat": "Deportes"
+  "cat": "Streaming deportivo"
  },
  {
   "nombre": "Relatores",
   "id": "UCpSZaeED5OS9fDCsMWVHbxA",
-  "cat": "Deportes"
+  "cat": "Streaming deportivo"
  },
  {
   "nombre": "Paseos y Turismo",
@@ -620,7 +620,7 @@
  {
   "nombre": "COLON TODA LA VIDA 🔴⚫️ Adrian",
   "id": "UCoW8QF6o_UBOaz2uSnZwVNw",
-  "cat": "Deportes"
+  "cat": "Streaming deportivo"
  },
  {
   "nombre": "Telenoche",
@@ -656,5 +656,610 @@
   "nombre": "Lotería de Santa Fe",
   "id": "UCkw6fIWEwQCMacEFLBzLytA",
   "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Solo Deportes Oficial",
+  "id": "UC1Tw7oE-tWiA3qXEPpq9SWQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Esperanza Racinguista",
+  "id": "UCoFWjmGI2F8VLVO2xKNbHcw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "River Plate",
+  "id": "UCXq6nwzvf5x4QKxA3CjHXbg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "EL SÚPER",
+  "id": "UCkHAuvGlYbz5chBKLtkWeZA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "La Secta Deportiva",
+  "id": "UCBPasXWxj1DYJLqZktw_UWg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Cábala Futbolera",
+  "id": "UCiN40zpNQVWT9cUeahegtmA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Deportes Al Taco",
+  "id": "UCLJ0ABXgiTa74F4_X91N-3Q",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Andrés Causa",
+  "id": "UCRqxJ75Dy7vkX2GyICdXHkg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Olfato de GOL 2.0",
+  "id": "UCRQF2x-oPtTPVrHoQQqLC0g",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Vito De Palma",
+  "id": "UCjd_mB9jvsm90lE51XIlIxg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "El Ocho",
+  "id": "UCYozHHDnLnQs2yc2k3t8cPA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "La Casaca Futbol",
+  "id": "UCNHkxojmJmEuMg0W-LA3awQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "FRANKO BONETTO",
+  "id": "UChjg411BTXq5PwgUj5yDBTw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "WSports Streaming⚽",
+  "id": "UCqWucWpmg434NzUQ1rkYhCQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Colorados Por Siempre",
+  "id": "UC3ArNzqZ25ATwY6sghMjojQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Tierra del Fuego Live",
+  "id": "UC6NTD1HmdaZMbe9K5qADOvw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Mi Locura Mi Enfermedad",
+  "id": "UCnUmyJJ065C8C2BHknBOKEA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Siempre La Liga",
+  "id": "UCxl_IErPtAwvPGXa7ozhM0A",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "infiernorojoplay",
+  "id": "UCX_8m7DzFPu8vztMnM8OW7A",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "LigaFenixPro",
+  "id": "UCJzwjBJQmdz_iV_3ZoKfz4w",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Arquitecto del Pensar",
+  "id": "UCS6itgSkfadIx9Av60o2ctQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Nicasports",
+  "id": "UCaOAmoZZZMQNaMhCFBZxcqw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Muy Independiente",
+  "id": "UCakYe1P-halMxM747KHAhZA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Liberman Martin",
+  "id": "UCEmEP2l0A6XLCGYGiToCKaQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Racing Online",
+  "id": "UCxwAf-R1kNdzuepWtx3u1_A",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "SALIMOS POR ABAJO PLUS",
+  "id": "UChNijavBoIhRmirKc2yXcFA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Campeones",
+  "id": "UCQtJCkHdO66sKxvfD8Ik_bg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "TIRO A COLOCAR",
+  "id": "UCpkHLDvEvnR-KuMiNL7ghAQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Telemetrico F1",
+  "id": "UCgDAnKZngqzL2sJHTI7eUuA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Armando Naranjo - Online Soccer",
+  "id": "UCaZABt4qNTN-4Nn75gh4pYA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "SHOCK CONTENIDOS",
+  "id": "UCzwRPc9iZvnVcG_ArpUnMuQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "La Cicloneta",
+  "id": "UCP73-88JNWiYSaYBUmf__3A",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Futbolémico",
+  "id": "UCArkhDYfhc64XkqffikRD8w",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "DI_GOL_PRO",
+  "id": "UCWaZGSF9Sx0eoKoyGVNfMGw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "eLoro",
+  "id": "UCFEF7uWo5bKzHLM8esdoylQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Mía Tucumán HD",
+  "id": "UClSXlqO2N4rnRPc6H01eRxw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "🔴 MAX MONUMENTAL ⚪️ ( LA MÁQUINA del Tarot )",
+  "id": "UCwyzjO2M4h5puYhJrIabgVA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Lucas De River",
+  "id": "UChWXoxtEWgD5-MStx0omSSg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Anima en Vivo",
+  "id": "UCfaW2T_xAJXsF-yc1MQjByA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "El Sebalero",
+  "id": "UCumrP8x7onmo8UbllIazAEA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Cancha Abierta",
+  "id": "UCIkiK9EG3BIgivQdGQVwfMw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Cra",
+  "id": "UCayToZ2yqS1Z1tDdBoMTlFQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "𝙂𝙞𝙖𝙣 𝙋𝙖𝙣𝙩𝙖𝙣𝙤",
+  "id": "UCKBjSK4ucD3aF21_g3khQmg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Gabriel Romero Santa Fe",
+  "id": "UCtt4cTW4RlP8rfc8hcY3kCw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Sector Futbolero",
+  "id": "UC5lxa293Nq-5jzWyVCYynRw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Palco Tripero",
+  "id": "UCpxt2NKg4VDKcyRXLwcQX5Q",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Pasion Por El Ascenso",
+  "id": "UC5GGZzUH4QmpSHEbq2ZshMQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Números de la Liga",
+  "id": "UC7_yDXTdLjru1KGEr16HcoQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Hernán Kodakian",
+  "id": "UCDORy1ONj68PjbVpphXhk5Q",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Pasión Azul",
+  "id": "UCd1GD83mok5FrG3OgrROOQw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "GolpeaGolpeMza",
+  "id": "UC1DmqmQSdEwDGmn0-MFv80Q",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "GUSTAVO RAMOS 🦂",
+  "id": "UCk-zGM2Alls7Yof22KaWFxw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Patria Futbolera 🇦🇷",
+  "id": "UCTDmmVFEAF5zIFp5nxb0byA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Traete unas Birras",
+  "id": "UC3yb_eWWudVne1HrN22hQGw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "LA CENTRAL DEPORTIVA",
+  "id": "UCEGafsnRwZoihW_B41eSUqA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "NZP",
+  "id": "UCFWBOPTFJCE0aRTGP3BJIRw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Última Jugada Salta",
+  "id": "UCUXCGnXErUbYj_osClqeEaQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Destino de Red",
+  "id": "UC9QLDkd8z9DXanj86U5mqEQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Jaydee M",
+  "id": "UC4WVZhBjwhMZY6Jy7QuIW0A",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "LA 3 SALTA",
+  "id": "UC8_wVG_JMJLJ58OGNW_KJUA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "ESTO ES RACING",
+  "id": "UCf981FX5fiW_34-n0C7nlwg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "RACING CON VOS",
+  "id": "UCXlAxpHihODD5qCBlC4bRig",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Modo Previa",
+  "id": "UCxCMBlFW0VR7cUhMt83_K8Q",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "CCAP Cultural Center",
+  "id": "UC-NmFFb5LV_o6xCxNGdLHuA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Beltrán Fútbol Club",
+  "id": "UCDTOjyfLvH1fKLDhXXrn3sg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Real Madrid Latam SD",
+  "id": "UCI0P6Mkfj7qqziER_N8kalg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Flepe - Futbol Fem",
+  "id": "UCxIlRDhDJLnQiQ_mWLfJ3nA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Futbol Verde",
+  "id": "UCf_htUGWwSFblinZ08_mAAQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "MDF",
+  "id": "UC0w5VcsRVbTZk-bce8ktPzQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Arroyo Deportivo",
+  "id": "UCe7Fv3lKxrylwXQOwLz4ogw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Segundo Palo",
+  "id": "UCDV2vSMJ4-JmAdWqwupInig",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Gol De Vestuario",
+  "id": "UCLwY7uaMe2uwPm9cTWWuoHQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "WumSports",
+  "id": "UCdWADh1TruqvVb5z_DwFJUw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "De la Cuna al Infierno",
+  "id": "UCtj5VnZYVjiBAbKbvhayDLw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Iglesia Siloé Neuquén",
+  "id": "UC4UdxfxZeWbPEcvNycOvoIQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "APuroFutbol03",
+  "id": "UCL7deqS51ZnbHl4WvcR9adQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "+ DEPORTES",
+  "id": "UCrb3h7gEyCdcvfCJ9WqBIew",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Tano Santarsiero",
+  "id": "UCIKQiXrY6WaY7C1UCo8FzOQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "San Martín Municipio – San Juan",
+  "id": "UCNnrPKMT-Fg4snqNl-CAZmA",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "CronometroDeportivo",
+  "id": "UCzJyOaFJ-WCqGS2NnxLogDQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Mariano.15carp",
+  "id": "UCRfft5QwvK58BDcPLe5x_Xg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Pueblo Pelota",
+  "id": "UC6f7MfImtK2D0pbjufD8uyw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "La Página Millonaria",
+  "id": "UCCFy6nNa53k6NyFHTZrFHRw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "La Villa Deportiva",
+  "id": "UCFiE2qnUxHIzGPI4RK09PRw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Furia Online",
+  "id": "UCFUxUM0t3ZerOpFw3Xe4ZpQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "HABLEMOS DE TODO - Alberto Raimundi y Chris Lanz",
+  "id": "UCf1Vk47boh1AYshui3TOAzQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "FUTBOL Y MENUDENCIAS",
+  "id": "UCmSXIvSkiWU_4Eg1HXdJ9vw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Belo Sport",
+  "id": "UCVFM6osuh3DCXKqCGrOe3hw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Ante Todo Fútbol",
+  "id": "UCkIUygP2I_HXBSS66cN7bEQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Austral City",
+  "id": "UCj5m4F4KTnlAsCh1ZuD7Zqg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Sentimiento Naranja ADB",
+  "id": "UCuL8MudYC86_3sbnjkrRzZQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Dame Pelota",
+  "id": "UCS--39VBhxl42W4XUWzmulg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Interior Futbolero TV",
+  "id": "UCGcjTp2bV0JRmtcoYTQYArA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "A TODO BOCA",
+  "id": "UCF_wmEJdoePqmjQp2hj4D4w",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Pasión & Deporte / pasionydeporte",
+  "id": "UCKioiTf43tsSRU0tprS49Aw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Tato Aguilera",
+  "id": "UCAcqM8y1nSTdAtIPYhX-Sgw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "VOCES AURINEGRAS",
+  "id": "UCEVflmEPKFvkyav6g_tLWjw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Valen Tarasiuk",
+  "id": "UC80PUDHyNogkrkQx81oSdAA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Daniel Ibañez",
+  "id": "UC2IyG_F5xZu0v5V3kWsAMcw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Siempre Al Frente",
+  "id": "UCKzozDnqaP0oCBRoeUr63Bg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "La Bitacora Xeneize",
+  "id": "UCZx2Q4hhvEbiQP8qQZNzqYg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Vía Socialista",
+  "id": "UCPX0iJEnzg7hBz_1Zldvuvg",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "CSR Esports Ok",
+  "id": "UCaULBiwgXrnEARQRY-BDeQw",
+  "cat": "Gaming y Esports"
+ },
+ {
+  "nombre": "Rodrigo Ghione Contenido Periodístico",
+  "id": "UCNpdtOJDhTkiKdnMjTUbsZg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Frecuencia Boca",
+  "id": "UCnr9B66iSJmbY_XyxqnWW2w",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "TendenciasArg",
+  "id": "UCSf3tPkAFQDGTWhCRpNWUAg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Somos Boca",
+  "id": "UCqpezoFVQytQbWTMhpdoBow",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Boca es Nuestro",
+  "id": "UCA0pPzbU5yzLJluMh1j-Vrg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Suma Play",
+  "id": "UCimXhau1n9r56QbTLOpx0Tg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Golazo Pro",
+  "id": "UCPOjt50kmIXrBxMAteAlCCw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "El show de Temperley",
+  "id": "UCD1ise5RLIt36JDWXTA0dfA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "TDC ONLINE",
+  "id": "UCrorBcXKU90mD2LW9pBLpQQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Pueblo Quemero",
+  "id": "UCKTFKdih14dg0Ms6LV_Iu6Q",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Independiente no Duerme",
+  "id": "UC6Nr8rVSrwNpF5eDGsPfXGg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "ayelen ledesma",
+  "id": "UCkCj7bu4FMYCNQDdZNvUA4w",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "TinchoCarlu11",
+  "id": "UCFdB_XmIXm7Iil_uFZsD-0g",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Arroyo Al Día",
+  "id": "UC6hMbFcU3M0rw1R7aR0so6A",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "TaroMaxia",
+  "id": "UCtCxxToU9DioDKFYOVFoOHw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Un Poco de Futbol",
+  "id": "UCIbec8Ug5b-JGo3h79QfAbg",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Boca es Boca",
+  "id": "UCwq2vEa11mrAp-2SSV3YyeA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Racingmaníacos",
+  "id": "UC9bybHMNXWT1bm2OweSULLQ",
+  "cat": "Streaming deportivo"
  }
 ]
