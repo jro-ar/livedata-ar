@@ -1026,5 +1026,183 @@
   "claves": [
    "santoro"
   ]
+ },
+ {
+  "n": "Horacio Marín",
+  "cargo": "Presidente de YPF",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "horacio marin"
+  ]
+ },
+ {
+  "n": "Marcos Galperin",
+  "cargo": "Fundador de Mercado Libre",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "galperin"
+  ]
+ },
+ {
+  "n": "Paolo Rocca",
+  "cargo": "Presidente de Techint",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Eduardo Eurnekian",
+  "cargo": "Corporación América",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "eurnekian"
+  ]
+ },
+ {
+  "n": "Martín Migoya",
+  "cargo": "Fundador de Globant",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "migoya"
+  ]
+ },
+ {
+  "n": "Marcelo Mindlin",
+  "cargo": "Pampa Energía",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "mindlin"
+  ]
+ },
+ {
+  "n": "Alfredo Coto",
+  "cargo": "Supermercados Coto",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Hugo Sigman",
+  "cargo": "Grupo Insud",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "sigman"
+  ]
+ },
+ {
+  "n": "Alejandro Bulgheroni",
+  "cargo": "Pan American Energy",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "bulgheroni"
+  ]
+ },
+ {
+  "n": "Héctor Magnetto",
+  "cargo": "Grupo Clarín",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "magnetto"
+  ]
+ },
+ {
+  "n": "Daniel Hadad",
+  "cargo": "Infobae",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "José Luis Manzano",
+  "cargo": "Grupo Integra",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Luis Pagani",
+  "cargo": "Arcor",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Federico Braun",
+  "cargo": "La Anónima",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Jorge Brito",
+  "cargo": "Banco Macro",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Wenceslao Casares",
+  "cargo": "Emprendedor tecnológico",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Cristóbal López",
+  "cargo": "Grupo Indalo",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Javier Madanes Quintanilla",
+  "cargo": "Aluar y Fate",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "madanes"
+  ]
+ },
+ {
+  "n": "Marcelo Figoli",
+  "cargo": "Grupo Alpha Media",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "figoli"
+  ]
+ },
+ {
+  "n": "Daniel Vila",
+  "cargo": "Grupo América",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Teddy Karagozian",
+  "cargo": "Empresario textil",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "karagozian"
+  ]
+ },
+ {
+  "n": "Gustavo Grobocopatel",
+  "cargo": "Productor agropecuario",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "grobocopatel"
+  ]
  }
 ]

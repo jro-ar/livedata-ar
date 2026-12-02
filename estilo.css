@@ -1121,3 +1121,12 @@ a.tile:active{transform:scale(.98)}
 .crece{display:flex;flex-direction:column;gap:6px;border-color:rgba(56,189,248,.35)!important;background:linear-gradient(135deg,rgba(56,189,248,.12),transparent)!important}
 .crece b{font-size:17px}.crece span{color:var(--t2);font-size:14px}.crece div{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .av-ini{width:40px;height:40px;border-radius:50%;background:#1d2b45;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.buscador-p{width:100%;margin:2px 0 12px;font-size:16px;padding:12px 14px;border-radius:14px}
+.cmp-cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:12px}
+.cmp-cab a{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--t1);text-decoration:none}
+.cmp-cab a b{font-size:15px}.cmp-cab a small{font-size:12px;color:var(--t3)}.cmp-cab>span{color:var(--t3);font-weight:800}
+.cmp-cab .av-ini{width:56px;height:56px;font-size:18px}
+.cmp-f{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--borde)}.cmp-f:last-child{border:0}
+.cmp-et{grid-column:1/-1;font-size:12.5px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.cmp-l b{font-size:20px;font-family:"Space Grotesk",sans-serif;color:var(--t2)}.cmp-l b.gana{color:var(--t1)}
+.cmp-b{height:7px;border-radius:5px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden}.cmp-b i{display:block;height:100%;border-radius:5px}

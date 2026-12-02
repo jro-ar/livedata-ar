@@ -14,6 +14,7 @@ const ISO2 = (p) => p.toLowerCase();
 
 /* ------------------------------------------------------------ iconos */
 const IC = {
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
   dash: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
@@ -54,7 +55,7 @@ const MENU = [
   ["Rankings", [["ranking", "Ranking de YouTube", "podium"], ["audiencia", "Horas vistas en vivo", "clock"], ["programas", "Programas más vistos", "tv"], ["podios", "Récords", "flame"], ["tendencias", "En alza", "trend"], ["franjas", "Ganador de cada hora", "clock"]]],
   ["Programación", [["grilla", "Grilla del día", "tv"], ["pronostico", "Pronóstico de pico", "trend"], ["invitados", "Invitados", "users"], ["finalizados", "Vivos anteriores", "film"]]],
   ["Canales", [["favoritos", "Mis canales", "star"], ["categorias", "Categorías", "cats"], ["comparador", "Comparar canales", "bars"], ["real", "Audiencia real", "shield"], ["contenido", "Videos y shorts", "film"], ["pedir", "Pedí tu canal", "userplus"]]],
-  ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"], ["marcas", "Marcas en el stream", "tag"], ["politica", "Rating de políticos", "landmark"]]],
+  ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"], ["marcas", "Marcas en el stream", "tag"], ["politica", "Rating de políticos", "landmark"], ["politica/Empresarios", "Rating de empresarios", "briefcase"]]],
   ["Ajustes", [["notificaciones", "Alertas", "bell"], ["medimos", "Cómo medimos", "shield"], ["perfil", "Mi perfil", "user"], ["explorar", "Otros países", "compass"]]],
 ];
 document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Explorar</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div><div class="mosaico">` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}"><span class="mi">${ic(i)}</span>${t}</a>`).join("") + "</div>").join("");
@@ -1638,7 +1639,7 @@ V.finalizados = async () => {
 /* ---------------- Políticos: lista y ficha de cada uno */
 const slugP = (n) => n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const GRUPOS_P = ["Nación", "Gobernadores", "Provincia de Buenos Aires", "Intendentes", "Referentes"];
-const COL_GRUPO = { "Nación": "#38bdf8", "Gobernadores": "#f59e0b", "Provincia de Buenos Aires": "#22c55e", "Intendentes": "#a78bfa", "Referentes": "#f472b6" };
+const COL_GRUPO = { "Empresarios": "#facc15", "Nación": "#38bdf8", "Gobernadores": "#f59e0b", "Provincia de Buenos Aires": "#22c55e", "Intendentes": "#a78bfa", "Referentes": "#f472b6" };
 const TIT_GRUPO = { "Nación": "del Gobierno nacional", "Gobernadores": "de gobernadores", "Provincia de Buenos Aires": "del gobierno bonaerense", "Intendentes": "de intendentes", "Referentes": "de referentes" };
 const avIni = (x) => `<span class="av-ini" style="color:${COL_GRUPO[x.grupo] || "var(--primary)"};background:${(COL_GRUPO[x.grupo] || "#38bdf8")}22;border:1.5px solid ${(COL_GRUPO[x.grupo] || "#38bdf8")}66">${esc(x.n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span>`;
 V.politica = async (grupo) => {
@@ -1646,21 +1647,27 @@ V.politica = async (grupo) => {
   if (!po) return sinDatos("Las fichas de los políticos se arman una vez por hora. En un rato aparecen.");
   grupo = grupo ? decodeURIComponent(grupo) : "";
   const aud = (x) => x.aud ?? (x.videos || []).reduce((s, v) => s + (v.vistas || 0), 0) + (x.vivos || []).reduce((s, v) => s + (v.pico || 0), 0);
-  const lista = po.lista.filter((x) => !grupo || x.grupo === grupo).sort((a, b) => aud(b) - aud(a) || b.chat - a.chat);
+  const emp = grupo === "Empresarios";
+  const lista = po.lista.filter((x) => (emp ? x.grupo === "Empresarios" : x.grupo !== "Empresarios") && (!grupo || emp || x.grupo === grupo)).sort((a, b) => aud(b) - aud(a) || b.chat - a.chat);
   const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
-  $("#vista").innerHTML = `${cabSimple("Este mes", "Rating " + (grupo ? TIT_GRUPO[grupo] || "" : "de políticos"), `Quién junta más audiencia, de mayor a menor · ${lista.length} ${({ "Nación": "funcionarios", "Gobernadores": "gobernadores", "Provincia de Buenos Aires": "funcionarios", "Intendentes": "intendentes", "Referentes": "referentes" })[grupo] || "políticos"}`)}
-  <div class="chips-cat"><button data-g="" class="${!grupo ? "activo" : ""}">Todos</button>${GRUPOS_P.map((g) => `<button data-g="${esc(g)}" class="${grupo === g ? "activo" : ""}"><span class="pto" style="background:${COL_GRUPO[g]}"></span>${esc(g === "Provincia de Buenos Aires" ? "Provincia de Bs. As." : g)}</button>`).join("")}</div>
-  <div class="lista-acc mt">${lista.map((x, i) => `<a class="facc" href="#/politico/${slugP(x.n)}"><span class="fa-n">${i + 1}</span>${x.canal && can[x.canal] ? av(can[x.canal], "av40") : avIni(x)}<span class="fa-t"><b>${esc(x.n)}</b><small>${esc(x.cargo)}${x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""}</small></span><span class="fa-v"><b>${aud(x) ? K(aud(x)) : "—"}</b></span></a>`).join("")}</div>
-  <div class="nota-pie"><b>Cómo se calcula:</b> sumamos las vistas de sus videos del mes en YouTube y la gente que miraba cada vivo donde apareció con su nombre en el título. Así queda un solo número para comparar a todos. Tocá un político para ver el detalle.</div>`;
+  $("#vista").innerHTML = `${cabSimple("Este mes", "Rating " + (emp ? "de empresarios" : grupo ? TIT_GRUPO[grupo] || "" : "de políticos"), `Quién junta más audiencia, de mayor a menor · ${lista.length} ${({ "Nación": "funcionarios", "Gobernadores": "gobernadores", "Provincia de Buenos Aires": "funcionarios", "Intendentes": "intendentes", "Referentes": "referentes" })[grupo] || (emp ? "empresarios" : "políticos")}`)}
+  <input class="inp buscador-p" id="bp" type="search" placeholder="Buscar por nombre, cargo o lugar…" value="${esc(sessionStorage.getItem("vz_bp") || "")}">
+  ${emp ? "" : `<div class="chips-cat"><button data-g="" class="${!grupo ? "activo" : ""}">Todos</button>${GRUPOS_P.map((g) => `<button data-g="${esc(g)}" class="${grupo === g ? "activo" : ""}"><span class="pto" style="background:${COL_GRUPO[g]}"></span>${esc(g === "Provincia de Buenos Aires" ? "Provincia de Bs. As." : g)}</button>`).join("")}</div>`}
+  <div class="lista-acc mt">${lista.map((x, i) => `<a class="facc" href="#/politico/${slugP(x.n)}"><span class="fa-n">${i + 1}</span>${x.canal && can[x.canal] ? av(can[x.canal], "av40") : avIni(x)}<span class="fa-t"><b>${esc(x.n)}</b><small>${esc(x.cargo)}${x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""}</small></span><span class="fa-v"><b>${aud(x) ? K(aud(x)) : "—"}</b></span></a>`).join("") || '<div class="vacio">Se están buscando sus videos. En unos minutos aparecen.</div>'}</div>
+  <div class="nota-pie"><b>Cómo se calcula:</b> sumamos las vistas de sus videos del mes en YouTube y la gente que miraba cada vivo donde apareció con su nombre en el título. Así queda un solo número para comparar a todos. Tocá un nombre para ver el detalle o compararlo con otro.</div>`;
   $$(".chips-cat button").forEach((b) => (b.onclick = () => (location.hash = "#/politica/" + encodeURIComponent(b.dataset.g))));
   const act = $(".chips-cat .activo"); if (act) act.parentElement.scrollLeft = act.offsetLeft - 16;
+  const sinAc = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const filtrar = () => { const q = sinAc($("#bp").value.trim()); try { sessionStorage.setItem("vz_bp", $("#bp").value); } catch {}
+    $$(".lista-acc .facc").forEach((a, i) => { const x = lista[i]; a.style.display = !q || sinAc(x.n + " " + x.cargo + " " + x.lugar).includes(q) ? "" : "none"; }); };
+  $("#bp").oninput = filtrar; filtrar();
 };
 V.politico = async (sl) => {
   const [po, can] = await Promise.all([cargar("politicos/AR.json", 30), D.canales()]);
   const x = po?.lista.find((p) => slugP(p.n) === sl);
   if (!x) return sinDatos("No encontramos ese político.");
   const vid = (v) => `<a class="facc" href="${ytv(v.vid)}" target="_blank" rel="noopener"><img class="fa-th" src="${thumb(v.vid)}" loading="lazy" alt=""><span class="fa-t"><b>${esc(v.tit)}</b><small>${esc(v.sub)}</small></span><span class="fa-v"><b>${v.val}</b></span></a>`;
-  $("#vista").innerHTML = `<a href="#/politica" class="sub" style="display:inline-flex;align-items:center;gap:4px">${ic("back")} Políticos</a>
+  $("#vista").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><a href="#/${x.grupo === "Empresarios" ? "politica/Empresarios" : "politica"}" class="sub" style="display:inline-flex;align-items:center;gap:4px">${ic("back")} ${x.grupo === "Empresarios" ? "Empresarios" : "Políticos"}</a><button class="btn" id="p-cmp">Comparar</button></div>
   ${cabSimple(esc(x.cargo) + (x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""), esc(x.n), "")}
   <section class="hero-num"><div class="hn-et">Audiencia del mes</div><div class="hn-num">${miles(x.aud ?? 0)}</div><div class="hn-frase">Puesto ${po.lista.slice().sort((a, b) => (b.aud || 0) - (a.aud || 0)).findIndex((p) => p.n === x.n) + 1} de ${po.lista.length} políticos</div></section>
   <div class="tiles">
@@ -1674,6 +1681,32 @@ V.politico = async (sl) => {
   <div class="lista-acc">${x.videos.map((v) => vid({ vid: v.vid, tit: v.tit, sub: `${v.canal} · ${v.hace}`, val: K(v.vistas) })).join("") || '<div class="vacio">Buscando… se actualiza una vez por día.</div>'}</div>
   ${x.canales.length ? `<div class="sec-cab"><h2>Canales que más lo nombran</h2></div><div class="lista-acc">${x.canales.filter(([c]) => can[c]).map(([c, k]) => filaAcc(can[c], null, "", null, null, `${k[0] ? k[0] + " veces en títulos" : ""}${k[0] && k[1] ? " · " : ""}${k[1] ? k[1] + " en el chat" : ""}`)).join("")}</div>` : ""}
   <div class="nota-pie">El número de cada vivo es su pico de audiencia. El de cada video, sus vistas.</div>`;
+  $("#p-cmp").onclick = () => elegirPersona(po, x, (otro) => (location.hash = `#/comparar-p/${sl}/${slugP(otro.n)}`));
+};
+function elegirPersona(po, x, listo) {
+  const m = modal(`<h3 style="margin:0 0 12px">Comparar a ${esc(x.n)} con…</h3><input class="inp" id="cp-q" list="cp-l" placeholder="Escribí un nombre…" style="width:100%"><datalist id="cp-l">${po.lista.filter((p) => p.n !== x.n).map((p) => `<option value="${esc(p.n)}">`).join("")}</datalist>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn gris" id="cp-no">Cancelar</button><button class="btn" id="cp-ok">Comparar</button></div>`);
+  $("#cp-no", m).onclick = () => m.remove();
+  $("#cp-ok", m).onclick = () => { const v = $("#cp-q", m).value.trim().toLowerCase(); const o = po.lista.find((p) => p.n.toLowerCase() === v); if (!o) return aviso("Elegí un nombre de la lista"); m.remove(); listo(o); };
+}
+V["comparar-p"] = async (a, b) => {
+  const po = await cargar("politicos/AR.json", 30);
+  const A = po?.lista.find((p) => slugP(p.n) === a), B = po?.lista.find((p) => slugP(p.n) === b);
+  if (!A || !B) return sinDatos("No encontramos a uno de los dos.");
+  const ord = po.lista.slice().sort((p, q) => (q.aud || 0) - (p.aud || 0));
+  const pos = (x) => ord.filter((p) => (p.grupo === "Empresarios") === (x.grupo === "Empresarios")).findIndex((p) => p.n === x.n) + 1;
+  const fila = (et, va, vb, fmt = K, menor = false) => { const mx = Math.max(va, vb, 1); const gA = menor ? va <= vb : va >= vb; const barra = (v, g) => (menor ? "" : `<div class="cmp-b"><i style="width:${(v / mx) * 100}%;background:${COL_GRUPO[g.grupo]}"></i></div>`);
+    return `<div class="cmp-f"><div class="cmp-et">${et}</div><div class="cmp-l"><b class="${gA ? "gana" : ""}">${fmt(va)}</b>${barra(va, A)}</div><div class="cmp-l"><b class="${!gA ? "gana" : ""}">${fmt(vb)}</b>${barra(vb, B)}</div></div>`; };
+  const gana = (A.aud || 0) >= (B.aud || 0) ? A : B, pierde = gana === A ? B : A;
+  const veces = pierde.aud ? (gana.aud / pierde.aud) : null;
+  $("#vista").innerHTML = `<a href="#/politico/${a}" class="sub" style="display:inline-flex;align-items:center;gap:4px">${ic("back")} ${esc(A.n)}</a>
+  ${cabSimple("Comparación · este mes", "Cara a cara", "")}
+  <div class="cmp-cab"><a href="#/politico/${a}">${avIni(A)}<b>${esc(A.n)}</b><small>${esc(A.cargo)}</small></a><span>vs</span><a href="#/politico/${b}">${avIni(B)}<b>${esc(B.n)}</b><small>${esc(B.cargo)}</small></a></div>
+  <section class="hero-num" style="text-align:center"><div class="hn-et">Gana</div><div class="hn-num" style="font-size:34px">${esc(gana.n)}</div><div class="hn-frase sube">${veces && veces >= 1.05 ? `junta ${veces.toFixed(1).replace(".", ",")} veces más audiencia` : "están prácticamente parejos"}</div></section>
+  <div class="card mt">${fila("Audiencia del mes", A.aud || 0, B.aud || 0)}${fila("Vistas en videos", A.aud_videos || 0, B.aud_videos || 0)}${fila("Gente en vivos", A.aud_vivos || 0, B.aud_vivos || 0)}${fila("Vivos donde apareció", A.vivos.length, B.vivos.length, String)}${fila("Puesto en el ranking", pos(A), pos(B), (n) => "#" + n, true)}</div>
+  <div style="text-align:center;margin-top:14px"><button class="btn gris" id="cp-otro">Comparar con otro</button></div>
+  <div class="nota-pie">En "Puesto", el número más chico es el mejor.</div>`;
+  $("#cp-otro").onclick = () => elegirPersona(po, A, (o) => (location.hash = `#/comparar-p/${a}/${slugP(o.n)}`));
 };
 
 /* ============================================================ GRILLA, COMPARADOR, PEDIDOS, METODO */
