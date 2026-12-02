@@ -1204,5 +1204,241 @@
   "claves": [
    "grobocopatel"
   ]
+ },
+ {
+  "n": "Ezequiel Carballo",
+  "cargo": "Banco Macro",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Enrique Eskenazi",
+  "cargo": "Grupo Petersen",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "eskenazi"
+  ]
+ },
+ {
+  "n": "Eduardo Costantini",
+  "cargo": "Consultatio y MALBA",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Gustavo Salinas",
+  "cargo": "Toyota",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Martín Galdeano",
+  "cargo": "Ford",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Daniel Herrero",
+  "cargo": "Mercedes-Benz",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Gastón Bourdieu",
+  "cargo": "Banco Galicia",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Fabián Kon",
+  "cargo": "Banco Galicia",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Pierpaolo Barbieri",
+  "cargo": "Ualá",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Claudio Belocopitt",
+  "cargo": "Swiss Medical",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "belocopitt"
+  ]
+ },
+ {
+  "n": "Darío Werthein",
+  "cargo": "Grupo Werthein",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Cristian García Sarubbi",
+  "cargo": "OSDE",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Alejandro Simón",
+  "cargo": "Sancor Seguros",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Sebastián Bagó",
+  "cargo": "Laboratorios Bagó",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Luis Perez Companc",
+  "cargo": "Molinos Río de la Plata",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "luis pérez companc"
+  ]
+ },
+ {
+  "n": "Adelmo Gabbi",
+  "cargo": "Bolsa de Comercio",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Héctor Aranda",
+  "cargo": "Artear",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Gustavo Scaglione",
+  "cargo": "Telefe",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Diego Finkelstein",
+  "cargo": "DF Entertainment",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Eduardo Elsztain",
+  "cargo": "IRSA",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "elsztain"
+  ]
+ },
+ {
+  "n": "Alejandro Stevenazzi",
+  "cargo": "Puma Energy",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "stevenazzi"
+  ]
+ },
+ {
+  "n": "Alejandro Butti",
+  "cargo": "Banco Santander",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Oscar Sardi",
+  "cargo": "Transportadora Gas del Sur",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Ricardo Markous",
+  "cargo": "Tecpetrol",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "markous"
+  ]
+ },
+ {
+  "n": "Rubén Cherñajovsky",
+  "cargo": "Grupo Newsan",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "cherñajovsky",
+   "chernajovsky"
+  ]
+ },
+ {
+  "n": "Miguel Galuccio",
+  "cargo": "Vista Energy",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "galuccio"
+  ]
+ },
+ {
+  "n": "Martín Cabrales",
+  "cargo": "Cabrales",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Alberto Grimoldi",
+  "cargo": "Grimoldi",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Sergio Faifman",
+  "cargo": "Loma Negra",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": [
+   "faifman"
+  ]
+ },
+ {
+  "n": "Martín Berardi",
+  "cargo": "Ternium",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
+ },
+ {
+  "n": "Martín Eurnekian",
+  "cargo": "Aeropuertos Argentina",
+  "lugar": "Argentina",
+  "grupo": "Empresarios",
+  "claves": []
  }
 ]

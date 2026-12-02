@@ -918,7 +918,7 @@ DISTINTIVOS = {"milei", "villarruel", "santilli", "pettovello", "sturzenegger", 
                "cascallares", "nardini", "selci", "mieri", "susbielles", "achaval", "achával", "sujarchuk", "alak", "zdero", "llaryora", "frigerio",
                "insfran", "insfrán", "sadir", "ziliotto", "passalacqua", "weretilneck", "pullaro", "jaldo", "melella", "grabois", "bregman",
                "espert", "larreta", "lousteau", "monzo", "monzó", "recalde", "quirno", "ravier",
-               "galperin", "eurnekian", "migoya", "mindlin", "bulgheroni", "magnetto", "madanes", "figoli", "karagozian", "grobocopatel"}
+               "galperin", "eurnekian", "migoya", "mindlin", "bulgheroni", "eskenazi", "belocopitt", "elsztain", "stevenazzi", "markous", "cherñajovsky", "chernajovsky", "galuccio", "faifman", "magnetto", "madanes", "figoli", "karagozian", "grobocopatel"}
 # nombres comunes que comparten otras personas (un futbolista, un actor): solo cuentan si el titulo tambien nombra su cargo o su lugar
 CONTEXTO = {"Julián Álvarez": "lanus|lanús|intendente", "Pablo López": "ministro|economia bonaerense|economía bonaerense|kicillof|provincia",
             "Javier Rodríguez": "ministro|agrario|kicillof", "Javier Alonso": "ministro|seguridad|kicillof|provincia",
