@@ -1165,7 +1165,7 @@
  {
   "nombre": "Vía Socialista",
   "id": "UCPX0iJEnzg7hBz_1Zldvuvg",
-  "cat": "Noticias y Política"
+  "cat": "Streaming político"
  },
  {
   "nombre": "CSR Esports Ok",
@@ -1261,5 +1261,85 @@
   "nombre": "Racingmaníacos",
   "id": "UC9bybHMNXWT1bm2OweSULLQ",
   "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Comunidad Organizada",
+  "id": "UCCibRFbyaiOjfL_eMRFLvEg",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Bull Market",
+  "id": "UCXgsCoIhEUIwWvGK_JDY21w",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Santiago Cúneo - Oficial",
+  "id": "UCHlJ04IaUaJcuhk_E-UHNHg",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "ManuDirecto",
+  "id": "UCayRZ7IP1RUk3eMiNjFCM9Q",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Clima Argentina en Vivo",
+  "id": "UCi3goFDCwx8k59RSVp4mKoQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Fran Fijap",
+  "id": "UC0sLSGnT5u_yChwKjBSJ8jw",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Derecha Diario TV",
+  "id": "UCicmqOz0mgEUY_NqgEbWy1A",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Cuarteteando",
+  "id": "UC6786bpkxmtqw2YgicH4g3A",
+  "cat": "Música"
+ },
+ {
+  "nombre": "El Peluca Milei",
+  "id": "UCz489cQmrgH57sShDiatwfw",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "César Moreno",
+  "id": "UC8MU__RWNw1cSzqHpRyt1_g",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Multimedio Mordisquito",
+  "id": "UCjabTl2rRfH8BAg2PfCxYKg",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Somos Godoy Cruz",
+  "id": "UCsBuo-7OY-ri2ezWXAlhLqQ",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Cultura Política Para El Ser Nacional",
+  "id": "UCTCuGMgA0d6Lqq_FNMyPTYg",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "UN CORRENTINO LIBERAL",
+  "id": "UCyHSILdkoHKmexb7j2vtksg",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Alejandro Pueblas",
+  "id": "UCffR4X59wDMLhgXE8vwvSuQ",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "La Izquierda Diario +",
+  "id": "UCOukkFXxzls-KcvtlgpiWEQ",
+  "cat": "Streaming político"
  }
 ]

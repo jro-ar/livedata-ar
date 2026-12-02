@@ -67,7 +67,7 @@ PAISES = {
     "EC": {"nombre": "Ecuador", "en": "Ecuador", "hl": "es", "q": Q_ES},
 }
 EN_A_ISO = {v["en"]: k for k, v in PAISES.items()}
-CATEGORIAS = ["Televisión", "Streaming", "Radio", "Noticias y Política", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
+CATEGORIAS = ["Televisión", "Streaming", "Radio", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
               "Contenido Infantil", "Gobierno e Institucional", "Youtubers", "Educación y Aprendizaje", "Tecnología",
               "Naturaleza y Animales", "Economía y Finanzas", "Religioso y Espiritual", "Marcas y Empresas", "Otros / Especializados"]
 
@@ -360,7 +360,8 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
     # por descripcion y titulos de sus vivos
     reglas = [("Radio", r" radio | fm | am \d| emisora"), ("Gaming y Esports", r" gaming| gamer| videojuego| minecraft| fortnite| roblox| gta | twitch| stream de juegos| partida"),
               ("Streaming deportivo", r" futbol| deport| hincha| partido| boca juniors| river plate| racing| independiente| san lorenzo| afa | liga profesional| previa| post partido"),
-              ("Noticias y Política", r" politica| opinion| analisis politico| milei| kirchner| peronismo| libertario"),
+              ("Streaming político", r" militancia| militante| peronismo| peronista| libertario| kirchnerismo| antikirchner| la libertad avanza| izquierda| derecha| patria| opinion politica"),
+              ("Noticias y Política", r" politica| analisis politico| milei| kirchner"),
               ("Noticias y Política", r" noticias| periodismo| periodistico| informativo| actualidad"),
               ("Música", r" musica| cumbia| folklore| cuarteto| rock | banda | recital| dj "),
               ("Televisión", r" canal de television| television abierta| senal | canal \d"),
