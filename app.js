@@ -66,18 +66,33 @@ document.getElementById("secciones").innerHTML = SECCIONES.map(([r, t]) => `<a h
 
 /* ------------------------------------------------------------ datos */
 const cache = {};
+/* Arranque rápido: la primera vez que se pide cada dato, muestra al instante la última copia guardada
+   en el teléfono y trae la nueva por detrás; cuando llega, redibuja la pantalla una sola vez. */
+const INICIO = Date.now(), CAJA = "rs-datos-v1";
+let redibujo = null;
+function pedirRedibujo() { clearTimeout(redibujo); redibujo = setTimeout(() => ruta(), 300); }
+async function guardada(ruta) { try { const c = await caches.open(CAJA); const r = await c.match(ruta); return r ? await r.json() : null; } catch { return null; } }
+async function guardar(ruta, v) { try { const c = await caches.open(CAJA); await c.put(ruta, new Response(JSON.stringify(v))); } catch {} }
+async function bajar(ruta, ahora) {
+  const r = await fetch(BASE + ruta + "?v=" + Math.floor(ahora / 60000), { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  const v = await r.json();
+  cache[ruta] = { t: Date.now(), v }; guardar(ruta, v);
+  return v;
+}
 async function cargar(ruta, min = 2) {
   const ahora = Date.now();
   if (cache[ruta] && ahora - cache[ruta].t < min * 60000) return cache[ruta].v;
-  try {
-    const r = await fetch(BASE + ruta + "?v=" + Math.floor(ahora / 60000), { cache: "no-store" });
-    if (!r.ok) throw new Error(r.status);
-    const v = await r.json();
-    cache[ruta] = { t: ahora, v };
-    return v;
-  } catch (e) {
-    return cache[ruta] ? cache[ruta].v : null;
+  if (!cache[ruta] && ahora - INICIO < 20000 && "caches" in window) {
+    const vieja = await guardada(ruta);
+    if (vieja) {
+      cache[ruta] = { t: 0, v: vieja };
+      bajar(ruta, ahora).then(pedirRedibujo, () => {});
+      return vieja;
+    }
   }
+  try { return await bajar(ruta, ahora); }
+  catch (e) { return cache[ruta] ? cache[ruta].v : null; }
 }
 const D = {
   ahora: () => cargar("ahora.json", 1),
@@ -349,6 +364,7 @@ V.explorar = async (detalle) => {
   panelLista();
   if (detalle) panelPais(detalle);
   try {
+    if (!window.d3 || !window.topojson) { const js = (u) => new Promise((ok, mal) => { const e = document.createElement("script"); e.src = u; e.onload = ok; e.onerror = mal; document.head.appendChild(e); }); await js("https://cdn.jsdelivr.net/npm/d3-array@3"); await js("https://cdn.jsdelivr.net/npm/d3-geo@3"); await js("https://cdn.jsdelivr.net/npm/topojson-client@3"); }
     if (!mundo) mundo = await (await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")).json();
     const el = $("#mapa"); const W = el.clientWidth || 800, H = el.clientHeight || 500;
     const geo = topojson.feature(mundo, mundo.objects.countries);
