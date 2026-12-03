@@ -1351,31 +1351,40 @@ V["en-vivo"] = async () => {
   const cats = {}; enP.forEach((l) => { const c = can[l.cid]?.cat || "Otros / Especializados"; cats[c] = (cats[c] || 0) + l.viewers; });
   const co = Object.entries(cats).sort((x, y) => ordenCat(x[0], y[0]));
   const m = {};
-  enP.filter((l) => !cat || can[l.cid]?.cat === cat).forEach((l) => { const x = (m[l.cid] ||= { cid: l.cid, yt: 0, ant: 0 }); x.yt += l.viewers; x.ant += l.v1h || 0; });
+  enP.filter((l) => !cat || can[l.cid]?.cat === cat).forEach((l) => { const x = (m[l.cid] ||= { cid: l.cid, yt: 0, ant: 0, ini: l.ini }); x.yt += l.viewers; x.ant += l.v1h || 0; x.ini = Math.min(x.ini ?? l.ini, l.ini); });
   for (const cid of Object.keys(mc)) if (can[cid] && !m[cid] && (pv(cid, "tw") || pv(cid, "kk")) && (!cat || can[cid].cat === cat)) m[cid] = { cid, yt: 0, ant: 0 };
   Object.values(m).forEach((x) => { x.tw = pv(x.cid, "tw"); x.kk = pv(x.cid, "kk"); x.tot = plat === "yt" ? x.yt : plat === "tw" ? x.tw : plat === "kk" ? x.kk : x.yt + x.tw + x.kk; });
   const orden = Object.values(m).filter((x) => x.tot > 0 && can[x.cid]).sort((x, y) => y.tot - x.tot);
   const tot = orden.reduce((s, x) => s + x.tot, 0);
   const nPlat = { tw: Object.keys(mc).filter((c) => pv(c, "tw")).length, kk: Object.keys(mc).filter((c) => pv(c, "kk")).length };
   const lim = +(sessionStorage.getItem("vz_vlim") || 30);
-  const s3 = await seriesRecientes(p, 3, orden.slice(0, lim).map((x) => x.cid));
   const sub = (x) => {
     const pc = tot ? Math.round((x.tot / tot) * 100) : 0;
     const otras = plat === "" && (x.tw || x.kk) ? " · " + [x.yt ? "YouTube " + K(x.yt) : "", x.tw ? "Twitch " + K(x.tw) : "", x.kk ? "Kick " + K(x.kk) : ""].filter(Boolean).join(" + ") : "";
     return `${pc >= 1 ? pc + "% del total" : esc(can[x.cid].cat || "")}${otras}`;
   };
+  const filaVivo = (x, i) => {
+    const d = plat === "" || plat === "yt" ? pctDe(x.yt, x.ant) : null, c = can[x.cid];
+    const min = x.ini != null ? tAhora() - x.ini : null, nuevo = min != null && min < 15;
+    return `<a class="lv-fila" href="#/canal/${x.cid}"><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}${nom(c)}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? (d > 0 ? "▲" : "▼") + Math.abs(d) + "%" : ""}</span></a>`;
+  };
+  const grupos = {}; orden.forEach((x) => (grupos[can[x.cid].cat || "Otros / Especializados"] ||= []).push(x));
+  const ordenGrupos = Object.entries(grupos).sort((x, y) => ordenCat(x[0], y[0]));
   $("#vista").innerHTML = `
   <div class="hoy-cab"><div><div class="fecha"><span class="live">LIVE</span> ${orden.length} canales</div><h1>En vivo ahora</h1></div>${await selectorPais(true, true)}</div>
   <div class="hn-mini"><b>${miles(tot)}</b> personas mirando${cat ? " " + esc(cat) : ""}</div>
   <div class="chips-cat"><button data-c="" class="${!cat ? "activo" : ""}">Todas</button>${co.map(([n]) => `<button data-c="${esc(n)}" class="${cat === n ? "activo" : ""}">${esc(n)}</button>`).join("")}</div>
   ${p === "AR" && (nPlat.tw || nPlat.kk) ? `<div style="margin:10px 0 0">${pestanasPer(plat, [["", "Todas"], ["yt", "YouTube"], ["tw", "Twitch"], ["kk", "Kick"]], "vplat")}</div>` : ""}
-  <div class="lista-acc mt">${orden.slice(0, lim).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.tot), plat === "" || plat === "yt" ? pctDe(x.yt, x.ant) : null, serieDe(s3, x.cid), sub(x))).join("") || '<div class="vacio">Nadie en vivo en esta categoría</div>'}</div>
-  ${orden.length > lim ? `<div style="text-align:center;margin-top:12px"><button class="btn gris" id="vmas">Ver ${Math.min(orden.length - lim, 30)} más</button></div>` : ""}
-  <div class="nota-pie">El número es cuánta gente mira ahora. El % verde o rojo es cuánto cambió en la última hora. La rayita muestra las últimas 3 horas.</div>`;
+  ${cat ? `<div class="lv-grupo">${orden.slice(0, lim).map((x, i) => filaVivo(x, i + 1)).join("") || '<div class="vacio">Nadie en vivo en esta categoría</div>'}</div>
+  ${orden.length > lim ? `<div style="text-align:center;margin-top:12px"><button class="btn gris" id="vmas">Ver ${Math.min(orden.length - lim, 30)} más</button></div>` : ""}`
+  : `<div class="lv-cab"><span style="background:var(--vivo)"></span><b>Los más vistos ahora</b></div><div class="lv-grupo">${orden.slice(0, 5).map((x, i) => filaVivo(x, i + 1)).join("")}</div>` + ordenGrupos.map(([n, l]) => `<div class="lv-cab"><span style="background:${COL_CAT[n] || "#64748b"}"></span><b>${esc(n)}</b><em>${K(l.reduce((s, x) => s + x.tot, 0))}</em></div>
+    <div class="lv-grupo">${l.slice(0, 8).map((x, i) => filaVivo(x, i + 1)).join("")}${l.length > 8 ? `<button class="lv-mas" data-c="${esc(n)}">Ver los ${l.length} de ${esc(n)} ›</button>` : ""}</div>`).join("") || '<div class="vacio">Nadie en vivo ahora</div>'}
+  <div class="nota-pie">El número es cuánta gente mira ahora. La flecha muestra cuánto cambió en la última hora. Punto rojo: arrancó hace menos de 15 minutos.</div>`;
   alCambiarPais(ruta);
   $$(".chips-cat button").forEach((b) => (b.onclick = () => { sessionStorage.setItem("vz_cat", b.dataset.c); sessionStorage.removeItem("vz_vlim"); ruta(); }));
   alPestana("vplat", (k) => { sessionStorage.setItem("vz_plat", k); ruta(); });
   if ($("#vmas")) $("#vmas").onclick = () => { sessionStorage.setItem("vz_vlim", lim + 30); ruta(); };
+  $$(".lv-mas").forEach((b) => (b.onclick = () => { sessionStorage.setItem("vz_cat", b.dataset.c); sessionStorage.removeItem("vz_vlim"); ruta(); window.scrollTo(0, 0); }));
 };
 
 const finMes = (m) => { const [y, mm] = m.split("-").map(Number); return new Date(Date.UTC(y, mm, 0)).toISOString().slice(0, 10); };
