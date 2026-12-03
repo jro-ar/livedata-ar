@@ -1264,7 +1264,7 @@ V.dash = async () => {
   const d = dp.delta_pct != null ? Math.round(dp.delta_pct) : null;
   const frase = d == null ? "" : d > 0 ? `▲ ${d}% más que ayer a esta hora` : d < 0 ? `▼ ${-d}% menos que ayer a esta hora` : "Igual que ayer a esta hora";
   const fecha = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" });
-  const tile = (et, val, sub, href) => `<${href ? `a href="${href}"` : "div"} class="tile"><span class="tl-et">${et}</span><b class="tl-v">${val}</b><span class="tl-s">${sub || ""}</span></${href ? "a" : "div"}>`;
+  const tile = (et, val, sub, href) => `<${href ? `a href="${href}"` : "div"} class="tile"><span class="tl-et">${et}</span><b class="tl-v${/[a-záéíóúñ]{3,}/i.test(String(val).replace(/<[^>]*>/g, "")) ? " tl-nom" : ""}">${val}</b><span class="tl-s">${sub || ""}</span></${href ? "a" : "div"}>`;
   const uno = orden[0];
   $("#vista").innerHTML = `
   <div class="hoy-cab"><div><div class="fecha">${esc(fecha)}</div><h1>Hoy</h1></div>${await selectorPais()}</div>

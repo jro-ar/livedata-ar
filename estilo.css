@@ -1131,3 +1131,15 @@ a.tile:active{transform:scale(.98)}
 .cmp-l b{font-size:20px;font-family:"Space Grotesk",sans-serif;color:var(--t2)}.cmp-l b.gana{color:var(--t1)}
 .cmp-b{height:7px;border-radius:5px;background:rgba(255,255,255,.07);margin-top:5px;overflow:hidden}.cmp-b i{display:block;height:100%;border-radius:5px}
 .guia-ins{margin:0 0 12px;padding-left:20px;line-height:1.7;font-size:15px}.ic-ios{display:inline-block;border:1.5px solid var(--primary);border-radius:5px;padding:0 4px;color:var(--primary);font-size:12px}
+
+/* Letra más liviana y nombres completos (dic 2026) */
+.tl-et{font-size:12px;font-weight:600;letter-spacing:.05em}
+.tl-v{font-weight:600}
+.tl-v.tl-nom{font-family:var(--font);font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .tl-s{margin-top:auto}
+.hn-num{font-weight:600}
+.hn-frase{font-weight:600}
+.hn-mini b{font-weight:600}
+.fa-t b{font-weight:600}
+.fa-v b{font-weight:600}
+.sec-cab h2{font-weight:700}
