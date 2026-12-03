@@ -51,7 +51,7 @@ const IC = {
 const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${IC[n] || ""}</svg>`;
 
 const MENU = [
-  ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["pizarra", "Multipantalla", "board"], ["momentos", "Momentos de pico", "bolt"], ["duelo", "Duelo en vivo", "bars"], ["multi", "YouTube, Twitch y Kick", "globe"]]],
+  ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["pizarra", "Multipantalla", "board"], ["momentos", "Momentos de pico", "bolt"], ["duelo", "Duelo en vivo", "bars"], ["multi", "YouTube, Twitch y Kick", "globe"], ["noches", "Noches especiales", "flame"]]],
   ["Rankings", [["ranking", "Todos los rankings", "podium"], ["tendencias", "En alza", "trend"], ["franjas", "Ganador de cada hora", "clock"], ["real", "Audiencia real", "shield"]]],
   ["Programación", [["grilla", "Grilla del día", "tv"], ["pronostico", "Pronóstico de pico", "trend"], ["invitados", "Invitados", "users"], ["finalizados", "Vivos anteriores", "film"]]],
   ["Canales", [["favoritos", "Mis canales", "star"], ["categorias", "Categorías", "cats"], ["comparador", "Comparar canales", "bars"], ["contenido", "Videos y shorts", "film"], ["pedir", "Pedí tu canal", "userplus"]]],
@@ -1300,6 +1300,70 @@ async function compartirApp() {
   if (navigator.share) { try { await navigator.share(d); } catch {} return; }
   try { await navigator.clipboard.writeText(d.text + " " + d.url); aviso("Link copiado: pegalo donde quieras"); } catch { aviso(d.url); }
 }
+/* ===================== Noches especiales (debates, elecciones, finales) ===================== */
+async function todasLasNoches() {
+  let man = []; try { man = await (await fetch("eventos.json?v=" + Math.floor(Date.now() / 600000))).json(); } catch {}
+  const au = (await cargar("noches.json", 3)) || {};
+  const auto = [...(au.lista || []), ...(au.abierta ? [{ ...au.abierta, encurso: true }] : [])];
+  const l = [
+    ...man.map((e) => ({ id: e.id, nombre: e.nombre, fecha: e.fecha, desde: tDeFecha(e.fecha, e.desde || "00:00"), hasta: tDeFecha(e.fecha, e.hasta || "23:59"), manual: true })),
+    ...auto.filter((x) => !man.some((e) => e.fecha === x.fecha && tDeFecha(e.fecha, e.desde || "00:00") <= x.hasta && tDeFecha(e.fecha, e.hasta || "23:59") >= x.desde))
+      .map((x) => ({ ...x, desde: x.desde - 15, hasta: x.hasta + 15 })),
+  ];
+  return l.sort((x, y) => y.desde - x.desde);
+}
+async function calcularNoche(n) {
+  const [dia, can, tot] = await Promise.all([D.dia("AR", n.fecha), D.canales(), D.totales("AR")]);
+  if (!dia || !can) return null;
+  const ms = dia.m.filter((m) => m.t >= n.desde && m.t <= Math.min(n.hasta, tAhora())).sort((x, y) => x.t - y.t);
+  if (!ms.length) return null;
+  const porC = {}, serie = [];
+  ms.forEach((m, i) => {
+    const dt = Math.min(15, ((ms[i + 1]?.t ?? m.t + 5) - m.t)) / 60, sc = {};
+    for (const [vid, v] of Object.entries(m.d)) { const cid = dia.vids[vid]?.cid; if (!cid || !can[cid]) continue; sc[cid] = (sc[cid] || 0) + v; }
+    let total = 0;
+    for (const [cid, v] of Object.entries(sc)) { const x = (porC[cid] ||= { cid, pico: 0, hv: 0, s: {} }); x.pico = Math.max(x.pico, v); x.hv += v * dt; x.s[m.t] = v; total += v; }
+    serie.push([m.t, total]);
+  });
+  const pico = serie.reduce((b, x) => (x[1] > b[1] ? x : b), [0, 0]);
+  const mod = (t) => (t - 180 + 14400) % 1440, ini = mod(n.desde), fin = mod(n.hasta);
+  const previos = Object.keys(tot || {}).filter((d) => d < n.fecha).sort().slice(-7).map((d) => {
+    const v = (tot[d] || []).filter(([t]) => mod(t) >= ini && mod(t) <= fin).map(([, x]) => x); return v.length ? Math.max(...v) : null; }).filter((x) => x);
+  const normal = previos.length ? previos.reduce((s, x) => s + x, 0) / previos.length : null;
+  const rank = Object.values(porC).sort((x, y) => y.pico - x.pico);
+  const vidTop = (() => { let b = null, bv = 0; ms.forEach((m) => Object.entries(m.d).forEach(([vid, v]) => { if (v > bv) { bv = v; b = vid; } })); return b; })();
+  return { ms, serie, pico, normal, rank, can, titulo: dia.vids[vidTop]?.titulo || "" };
+}
+V.noches = async () => {
+  const l = await todasLasNoches();
+  $("#vista").innerHTML = `${cabSimple("Eventos", "Noches especiales", "Debates, elecciones, partidos y finales: minuto a minuto y quién ganó la noche")}
+  <div class="lista-acc mt">${l.map((n) => `<a class="facc" href="#/noche/${encodeURIComponent(n.id)}"><span class="fa-n">${n.encurso ? '<span class="dot vivo"></span>' : "🔥"}</span><div class="fa-t"><b>${esc(n.nombre || "Noche del " + fechaCorta(n.fecha))}</b><small>${DIA_TXT(n.fecha)} · ${horaDe(n.desde)} a ${n.encurso ? "ahora" : horaDe(n.hasta)}${n.encurso ? " · en curso" : ""}</small></div>${n.pico ? `<div class="fa-v"><b>${K(n.pico)}</b><small class="muted" style="font-size:11px">pico</small></div>` : ""}</a>`).join("") || '<div class="vacio" style="padding:22px">Todavía no hubo noches especiales. Cuando la audiencia se dispare muy por encima de lo normal (un debate, una final, una elección) aparece acá sola.</div>'}</div>
+  <div class="nota-pie">Se guardan solas cuando la audiencia total supera 1,6 veces lo normal para esa hora y pasa el medio millón de personas. Para un evento anunciado, avisale a RatingStream la fecha y el horario.</div>`;
+};
+V.noche = async (id) => {
+  id = decodeURIComponent(id || "");
+  const n = (await todasLasNoches()).find((x) => x.id === id);
+  if (!n) { $("#vista").innerHTML = '<div class="tarjeta vacio">No encontramos esa noche. <a href="#/noches">Ver todas</a></div>'; return; }
+  const r = await calcularNoche(n);
+  if (!r) return sinDatos("Todavía no hay datos de esa noche.");
+  const nombre = n.nombre || (r.titulo ? r.titulo.replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").slice(0, 70) : "Noche del " + fechaCorta(n.fecha));
+  const veces = r.normal ? r.pico[1] / r.normal : null, top = r.rank.slice(0, 5), COLS = ["#38bdf8", "#f472b6", "#facc15", "#4ade80", "#a78bfa"];
+  $("#vista").innerHTML = `${cabSimple("🔥 Noche especial · " + DIA_TXT(n.fecha), esc(nombre), `${horaDe(n.desde)} a ${n.encurso ? "ahora" : horaDe(n.hasta)}`)}
+  <section class="hero-num"><div class="hn-et">Personas mirando a la vez en el pico</div><div class="hn-num">${miles(r.pico[1])}</div>
+    <div class="hn-frase sube">a las ${horaDe(r.pico[0])}${veces && veces >= 1.1 ? ` · ${veces.toFixed(1).replace(".", ",")} veces más que un día normal` : ""}</div>
+    <div class="lienzo l140" style="height:200px!important"><canvas id="gnoche"></canvas></div></section>
+  <div class="sec-cab"><h2>Quién ganó la noche</h2></div>
+  <div class="lista-acc">${r.rank.slice(0, 15).map((x, i) => `<a class="facc" href="#/canal/${x.cid}"><span class="fa-n">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>${av(r.can[x.cid], "av28")}<div class="fa-t"><b>${nom(r.can[x.cid])}</b><small>${K(Math.round(x.hv))} horas vistas</small></div><div class="fa-v"><b>${K(x.pico)}</b><small class="muted" style="font-size:11px">pico</small></div></a>`).join("")}</div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="n-comp" style="flex:1;justify-content:center">Compartir</button><a class="btn gris" href="#/noches" style="flex:1;justify-content:center">Todas las noches</a></div>`;
+  const ts = r.ms.map((m) => m.t);
+  grafLineas("gnoche", ts.map(horaDe), [{ nombre: "Total", datos: r.serie.map((x) => x[1]), color: "#94a3b8" }, ...top.map((x, i) => ({ nombre: nom(r.can[x.cid]), datos: ts.map((t) => x.s[t] ?? null), color: COLS[i] }))], { maxTicks: 6, leyenda: true });
+  $("#n-comp").onclick = async () => {
+    const txt = `🔥 ${nombre}\n👥 Pico: ${miles(r.pico[1])} personas a la vez (${horaDe(r.pico[0])})${veces && veces >= 1.1 ? `, ${veces.toFixed(1).replace(".", ",")} veces más que lo normal` : ""}\n🥇 ${nom(r.can[top[0].cid])}: ${K(top[0].pico)}${top[1] ? `\n🥈 ${nom(r.can[top[1].cid])}: ${K(top[1].pico)}` : ""}${top[2] ? `\n🥉 ${nom(r.can[top[2].cid])}: ${K(top[2].pico)}` : ""}\n`;
+    const url = `https://jro-ar.github.io/livedata-ar/#/noche/${encodeURIComponent(n.id)}`;
+    if (navigator.share) { try { await navigator.share({ title: nombre, text: txt, url }); } catch {} return; }
+    try { await navigator.clipboard.writeText(txt + url); aviso("Texto copiado: pegalo donde quieras"); } catch {}
+  };
+};
 /* ============================================================ ESTILO SIMPLE (inspirado en Acciones y Clima de Apple)
    Regla: una idea por pantalla, un número protagonista, el detalle solo si se toca. */
 function sparkAcc(v, d) {

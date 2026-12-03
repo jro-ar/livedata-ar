@@ -32,6 +32,7 @@ NTFY = "https://ntfy.sh"
 TOPICO_CFG = "vivosar-cfg-904bb5d3cd2b"      # la app publica aca la lista de favoritos y que avisos quiere
 TOPICO_ALERTAS = "vivosar-377c0f4512c7"      # el celular de Jorge (app ntfy) escucha este tema
 TOPICO_USUARIOS = "ratingstream-u-7f3a91c2e5"  # cada celular publica aca sus favoritos y alertas a medida (con su propio tema de avisos)
+SITIO = "https://jro-ar.github.io/livedata-ar/"
 TOPICO_RESUMEN = "ratingstream-resumen"        # tema publico: cualquiera se suscribe y recibe el resumen de la manana y el informe semanal
 MAX_CANALES_PAIS = 45   # canales seguidos por pais (fuera de Argentina)
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -1304,6 +1305,38 @@ def leer_config_alertas():
         pass
     return cfg or {}
 
+def detectar_noche(tot, hoy, t):
+    """Noches especiales automaticas: si la audiencia total de Argentina queda muy por encima de lo normal para esa hora
+    (1,6 veces o mas y mas de 500 mil personas), se guarda como «noche especial» y se avisa a Jorge una sola vez."""
+    hoy_l = tot.get(hoy) or []
+    previos = [tot[d] for d in sorted(tot) if d < hoy][-7:]
+    if len(hoy_l) < 4 or len(previos) < 3: return
+    mod = lambda x: (x - 180) % 1440
+    def normal(tt):
+        vals = []
+        for l in previos:
+            cerca = [n for (x, n) in l if abs(mod(x) - mod(tt)) <= 10]
+            if cerca: vals.append(sum(cerca) / len(cerca))
+        return sum(vals) / len(vals) if len(vals) >= 3 else None
+    ult_t, ult_n = hoy_l[-1]
+    nm = normal(ult_t)
+    est = leer("noches.json", {"lista": [], "abierta": None})
+    ab = est.get("abierta")
+    if nm and ult_n >= 500000 and ult_n / nm >= 1.6:
+        if not ab:
+            hh = datetime.fromtimestamp(ult_t * 60, AR).strftime("%H%M")
+            ab = est["abierta"] = {"id": f"{hoy}-{hh}", "fecha": hoy, "desde": ult_t, "hasta": ult_t, "pico": ult_n, "pico_t": ult_t, "normal": round(nm), "auto": True}
+            publicar_alerta("🔥 Pasa algo grande en el streaming", f"{ult_n:,.0f} personas mirando a la vez: {ult_n / nm:.1f} veces más que lo normal a esta hora. Queda guardado como noche especial.".replace(",", "."),
+                            f"{SITIO}#/noche/{ab['id']}", "fire")
+        ab["hasta"] = ult_t
+        if ult_n > ab["pico"]: ab["pico"], ab["pico_t"] = ult_n, ult_t
+    elif ab and ult_t - ab["hasta"] > 20:
+        if ab["hasta"] - ab["desde"] >= 20: est["lista"] = (est.get("lista") or []) + [ab]
+        est["abierta"] = None
+    else:
+        if not ab: return
+    escribir("noches.json", est)
+
 def publicar_alerta(titulo, cuerpo, url, etiqueta, topico=TOPICO_ALERTAS):
     try:
         datos = json.dumps({"topic": topico, "title": titulo, "message": cuerpo, "click": url}).encode("utf-8")
@@ -1685,6 +1718,9 @@ def guardar_muestra(canales, vivos, t, activos=None):
         tot[hoy] = [[s["t"], sum(s["d"].values())] for s in dia["m"]]
         tot = dict(sorted(tot.items())[-DIAS_GUARDADOS:])
         escribir(f"totales/{p}.json", tot)
+        if p == "AR":
+            try: detectar_noche(tot, hoy, t)
+            except Exception: traceback.print_exc()
         tc = unir_cats_totales(leer(f"totales_cat/{p}.json", {}))
         porcat = {}
         for v in vp:
