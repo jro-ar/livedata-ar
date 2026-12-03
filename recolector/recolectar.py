@@ -2120,7 +2120,34 @@ def prueba_pedido():
     req = urllib.request.Request(f"{NTFY}/{TOPICO_PEDIDOS}", data="https://www.youtube.com/@resumidoinfo".encode(), method="POST")
     with open("diag.json", "w") as f: json.dump({"r": urllib.request.urlopen(req, timeout=15).read().decode()[:300]}, f)
 
-MODOS_PRUEBA = {"pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_kick():
+    """Prueba: que streamers argentinos de Kick/Twitch existen y como descubrir mas."""
+    out = {"kick": {}, "twitch": {}, "kick_listas": {}, "twitch_es": []}
+    nombres = ["davooxeneize", "coscu", "spreen", "lacobraaa", "goncho", "brunenger", "elmomo", "frankkaster", "mernuel", "unicornio", "nachoyt",
+               "carreraaa", "zeko", "luquitarodriguez", "eldoctorplaygames", "rodrigolasala", "juansguarnizo", "elspreen", "laprimaa", "giulicirilli", "duki",
+               "markitonavaja", "papo", "pimpeano", "gastonedul", "tomasmazza", "vardoc", "pagoslp", "tuzza", "momo", "elzeein", "juliana", "hanna", "coker", "yayo", "ariel_ortega"]
+    def k(sl):
+        try: return sl, kick_canal(sl)
+        except Exception as e: return sl, str(e)[:60]
+    with ThreadPoolExecutor(6) as ex:
+        for sl, r in ex.map(k, nombres): out["kick"][sl] = r
+    try: out["twitch"] = twitch_gql(nombres)
+    except Exception as e: out["twitch"] = str(e)[:100]
+    for u in ["https://kick.com/stream/livestreams/es?page=1&limit=24&subcategory=&sort=desc", "https://kick.com/api/v1/livestreams?language=es&sort=viewers", "https://kick.com/stream/featured-livestreams/es", "https://kick.com/api/v2/livestreams?language=es"]:
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "application/json"})
+            txt = urllib.request.urlopen(req, timeout=15).read().decode()[:1500]
+            out["kick_listas"][u] = txt
+        except Exception as e: out["kick_listas"][u] = "ERR " + str(e)[:80]
+    try:
+        q = 'query{streams(first:100,options:{languages:[ES]}){edges{node{viewersCount title broadcaster{login description}}}}}'
+        req = urllib.request.Request("https://gql.twitch.tv/gql", data=json.dumps({"query": q}).encode(), headers={"Client-Id": TWITCH_ID, "Content-Type": "application/json", "User-Agent": UA})
+        r = json.loads(urllib.request.urlopen(req, timeout=20).read())
+        out["twitch_es"] = [(e["node"]["broadcaster"]["login"], e["node"]["viewersCount"], (e["node"]["broadcaster"].get("description") or "")[:80]) for e in r["data"]["streams"]["edges"]]
+    except Exception as e: out["twitch_es"] = str(e)[:200]
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
