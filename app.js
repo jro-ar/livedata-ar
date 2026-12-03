@@ -1587,7 +1587,9 @@ V.musica = async (per) => {
   per = per === "ant" ? "ant" : "mes";
   const [au, idx, can] = await Promise.all([cargar("audiencia/AR.json", 30), cargar("rankings/indice.json", 30), D.canales()]);
   if (!can) return sinDatos();
-  const esM = (cid) => can[cid]?.cat === "Música" && can[cid]?.pais === "AR";
+  let art = []; try { art = await (await fetch("artistas.json?v=" + Math.floor(Date.now() / 3600000))).json(); } catch {}
+  const ids = new Set(art.filter((x) => x.id).map((x) => x.id)), hs = new Set(art.filter((x) => x.handle).map((x) => x.handle.toLowerCase()));
+  const esM = (cid) => ids.has(cid) || hs.has((can[cid]?.handle || "").toLowerCase());
   const P = au?.periodos?.[per === "ant" ? "mes_ant" : "mes"] || { canales: [] };
   const vivos = P.canales.filter((x) => esM(x.cid)).sort((a, b) => b.pico - a.pico);
   const meses = (idx?.periodos || []).filter((x) => /^\d{4}-\d{2}$/.test(x.clave));
