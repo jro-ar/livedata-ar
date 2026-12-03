@@ -2311,7 +2311,26 @@ def prueba_musicos():
         for n, res in ex.map(uno, nombres): out[n] = res
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_musicos2():
+    nombres = [l.strip() for l in open(os.path.join(RAIZ, "recolector", "musicos.txt"), encoding="utf-8") if l.strip()]
+    out = {}
+    def guesses(n):
+        b = re.sub(r"[^a-z0-9]", "", norm(n))
+        g = [b, b + "oficial", b + "official", b + "music", b + "vevo", b + "tv", b + "ok", b + "music1"]
+        return list(dict.fromkeys(g))
+    def uno(n):
+        res = {}
+        for h in guesses(n):
+            cid = resolver_handle("@" + h)
+            if cid and cid not in res:
+                try: i = info_canal(cid); res[cid] = {"h": h, "n": i.get("nombre"), "subs": i.get("subs") or 0, "ver": i.get("verificado")}
+                except Exception: pass
+        return n, res
+    with ThreadPoolExecutor(8) as ex:
+        for n, res in ex.map(uno, nombres): out[n] = res
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()

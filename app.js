@@ -59,7 +59,7 @@ const MENU = [
   ["Ajustes", [["notificaciones", "Alertas", "bell"], ["medimos", "Cómo medimos", "shield"], ["perfil", "Mi perfil", "user"], ["explorar", "Otros países", "compass"]]],
 ];
 /* Todos los rankings en un solo lugar, con pestañas arriba */
-const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Horas vistas"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["clubes", "Clubes"], ["marcas", "Marcas"], ["podios", "Récords"]];
+const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Horas vistas"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["clubes", "Clubes"], ["musica", "Música"], ["marcas", "Marcas"], ["podios", "Récords"]];
 function tabsRank(r, arg) {
   const el = $("#subtabs"); if (!el) return false;
   const act = r === "politica" && arg === "Empresarios" ? "politica/Empresarios" : r;
@@ -1531,7 +1531,7 @@ V.ranking = async (pais, cat, per) => {
   const todos = Object.entries(R.c).map(([cid, x]) => ({ cid, v: x[0], vp: x[1], c: can[cid] })).filter((f) => f.c);
   const enPaisF = todos.filter((f) => pais === "GL" || f.c.pais === pais);
   const cuentaCat = {}; enPaisF.forEach((f) => (cuentaCat[f.c.cat] = (cuentaCat[f.c.cat] || 0) + 1));
-  const lista = enPaisF.filter((f) => cat === "todas" || f.c.cat === cat).sort((a, b) => b.v - a.v);
+  const lista = enPaisF.filter((f) => (cat === "todas" ? f.c.cat !== "Música" : f.c.cat === cat)).sort((a, b) => b.v - a.v);
   const posP = {}; lista.filter((f) => f.vp > 0).sort((a, b) => b.vp - a.vp).forEach((f, i) => (posP[f.cid] = i + 1));
   const hayPrev = !!R.prev_desde;
   const paises = Object.entries(paisesN || {}).filter(([k]) => todos.some((f) => f.c.pais === k)).sort((a, b) => a[1].localeCompare(b[1]));
@@ -1582,6 +1582,26 @@ V.programas = async (per, ord) => {
   alPestana("ord", (k) => (location.hash = `#/programas/${per}/${k}`));
 };
 
+/* Música: estrenos y recitales en vivo, y vistas del mes por artista (separado del ranking de canales) */
+V.musica = async (per) => {
+  per = per === "ant" ? "ant" : "mes";
+  const [au, idx, can] = await Promise.all([cargar("audiencia/AR.json", 30), cargar("rankings/indice.json", 30), D.canales()]);
+  if (!can) return sinDatos();
+  const esM = (cid) => can[cid]?.cat === "Música" && can[cid]?.pais === "AR";
+  const P = au?.periodos?.[per === "ant" ? "mes_ant" : "mes"] || { canales: [] };
+  const vivos = P.canales.filter((x) => esM(x.cid)).sort((a, b) => b.pico - a.pico);
+  const meses = (idx?.periodos || []).filter((x) => /^\d{4}-\d{2}$/.test(x.clave));
+  const R = meses[per === "ant" ? 1 : 0] ? await cargar(`rankings/${meses[per === "ant" ? 1 : 0].clave}.json`, 30) : null;
+  const vistas = R ? Object.entries(R.c).filter(([cid]) => esM(cid)).map(([cid, x]) => ({ cid, v: x[0] })).sort((a, b) => b.v - a.v) : [];
+  $("#vista").innerHTML = `${cabSimple("Artistas argentinos", "Música", "Estrenos y recitales en vivo, y cuánto se vio cada artista en YouTube")}
+  ${pestanasPer(per, [["mes", "Este mes"], ["ant", "Mes pasado"]], "mper")}
+  <div class="sec-cab"><h2>Estrenos y vivos</h2></div><div class="sub" style="margin:-4px 4px 8px;font-size:13px">Máximo de personas a la vez en un estreno o recital en vivo</div>
+  <div class="lista-acc">${vivos.slice(0, 20).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.pico), null, null, `${K(Math.round(x.hv))} horas vistas en vivo`)).join("") || '<div class="vacio" style="padding:20px">Ningún artista transmitió en vivo todavía este mes. Cuando haya un estreno o un recital, aparece acá.</div>'}</div>
+  <div class="sec-cab"><h2>Vistas del mes</h2></div><div class="sub" style="margin:-4px 4px 8px;font-size:13px">Vistas nuevas en todos los videos del canal</div>
+  <div class="lista-acc">${vistas.slice(0, 50).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.v), null, null, "vistas nuevas")).join("") || '<div class="vacio" style="padding:20px">Sin datos todavía.</div>'}</div>
+  <div class="nota-pie">No medimos canciones (eso ya lo hacen Spotify y YouTube Music): medimos cuánta gente juntan los artistas en sus vivos y cuánto se vio su canal.</div>`;
+  alPestana("mper", (k) => (location.hash = "#/musica/" + k));
+};
 /* Rating de clubes: suma las horas vistas de los canales oficiales y de hinchas de cada club */
 let CLUBES = null;
 V.clubes = async (per) => {
