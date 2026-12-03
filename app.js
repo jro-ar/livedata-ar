@@ -227,6 +227,29 @@ const graficos = [];
 function limpiarGraficos() { while (graficos.length) { try { graficos.pop().destroy(); } catch {} } }
 Chart.defaults.color = "#8a9ab0"; Chart.defaults.borderColor = "rgba(255,255,255,.05)";
 Chart.defaults.font.family = "Inter, system-ui, sans-serif"; Chart.defaults.font.size = 10.5;
+/* Tocar o arrastrar el dedo sobre el gráfico grande: el número de arriba muestra el valor de esa hora (como las apps de bolsa) */
+function tocarGrafico(g, numEl, fraseEl) {
+  if (!g || !numEl) return;
+  const orig = { n: numEl.innerHTML, f: fraseEl?.innerHTML, fc: fraseEl?.className };
+  g.options.plugins.tooltip.enabled = false;
+  g.options.events = ["mousemove", "mouseout", "touchstart", "touchmove", "touchend"];
+  const lin = { id: "lineaToque", afterDatasetsDraw(ch) { if (ch._toque == null) return; const m = ch.getDatasetMeta(0).data[ch._toque]; if (!m) return; const c = ch.ctx; c.save(); c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1; c.beginPath(); c.moveTo(m.x, ch.chartArea.top); c.lineTo(m.x, ch.chartArea.bottom); c.stroke(); c.restore(); } };
+  g.config.plugins.push(lin);
+  const volver = () => { g._toque = null; numEl.innerHTML = orig.n; if (fraseEl) { fraseEl.innerHTML = orig.f; fraseEl.className = orig.fc; } g.draw(); };
+  g.options.onHover = (ev, els) => {
+    if (ev.type === "mouseout" || ev.type === "touchend") return volver();
+    const pts = g.getElementsAtEventForMode(ev, "index", { intersect: false }, false); if (!pts.length) return;
+    const i = pts[0].index, ds = g.data.datasets; let v = ds[0].data[i], cual = "";
+    if (v == null && ds[1]) { v = ds[1].data[i]; cual = "ayer "; }
+    if (v == null) return;
+    g._toque = i; numEl.textContent = miles(v);
+    if (fraseEl) { fraseEl.className = "hn-frase"; fraseEl.textContent = `${cual}a las ${g.data.labels[i]}`; }
+    g.draw();
+  };
+  g.canvas.addEventListener("touchend", volver); g.canvas.addEventListener("mouseleave", volver);
+  g.canvas.style.touchAction = "pan-y";
+  g.update("none");
+}
 function grafLineas(id, etiquetas, series, op = {}) {
   const el = document.getElementById(id); if (!el) return;
   const g = new Chart(el, {
@@ -1334,7 +1357,7 @@ V.dash = async () => {
         [{ nombre: "Hoy", datos: horas.map((m) => (m <= ahoraM ? mh[m] ?? null : null)), color: "#38bdf8" }, { nombre: "Ayer", datos: horas.map((m) => ma[m] ?? null), color: "#64748b" }],
         { maxTicks: 5, spanGaps: true, leyenda: false, area: false });
       const g = graficos[graficos.length - 1];
-      if (g) { g.data.datasets[1].borderDash = [4, 4]; g.data.datasets[1].borderWidth = 1.5; g.data.datasets[0].borderWidth = 2.5; g.options.scales.y.display = false; g.options.scales.x.grid = { display: false }; g.update("none"); }
+      if (g) { g.data.datasets[1].borderDash = [4, 4]; g.data.datasets[1].borderWidth = 1.5; g.data.datasets[0].borderWidth = 2.5; g.options.scales.y.display = false; g.options.scales.x.grid = { display: false }; g.update("none"); tocarGrafico(g, $(".hero-num .hn-num"), $(".hero-num .hn-frase")); }
     } else { $(".hero-num .lienzo").remove(); $(".hn-ley").remove(); }
   } else { $(".hero-num .lienzo").remove(); $(".hn-ley").remove(); }
 };
