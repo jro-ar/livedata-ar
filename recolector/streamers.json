@@ -1,19 +1,105 @@
 [
- {"id": "st-davoo", "nombre": "Davoo Xeneize", "kick": "davooxeneize", "twitch": "davooxeneize"},
- {"id": "st-coscu", "nombre": "Coscu", "kick": "coscu", "twitch": "coscu"},
- {"id": "st-spreen", "nombre": "Spreen", "kick": "spreen", "twitch": "elspreen"},
- {"id": "st-lacobra", "nombre": "La Cobra", "kick": "lacobraaa", "twitch": "lacobraaa"},
- {"id": "st-goncho", "nombre": "Goncho", "kick": "goncho", "twitch": "goncho"},
- {"id": "st-brunenger", "nombre": "Brunenger", "kick": "brunenger", "twitch": "brunenger"},
- {"id": "st-frankkaster", "nombre": "Frankkaster", "kick": "frankkaster", "twitch": "frankkaster"},
- {"id": "st-mernuel", "nombre": "Mernuel", "kick": "mernuel", "twitch": "mernuel"},
- {"id": "st-unicornio", "nombre": "Unicornio", "kick": "unicornio", "twitch": "unicornio"},
- {"id": "st-zeko", "nombre": "Zeko", "kick": "zeko", "twitch": "zeko"},
- {"id": "st-luquita", "nombre": "Luquita Rodríguez", "kick": "luquitarodriguez", "twitch": "luquitarodriguez"},
- {"id": "st-momo", "nombre": "Momo", "twitch": "momo"},
- {"id": "st-pimpeano", "nombre": "Pimpeano", "twitch": "pimpeano"},
- {"id": "st-markito", "nombre": "Markito Navaja", "kick": "markitonavaja", "twitch": "markitonavaja"},
- {"id": "st-edul", "nombre": "Gastón Edul", "kick": "gastonedul", "twitch": "gastonedul"},
- {"id": "st-duki", "nombre": "Duki", "kick": "duki", "twitch": "duki"},
- {"id": "st-zeein", "nombre": "ElZeein", "kick": "elzeein", "twitch": "elzeein"}
+ {
+  "id": "st-davoo",
+  "nombre": "Davoo Xeneize",
+  "kick": "davooxeneize",
+  "twitch": "davooxeneize"
+ },
+ {
+  "id": "st-coscu",
+  "nombre": "Coscu",
+  "kick": "coscu",
+  "twitch": "coscu"
+ },
+ {
+  "id": "st-spreen",
+  "nombre": "Spreen",
+  "kick": "spreen",
+  "twitch": "elspreen"
+ },
+ {
+  "id": "st-lacobra",
+  "nombre": "La Cobra",
+  "kick": "lacobraaa",
+  "twitch": "lacobraaa"
+ },
+ {
+  "id": "st-goncho",
+  "nombre": "Goncho",
+  "kick": "goncho",
+  "twitch": "goncho"
+ },
+ {
+  "id": "st-brunenger",
+  "nombre": "Brunenger",
+  "kick": "brunenger",
+  "twitch": "brunenger"
+ },
+ {
+  "id": "st-frankkaster",
+  "nombre": "Frankkaster",
+  "kick": "frankkaster",
+  "twitch": "frankkaster"
+ },
+ {
+  "id": "st-mernuel",
+  "nombre": "Mernuel",
+  "kick": "mernuel",
+  "twitch": "mernuel"
+ },
+ {
+  "id": "st-unicornio",
+  "nombre": "Unicornio",
+  "kick": "unicornio",
+  "twitch": "unicornio"
+ },
+ {
+  "id": "st-zeko",
+  "nombre": "Zeko",
+  "kick": "zeko",
+  "twitch": "zeko"
+ },
+ {
+  "id": "st-luquita",
+  "nombre": "Luquita Rodríguez",
+  "kick": "luquitarodriguez",
+  "twitch": "luquitarodriguez"
+ },
+ {
+  "id": "st-pimpeano",
+  "nombre": "Pimpeano",
+  "twitch": "pimpeano"
+ },
+ {
+  "id": "st-edul",
+  "nombre": "Gastón Edul",
+  "kick": "gastonedul",
+  "twitch": "gastonedul"
+ },
+ {
+  "id": "st-coker",
+  "nombre": "Coker",
+  "kick": "coker"
+ },
+ {
+  "id": "st-agusneta",
+  "nombre": "Agusneta",
+  "kick": "agusneta"
+ },
+ {
+  "id": "st-santutu",
+  "nombre": "Santutu",
+  "kick": "santutu"
+ },
+ {
+  "id": "st-duende",
+  "nombre": "Duende Pablo",
+  "kick": "duendepablo"
+ },
+ {
+  "id": "st-momo",
+  "nombre": "Momo",
+  "kick": "momoladinastia",
+  "twitch": "momo"
+ }
 ]

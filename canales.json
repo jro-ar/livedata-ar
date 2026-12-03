@@ -670,7 +670,7 @@
  {
   "nombre": "River Plate",
   "id": "UCXq6nwzvf5x4QKxA3CjHXbg",
-  "cat": "Streaming deportivo"
+  "cat": "Deportes"
  },
  {
   "nombre": "EL SÚPER",
@@ -1341,5 +1341,65 @@
   "nombre": "La Izquierda Diario +",
   "id": "UCOukkFXxzls-KcvtlgpiWEQ",
   "cat": "Streaming político"
+ },
+ {
+  "nombre": "Atlético Tucumán",
+  "id": "UCl_rwWN1bP9Xp-JiK-H88pA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Banfield Oficial",
+  "id": "UCZCOkt8evJqbeUvHzI5ll2g",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Barracas Central",
+  "id": "UCak_9DLjaVDlhafR1lbKS7w",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Club Estudiantes de La Plata",
+  "id": "UCDAlASNeSx-hIjmZ0C4vYWg",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Club Atlético Huracán",
+  "id": "UC7jpil38CmCbslh2pMF3UlA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Club Atlético Independiente",
+  "id": "UCvjX3jBp_iLCZCpKqlXhHDw",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Instituto ACC",
+  "id": "UCvv_C1t_9MO0i2uFnQUdRKQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Newell's Old Boys",
+  "id": "UCezBCgae0PUa3JS9uG0ah3Q",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Racing Club",
+  "id": "UCYiIJiDPGRS99emb9qz-mCQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "San Lorenzo",
+  "id": "UCNhDco1_PVftR640EwklMAA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Club Atlético Talleres",
+  "id": "UC_65FCCzP49fzhNOfeN8pAw",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Estudiantes de Río Cuarto",
+  "id": "UC7Z0wNJnHhOW4CISwfV-Gjw",
+  "cat": "Deportes"
  }
 ]

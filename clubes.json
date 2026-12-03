@@ -1,15 +1,133 @@
 {
- "Boca Juniors": {"color": "#1d4ed8", "canales": ["UCPlRurmY1Vn_lfwn-vKX6BQ", "UCL3W-Z5sp2nOVAB2uANeUlQ", "UCF_wmEJdoePqmjQp2hj4D4w", "UCZx2Q4hhvEbiQP8qQZNzqYg", "UCnr9B66iSJmbY_XyxqnWW2w", "UCqpezoFVQytQbWTMhpdoBow", "UCA0pPzbU5yzLJluMh1j-Vrg", "UCwq2vEa11mrAp-2SSV3YyeA"]},
- "River Plate": {"color": "#dc2626", "canales": ["UCXq6nwzvf5x4QKxA3CjHXbg", "UCCFy6nNa53k6NyFHTZrFHRw", "UChWXoxtEWgD5-MStx0omSSg", "UCRfft5QwvK58BDcPLe5x_Xg", "UCwyzjO2M4h5puYhJrIabgVA"]},
- "Racing Club": {"color": "#38bdf8", "canales": ["UCoFWjmGI2F8VLVO2xKNbHcw", "UCxwAf-R1kNdzuepWtx3u1_A", "UCf981FX5fiW_34-n0C7nlwg", "UCXlAxpHihODD5qCBlC4bRig", "UC9bybHMNXWT1bm2OweSULLQ"]},
- "Independiente": {"color": "#ef4444", "canales": ["UCakYe1P-halMxM747KHAhZA", "UCX_8m7DzFPu8vztMnM8OW7A", "UCOCCqq7PwUZRrcNc7VIf3tA", "UC6Nr8rVSrwNpF5eDGsPfXGg"]},
- "San Lorenzo": {"color": "#1e3a8a", "canales": ["UCP73-88JNWiYSaYBUmf__3A"]},
- "Huracán": {"color": "#e5e7eb", "canales": ["UCKTFKdih14dg0Ms6LV_Iu6Q"]},
- "Vélez Sarsfield": {"color": "#60a5fa", "canales": ["UCW2lvHKcxz4fmIVdCCY3srA", "UCjW6Se17dvFHVdCfmU7NFqw"]},
- "Gimnasia (LP)": {"color": "#1e40af", "canales": ["UCpxt2NKg4VDKcyRXLwcQX5Q"]},
- "Rosario Central": {"color": "#facc15", "canales": ["UCRIiYwaYzI_8cvzkjdScK_Q"]},
- "Colón": {"color": "#b91c1c", "canales": ["UCoW8QF6o_UBOaz2uSnZwVNw"]},
- "Argentinos Juniors": {"color": "#ef4444", "canales": ["UCVSJZeWIeKrgEe-nTRHQ8uA"]},
- "Godoy Cruz": {"color": "#2563eb", "canales": ["UCsBuo-7OY-ri2ezWXAlhLqQ"]},
- "Temperley": {"color": "#38bdf8", "canales": ["UCD1ise5RLIt36JDWXTA0dfA"]}
+ "Boca Juniors": {
+  "color": "#1d4ed8",
+  "canales": [
+   "UCPlRurmY1Vn_lfwn-vKX6BQ",
+   "UCL3W-Z5sp2nOVAB2uANeUlQ",
+   "UCF_wmEJdoePqmjQp2hj4D4w",
+   "UCZx2Q4hhvEbiQP8qQZNzqYg",
+   "UCnr9B66iSJmbY_XyxqnWW2w",
+   "UCqpezoFVQytQbWTMhpdoBow",
+   "UCA0pPzbU5yzLJluMh1j-Vrg",
+   "UCwq2vEa11mrAp-2SSV3YyeA"
+  ]
+ },
+ "River Plate": {
+  "color": "#dc2626",
+  "canales": [
+   "UCXq6nwzvf5x4QKxA3CjHXbg",
+   "UCCFy6nNa53k6NyFHTZrFHRw",
+   "UChWXoxtEWgD5-MStx0omSSg",
+   "UCRfft5QwvK58BDcPLe5x_Xg",
+   "UCwyzjO2M4h5puYhJrIabgVA"
+  ]
+ },
+ "Racing Club": {
+  "color": "#38bdf8",
+  "canales": [
+   "UCYiIJiDPGRS99emb9qz-mCQ",
+   "UCoFWjmGI2F8VLVO2xKNbHcw",
+   "UCxwAf-R1kNdzuepWtx3u1_A",
+   "UCf981FX5fiW_34-n0C7nlwg",
+   "UCXlAxpHihODD5qCBlC4bRig",
+   "UC9bybHMNXWT1bm2OweSULLQ"
+  ]
+ },
+ "Independiente": {
+  "color": "#ef4444",
+  "canales": [
+   "UCvjX3jBp_iLCZCpKqlXhHDw",
+   "UCakYe1P-halMxM747KHAhZA",
+   "UCX_8m7DzFPu8vztMnM8OW7A",
+   "UCOCCqq7PwUZRrcNc7VIf3tA",
+   "UC6Nr8rVSrwNpF5eDGsPfXGg"
+  ]
+ },
+ "San Lorenzo": {
+  "color": "#1e3a8a",
+  "canales": [
+   "UCNhDco1_PVftR640EwklMAA",
+   "UCP73-88JNWiYSaYBUmf__3A"
+  ]
+ },
+ "Huracán": {
+  "color": "#e5e7eb",
+  "canales": [
+   "UC7jpil38CmCbslh2pMF3UlA",
+   "UCKTFKdih14dg0Ms6LV_Iu6Q"
+  ]
+ },
+ "Vélez Sarsfield": {
+  "color": "#60a5fa",
+  "canales": [
+   "UCW2lvHKcxz4fmIVdCCY3srA",
+   "UCjW6Se17dvFHVdCfmU7NFqw"
+  ]
+ },
+ "Estudiantes de La Plata": {
+  "color": "#ef4444",
+  "canales": [
+   "UCDAlASNeSx-hIjmZ0C4vYWg"
+  ]
+ },
+ "Gimnasia La Plata": {
+  "color": "#1e40af",
+  "canales": [
+   "UCpxt2NKg4VDKcyRXLwcQX5Q"
+  ]
+ },
+ "Rosario Central": {
+  "color": "#facc15",
+  "canales": [
+   "UCRIiYwaYzI_8cvzkjdScK_Q"
+  ]
+ },
+ "Newell's Old Boys": {
+  "color": "#dc2626",
+  "canales": [
+   "UCezBCgae0PUa3JS9uG0ah3Q"
+  ]
+ },
+ "Talleres": {
+  "color": "#1e3a8a",
+  "canales": [
+   "UC_65FCCzP49fzhNOfeN8pAw"
+  ]
+ },
+ "Argentinos Juniors": {
+  "color": "#ef4444",
+  "canales": [
+   "UCVSJZeWIeKrgEe-nTRHQ8uA"
+  ]
+ },
+ "Atlético Tucumán": {
+  "color": "#7dd3fc",
+  "canales": [
+   "UCl_rwWN1bP9Xp-JiK-H88pA"
+  ]
+ },
+ "Banfield": {
+  "color": "#16a34a",
+  "canales": [
+   "UCZCOkt8evJqbeUvHzI5ll2g"
+  ]
+ },
+ "Barracas Central": {
+  "color": "#dc2626",
+  "canales": [
+   "UCak_9DLjaVDlhafR1lbKS7w"
+  ]
+ },
+ "Instituto": {
+  "color": "#dc2626",
+  "canales": [
+   "UCvv_C1t_9MO0i2uFnQUdRKQ"
+  ]
+ },
+ "Estudiantes de Río Cuarto": {
+  "color": "#38bdf8",
+  "canales": [
+   "UC7Z0wNJnHhOW4CISwfV-Gjw"
+  ]
+ }
 }
