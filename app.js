@@ -72,6 +72,18 @@ function tabsRank(r, arg) {
   return true;
 }
 document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Explorar</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div><div class="mosaico">` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}"><span class="mi">${ic(i)}</span>${t}</a>`).join("") + "</div>").join("");
+/* Tema claro u oscuro */
+function aplicarTema() {
+  let t = "auto"; try { t = localStorage.getItem("vz_tema") || "auto"; } catch {}
+  const claro = t === "claro" || (t === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.tema = claro ? "claro" : "oscuro";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = claro ? "#f2f3f7" : "#0a0b0e";
+  if (window.Chart) { Chart.defaults.color = claro ? "#64748b" : "#8a9ab0"; Chart.defaults.borderColor = claro ? "rgba(15,23,42,.06)" : "rgba(255,255,255,.05)"; }
+  $$(".tema-sel button").forEach((b) => b.classList.toggle("activo", b.dataset.t === t));
+}
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { aplicarTema(); ruta(); });
+document.getElementById("menu").insertAdjacentHTML("beforeend", `<div class="grupo">Apariencia</div><div class="tema-sel"><button data-t="auto">Automático</button><button data-t="claro">Claro</button><button data-t="oscuro">Oscuro</button></div>`);
+document.querySelectorAll(".tema-sel button").forEach((b) => (b.onclick = () => { try { localStorage.setItem("vz_tema", b.dataset.t); } catch {} aplicarTema(); ruta(); }));
 document.getElementById("tabbar").innerHTML = [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["mas", "", "dash"], ["ranking", "Ranking", "podium"], ["favoritos", "Mis canales", "star"]]
   .map(([r, t, i]) => r === "mas" ? `<a href="javascript:void 0" data-r="mas" class="tb-centro" aria-label="Todas las secciones">${ic(i)}</a>` : `<a href="#/${r}" data-r="${r}">${ic(i)}<span>${t}</span></a>`).join("");
 const SECCIONES = [["dash", "Hoy"], ["en-vivo", "En vivo"], ["ranking", "Ranking"], ["grilla", "Grilla"], ["favoritos", "Mis canales"], ["nota", "Para medios"], ["mas", "Más ▾"]];
@@ -225,7 +237,7 @@ function tabla(cols, filas, op = {}) {
 /* graficos */
 const graficos = [];
 function limpiarGraficos() { while (graficos.length) { try { graficos.pop().destroy(); } catch {} } }
-Chart.defaults.color = "#8a9ab0"; Chart.defaults.borderColor = "rgba(255,255,255,.05)";
+Chart.defaults.color = "#8a9ab0"; Chart.defaults.borderColor = "rgba(255,255,255,.05)"; aplicarTema();
 Chart.defaults.font.family = "Inter, system-ui, sans-serif"; Chart.defaults.font.size = 10.5;
 /* Tocar o arrastrar el dedo sobre el gráfico grande: el número de arriba muestra el valor de esa hora (como las apps de bolsa) */
 function tocarGrafico(g, numEl, fraseEl) {
