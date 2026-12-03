@@ -1203,3 +1203,6 @@ html[data-tema="claro"] .tema-op{color:var(--t1)}
 .tema-sel{display:flex;gap:6px;padding:4px 14px 18px}
 .tema-sel button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--borde2);background:var(--card);color:var(--t2);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .tema-sel button.activo{background:var(--primary);border-color:var(--primary);color:#fff}
+/* Grilla: el título se lee aunque la barra empiece antes de lo visible; los vivos cortos muestran el título a la derecha */
+.g-barra{overflow:clip}
+.g-et{position:absolute;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:600;color:var(--t1);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}

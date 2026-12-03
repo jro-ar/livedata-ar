@@ -1836,7 +1836,9 @@ V.grilla = async (fecha) => {
   const cats = [...new Set(Object.keys(filas).map((c) => can[c].cat))].sort(ordenCat);
   const n = { vivo: 0, fin: 0, prog: 0 }; Object.values(filas).forEach((f) => f.items.forEach((i) => n[i.est]++));
   const pos = (t) => (((t - t0) / 1440) * 100).toFixed(3) + "%";
-  const barra = (i) => `<a class="g-barra ${i.est}" style="left:${pos(i.ini)};width:calc(${(((i.fin - i.ini) / 1440) * 100).toFixed(3)}% - 2px)" href="${ytv(i.vid)}" target="_blank" rel="noopener" title="${esc(i.tit)}\n${hm2(i.ini)} a ${i.est === "vivo" ? "ahora" : hm2(i.fin)}${i.pico ? " · pico " + miles(i.pico) : i.est === "prog" ? " · programado" : ""}"><span>${i.est === "vivo" ? "● " : ""}${esc(i.tit)}</span></a>`;
+  const limpio = (t) => String(t || "").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F1E6}-\u{1F1FF}●•]/gu, "").replace(/\s*\|\s*/g, " · ").replace(/\s{2,}/g, " ").replace(/^[\s·\-–—:]+|[\s·\-–—:]+$/g, "").trim();
+  const etq = (i) => i.est === "vivo" && i.fin - i.ini < 150 ? `<span class="g-et" style="left:calc(${pos(i.fin)} + 6px)">${esc(limpio(i.tit))}</span>` : "";
+  const barra = (i) => `<a class="g-barra ${i.est}" style="left:${pos(i.ini)};width:calc(${(((i.fin - i.ini) / 1440) * 100).toFixed(3)}% - 2px)" href="${ytv(i.vid)}" target="_blank" rel="noopener" title="${esc(i.tit)}\n${hm2(i.ini)} a ${i.est === "vivo" ? "ahora" : hm2(i.fin)}${i.pico ? " · pico " + miles(i.pico) : i.est === "prog" ? " · programado" : ""}"><span>${i.est === "vivo" ? "● " : ""}${esc(limpio(i.tit))}</span></a>${etq(i)}`;
   $("#vista").innerHTML = `
   <div class="rk-cab"><div class="volanta">Programación</div><h1>Grilla del día</h1><p>Qué salió al aire, qué está en vivo y qué está anunciado, hora por hora. Tocá una barra para abrir la transmisión.</p></div>
   ${pestanasPer(fecha, fs.map((f) => [f, DIA_TXT(f)]), "gdia")}
@@ -1851,6 +1853,14 @@ V.grilla = async (fecha) => {
   $$(".chips-cat button").forEach((b) => (b.onclick = () => { sessionStorage.setItem("vz_gcat", b.dataset.c); ruta(); }));
   if ($("#gtodos")) $("#gtodos").onclick = () => { sessionStorage.setItem("vz_gtodos", "1"); ruta(); };
   const w = $("#gwrap"); if (w && fecha === hoy) w.scrollLeft = Math.max(0, (((ahora - t0) / 1440) * w.scrollWidth) - w.clientWidth * 0.6);
+  /* que el título de cada barra arranque donde empieza lo visible (no cortado a la izquierda) */
+  if (w) {
+    const barras = $$(".g-barra", w); let pend = false;
+    const acomodar = () => { pend = false; const nomW = $(".g-nom", w)?.offsetWidth || 0, vis = w.scrollLeft;
+      barras.forEach((b) => { const izq = b.offsetLeft, corre = Math.max(0, Math.min(vis - izq, b.offsetWidth - 40)); b.style.paddingLeft = corre > 0 ? corre + 7 + "px" : ""; }); };
+    w.addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(acomodar); } }, { passive: true });
+    acomodar();
+  }
 };
 
 /* ---------------- Comparador de varios canales (hasta 10) */
