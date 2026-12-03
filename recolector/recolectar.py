@@ -2201,7 +2201,39 @@ def prueba_kick():
     except Exception as e: out["twitch_es"] = str(e)[:200]
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+CLUBES_PRIMERA = ["Aldosivi", "Argentinos Juniors", "Atlético Tucumán", "Banfield", "Barracas Central", "Belgrano", "Boca Juniors", "Central Córdoba",
+    "Defensa y Justicia", "Deportivo Riestra", "Estudiantes de La Plata", "Estudiantes de Río Cuarto", "Gimnasia La Plata", "Gimnasia de Mendoza", "Huracán",
+    "Independiente", "Independiente Rivadavia", "Instituto", "Lanús", "Newell's Old Boys", "Platense", "Racing Club", "River Plate", "Rosario Central",
+    "San Lorenzo", "Sarmiento", "Talleres", "Tigre", "Unión de Santa Fe", "Vélez Sarsfield"]
+def prueba_clubes():
+    """Prueba: canales de YouTube de los 30 clubes de Primera (oficiales y de hinchas) y streamers de Kick en espanol."""
+    out = {"clubes": {}, "kick_es": []}
+    def uno(club):
+        vistos = {}
+        for q in (club, club + " hinchas en vivo", club + " stream"):
+            try: r = yt("search", query=q, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+            except Exception: continue
+            for d in recorrer(r):
+                x = d.get("channelRenderer")
+                if not x or x.get("channelId") in vistos: continue
+                hs = json.dumps(x)
+                vistos[x["channelId"]] = {"n": texto(x.get("title")), "subs": texto(x.get("videoCountText")) or texto(x.get("subscriberCountText")),
+                                          "ver": "BADGE_STYLE_TYPE_VERIFIED" in hs or "CHECK_CIRCLE" in hs, "h": texto(x.get("subscriberCountText"))}
+        return club, vistos
+    with ThreadPoolExecutor(6) as ex:
+        for club, v in ex.map(uno, CLUBES_PRIMERA): out["clubes"][club] = v
+    for pag in range(1, 6):
+        try:
+            req = urllib.request.Request(f"https://kick.com/stream/livestreams/es?page={pag}&limit=24&subcategory=&sort=desc", headers={"User-Agent": UA, "Accept": "application/json"})
+            r = json.loads(urllib.request.urlopen(req, timeout=15).read())
+            for x in r.get("data", []):
+                ch = x.get("channel") or {}
+                out["kick_es"].append({"slug": ch.get("slug"), "v": x.get("viewer_count"), "t": (x.get("session_title") or "")[:70], "cat": ((x.get("categories") or [{}])[0] or {}).get("name"),
+                                       "bio": ((ch.get("user") or {}).get("bio") or "")[:80], "pais": (ch.get("user") or {}).get("country")})
+        except Exception as e: out["kick_es"].append({"err": str(e)[:80]}); break
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
