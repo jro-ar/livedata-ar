@@ -2292,7 +2292,26 @@ def prueba_gobierno():
         for q, res in ex.map(uno, qs): out[q[0] + "|" + q[1]] = res
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_musicos():
+    nombres = [l.strip() for l in open(os.path.join(RAIZ, "recolector", "musicos.txt"), encoding="utf-8") if l.strip()]
+    out = {}
+    def uno(n):
+        res = []
+        try: r = yt("search", query=n, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+        except Exception: return n, res
+        for d in recorrer(r):
+            x = d.get("channelRenderer")
+            if not x: continue
+            hs = json.dumps(x)
+            res.append({"id": x.get("channelId"), "n": texto(x.get("title")), "subs": texto(x.get("videoCountText")) or texto(x.get("subscriberCountText")),
+                        "artista": "OFFICIAL_ARTIST_BADGE" in hs or "AUDIO_BADGE" in hs, "ver": "BADGE_STYLE_TYPE_VERIFIED" in hs or "CHECK_CIRCLE" in hs})
+            if len(res) >= 3: break
+        return n, res
+    with ThreadPoolExecutor(6) as ex:
+        for n, res in ex.map(uno, nombres): out[n] = res
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
