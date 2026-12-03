@@ -2268,7 +2268,31 @@ def prueba_clubes2():
     except Exception as e: out["twitch"] = str(e)[:80]
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_gobierno():
+    provs = ["Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes", "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza", "Misiones",
+             "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis", "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán", "Ciudad de Buenos Aires"]
+    munis = ["La Matanza", "La Plata", "Rosario", "Córdoba", "General Pueyrredon", "Lomas de Zamora", "Quilmes", "Almirante Brown", "Merlo", "Lanús", "Moreno",
+             "Florencio Varela", "Tigre", "Avellaneda", "Tres de Febrero", "Berazategui", "San Isidro", "Vicente López", "Pilar", "Escobar", "Esteban Echeverría",
+             "Morón", "Hurlingham", "Ituzaingó", "José C. Paz", "Malvinas Argentinas", "San Miguel", "Ezeiza", "Bahía Blanca", "San Miguel de Tucumán", "Salta",
+             "Mendoza", "Santa Fe", "Neuquén", "Paraná", "Resistencia", "Posadas", "Corrientes", "San Salvador de Jujuy", "Godoy Cruz", "San Fernando", "Zárate", "Campana", "Luján"]
+    qs = [("prov", p, "Gobierno de " + p) for p in provs] + [("leg", p, "Legislatura " + p) for p in provs] + [("muni", m, "Municipalidad de " + m) for m in munis]
+    out = {}
+    def uno(q):
+        tipo, lugar, txt = q; res = []
+        try: r = yt("search", query=txt, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+        except Exception: return q, res
+        for d in recorrer(r):
+            x = d.get("channelRenderer")
+            if not x: continue
+            hs = json.dumps(x)
+            res.append([x.get("channelId"), texto(x.get("title")), texto(x.get("videoCountText")), "BADGE_STYLE_TYPE_VERIFIED" in hs or "CHECK_CIRCLE" in hs])
+            if len(res) >= 4: break
+        return q, res
+    with ThreadPoolExecutor(6) as ex:
+        for q, res in ex.map(uno, qs): out[q[0] + "|" + q[1]] = res
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
