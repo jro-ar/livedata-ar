@@ -4,7 +4,7 @@ const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
 const COL = ["#38bdf8", "#a78bfa", "#f59e0b", "#34d399", "#f472b6", "#ef4444", "#a3e635", "#fb923c", "#2563eb", "#cbd5e1"];
 const CATS_UNIDAS = { "Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política" };
-const ORDEN_CAT = ["Streaming", "Noticias y Política", "Streaming político", "Televisión", "Radio", "Streaming deportivo", "Deportes", "Entretenimiento", "Youtubers", "Música", "Gaming y Esports", "Contenido Infantil", "Educación y Aprendizaje", "Tecnología", "Gobierno e Institucional", "Otros / Especializados"];
+const ORDEN_CAT = ["Streaming", "Televisión", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional", "Entretenimiento", "Youtubers", "Contenido Infantil", "Educación y Aprendizaje", "Tecnología", "Otros / Especializados"];
 const ordenCat = (a, b) => { const i = (x) => { const k = ORDEN_CAT.indexOf(x); return k < 0 ? 99 : k; }; return i(a) - i(b) || String(a).localeCompare(String(b)); };
 const COL_CAT = { "Televisión": "#38bdf8", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Política": "#10b981", "Streaming deportivo": "#84cc16", "Streaming político": "#14b8a6", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
   "Contenido Infantil": "#ec4899", "Deportes": "#ef4444", "Youtubers": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#6366f1", "Entretenimiento": "#fb7185",
