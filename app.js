@@ -1439,6 +1439,28 @@ V.dash = async () => {
   } else { $(".hero-num .lienzo").remove(); $(".hn-ley").remove(); }
 };
 
+let POLS_CFG = null, CLUBES_CFG = null;
+async function gentEnVivo(enP, can) {
+  try {
+    if (!POLS_CFG) POLS_CFG = await (await fetch("politicos.json?v=" + Math.floor(Date.now() / 3600000))).json();
+    if (!CLUBES_CFG) CLUBES_CFG = await (await fetch("clubes.json?v=" + Math.floor(Date.now() / 3600000))).json();
+  } catch { return ""; }
+  const sa = (t) => " " + String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9ñ]+/g, " ") + " ";
+  const usos = {}; POLS_CFG.forEach((x) => (x.claves || []).forEach((k) => (usos[sa(k)] = (usos[sa(k)] || 0) + 1)));
+  const tits = enP.map((l) => ({ l, t: sa(l.titulo) }));
+  const pers = POLS_CFG.map((x) => {
+    const ks = [sa(x.n), ...(x.claves || []).map(sa).filter((k) => k.trim().includes(" ") || (usos[k] === 1 && k.trim().length >= 5))];
+    const en = tits.filter(({ t }) => ks.some((k) => t.includes(k)));
+    const porC = {}; en.forEach(({ l }) => (porC[l.cid] = Math.max(porC[l.cid] || 0, l.viewers)));
+    return { x, n: Object.keys(porC).length, v: Object.values(porC).reduce((s, v) => s + v, 0), top: Object.entries(porC).sort((a, b) => b[1] - a[1])[0]?.[0] };
+  }).filter((p) => p.n);
+  const fila = (p, i) => `<a class="lv-fila" href="#/politico/${slugP(p.x.n)}"><span class="lv-n">${i}</span>${avIni(p.x)}<span class="lv-nom"><span class="lv-tx">${esc(p.x.n)}</span></span><span class="lv-t">${p.n} ${p.n === 1 ? "vivo" : "vivos"}</span><b class="lv-v">${K(p.v)}</b><span class="lv-d"></span></a>`;
+  const bloque = (tit, col, l) => l.length ? `<div class="lv-cab"><span style="background:${col}"></span><b>${tit}</b><em>en vivos ahora</em></div><div class="lv-grupo">${l.sort((a, b) => b.v - a.v).slice(0, 8).map((p, i) => fila(p, i + 1)).join("")}</div>` : "";
+  const pc = {}; enP.forEach((l) => (pc[l.cid] = (pc[l.cid] || 0) + l.viewers));
+  const clubes = Object.entries(CLUBES_CFG).map(([n, c]) => ({ n, c, v: c.canales.reduce((s, id) => s + (pc[id] || 0), 0), k: c.canales.filter((id) => pc[id]).length })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+  const bloqueClubes = clubes.length ? `<div class="lv-cab"><span style="background:#84cc16"></span><b>Clubes</b><em>${K(clubes.reduce((s, x) => s + x.v, 0))}</em></div><div class="lv-grupo">${clubes.slice(0, 8).map((x, i) => `<a class="lv-fila" href="#/clubes"><span class="lv-n">${i + 1}</span><span class="av-ini" style="width:26px;height:26px;font-size:10px;color:${x.c.color};background:${x.c.color}22;border:1.5px solid ${x.c.color}66">${esc(x.n.split(" ").map((w) => w[0]).join("").slice(0, 2))}</span><span class="lv-nom"><span class="lv-tx">${esc(x.n)}</span></span><span class="lv-t">${x.k} ${x.k === 1 ? "canal" : "canales"}</span><b class="lv-v">${K(x.v)}</b><span class="lv-d"></span></a>`).join("")}</div>` : "";
+  return bloque("Políticos", "#38bdf8", pers.filter((p) => p.x.grupo !== "Empresarios")) + bloque("Empresarios", "#facc15", pers.filter((p) => p.x.grupo === "Empresarios")) + bloqueClubes;
+}
 V["en-vivo"] = async () => {
   const p = S.pais;
   const [a, can0, mul] = await Promise.all([D.ahora(), D.canales(), cargar("multi.json", 2)]);
@@ -1475,7 +1497,11 @@ V["en-vivo"] = async () => {
     return `<a class="lv-fila" href="${c.solo ? c.url : "#/canal/" + x.cid}"${c.solo ? ' target="_blank" rel="noopener"' : ""}><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}<span class="lv-tx">${nom(c)}</span>${c.solo ? `<em class="lv-pl">${c.url.includes("kick") ? "Kick" : "Twitch"}</em>` : ""}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? (d > 0 ? "▲" : "▼") + Math.abs(d) + "%" : ""}</span></a>`;
   };
   const grupos = {}; orden.forEach((x) => (grupos[can[x.cid].cat || "Otros / Especializados"] ||= []).push(x));
-  const ordenGrupos = Object.entries(grupos).sort((x, y) => ordenCat(x[0], y[0]));
+  const ORDEN_VIVO = ["Streaming", "Televisión", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional"];
+  const ov = (n) => { const i = ORDEN_VIVO.indexOf(n); return i < 0 ? 99 : i; };
+  const ordenGrupos = Object.entries(grupos).map(([n, l]) => [n, l.filter((x) => x.tot >= 5)]).filter(([, l]) => l.length).sort((x, y) => ov(x[0]) - ov(y[0]) || ordenCat(x[0], y[0]));
+  /* políticos, empresarios y clubes que están en algún vivo ahora */
+  const extra = p === "AR" && !cat && !plat ? await gentEnVivo(enP, can) : "";
   $("#vista").innerHTML = `
   <div class="hoy-cab"><div><div class="fecha"><span class="live">LIVE</span> ${orden.length} canales</div><h1>En vivo ahora</h1></div>${await selectorPais(true, true)}</div>
   <div class="hn-mini"><b>${miles(tot)}</b> personas mirando${cat ? " " + esc(cat) : ""}</div>
@@ -1483,7 +1509,7 @@ V["en-vivo"] = async () => {
   ${p === "AR" && (nPlat.tw || nPlat.kk) ? `<div style="margin:10px 0 0">${pestanasPer(plat, [["", "Todas"], ["yt", "YouTube"], ["tw", "Twitch"], ["kk", "Kick"]], "vplat")}</div>` : ""}
   ${cat ? `<div class="lv-grupo">${orden.slice(0, lim).map((x, i) => filaVivo(x, i + 1)).join("") || '<div class="vacio">Nadie en vivo en esta categoría</div>'}</div>
   ${orden.length > lim ? `<div style="text-align:center;margin-top:12px"><button class="btn gris" id="vmas">Ver ${Math.min(orden.length - lim, 30)} más</button></div>` : ""}`
-  : `<div class="lv-cab"><span style="background:var(--vivo)"></span><b>Los más vistos ahora</b></div><div class="lv-grupo">${orden.slice(0, 5).map((x, i) => filaVivo(x, i + 1)).join("")}</div>` + ordenGrupos.map(([n, l]) => `<div class="lv-cab"><span style="background:${COL_CAT[n] || "#64748b"}"></span><b>${esc(n)}</b><em>${K(l.reduce((s, x) => s + x.tot, 0))}</em></div>
+  : `<div class="lv-cab"><span style="background:var(--vivo)"></span><b>Los más vistos ahora</b></div><div class="lv-grupo">${orden.slice(0, 5).map((x, i) => filaVivo(x, i + 1)).join("")}</div>` + [...ordenGrupos.filter(([n]) => ov(n) < 99), ["__extra"], ...ordenGrupos.filter(([n]) => ov(n) >= 99)].map(([n, l]) => n === "__extra" ? extra : `<div class="lv-cab"><span style="background:${COL_CAT[n] || "#64748b"}"></span><b>${esc(n)}</b><em>${K(l.reduce((s, x) => s + x.tot, 0))}</em></div>
     <div class="lv-grupo">${l.slice(0, 8).map((x, i) => filaVivo(x, i + 1)).join("")}${l.length > 8 ? `<button class="lv-mas" data-c="${esc(n)}">Ver los ${l.length} de ${esc(n)} ›</button>` : ""}</div>`).join("") || '<div class="vacio">Nadie en vivo ahora</div>'}
   <div class="nota-pie">El número es cuánta gente mira ahora. La flecha muestra cuánto cambió en la última hora. Punto rojo: arrancó hace menos de 15 minutos.</div>`;
   alCambiarPais(ruta);
