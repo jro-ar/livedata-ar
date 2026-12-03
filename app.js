@@ -52,12 +52,25 @@ const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${IC[n] || 
 
 const MENU = [
   ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["pizarra", "Multipantalla", "board"], ["momentos", "Momentos de pico", "bolt"], ["duelo", "Duelo en vivo", "bars"], ["multi", "YouTube, Twitch y Kick", "globe"]]],
-  ["Rankings", [["ranking", "Ranking de YouTube", "podium"], ["audiencia", "Horas vistas en vivo", "clock"], ["programas", "Programas más vistos", "tv"], ["podios", "Récords", "flame"], ["tendencias", "En alza", "trend"], ["franjas", "Ganador de cada hora", "clock"]]],
+  ["Rankings", [["ranking", "Todos los rankings", "podium"], ["tendencias", "En alza", "trend"], ["franjas", "Ganador de cada hora", "clock"], ["real", "Audiencia real", "shield"]]],
   ["Programación", [["grilla", "Grilla del día", "tv"], ["pronostico", "Pronóstico de pico", "trend"], ["invitados", "Invitados", "users"], ["finalizados", "Vivos anteriores", "film"]]],
-  ["Canales", [["favoritos", "Mis canales", "star"], ["categorias", "Categorías", "cats"], ["comparador", "Comparar canales", "bars"], ["real", "Audiencia real", "shield"], ["contenido", "Videos y shorts", "film"], ["pedir", "Pedí tu canal", "userplus"]]],
-  ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"], ["marcas", "Marcas en el stream", "tag"], ["politica", "Rating de políticos", "landmark"], ["politica/Empresarios", "Rating de empresarios", "briefcase"]]],
+  ["Canales", [["favoritos", "Mis canales", "star"], ["categorias", "Categorías", "cats"], ["comparador", "Comparar canales", "bars"], ["contenido", "Videos y shorts", "film"], ["pedir", "Pedí tu canal", "userplus"]]],
+  ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"]]],
   ["Ajustes", [["notificaciones", "Alertas", "bell"], ["medimos", "Cómo medimos", "shield"], ["perfil", "Mi perfil", "user"], ["explorar", "Otros países", "compass"]]],
 ];
+/* Todos los rankings en un solo lugar, con pestañas arriba */
+const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Horas vistas"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["marcas", "Marcas"], ["podios", "Récords"]];
+function tabsRank(r, arg) {
+  const el = $("#subtabs"); if (!el) return false;
+  const act = r === "politica" && arg === "Empresarios" ? "politica/Empresarios" : r;
+  const es = TABS_RANK.some(([k]) => k === act) || r === "politico";
+  document.body.classList.toggle("con-tabs", es);
+  if (!es) { el.classList.add("oculto"); el.innerHTML = ""; return false; }
+  el.innerHTML = TABS_RANK.map(([k, t]) => `<a href="#/${k}" class="${k === act ? "activo" : ""}">${t}</a>`).join("");
+  el.classList.remove("oculto");
+  const a = $("a.activo", el); if (a) a.scrollIntoView({ block: "nearest", inline: "center" });
+  return true;
+}
 document.getElementById("menu").innerHTML = `<div class="menu-cab"><b>Explorar</b><button id="menu-x" aria-label="Cerrar">✕</button></div>` + MENU.map(([g, items]) => `<div class="grupo">${g}</div><div class="mosaico">` + items.map(([r, t, i]) => `<a href="#/${r}" data-r="${r}"><span class="mi">${ic(i)}</span>${t}</a>`).join("") + "</div>").join("");
 document.getElementById("tabbar").innerHTML = [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["mas", "", "dash"], ["ranking", "Ranking", "podium"], ["favoritos", "Mis canales", "star"]]
   .map(([r, t, i]) => r === "mas" ? `<a href="javascript:void 0" data-r="mas" class="tb-centro" aria-label="Todas las secciones">${ic(i)}</a>` : `<a href="#/${r}" data-r="${r}">${ic(i)}<span>${t}</span></a>`).join("");
@@ -1219,7 +1232,9 @@ async function rutaReal() {
   const [r, arg, arg2] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
   $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
   $$("#secciones a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
-  $$("#tabbar a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
+  const enRank = tabsRank(r, arg);
+  $$("#tabbar a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r || (enRank && x.dataset.r === "ranking")));
+  if (enRank) $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === "ranking"));
   const act = $("#secciones a.activo"); if (act) act.scrollIntoView({ block: "nearest", inline: "center" });
   cerrarMenu();
   const y = window.scrollY, misma = ruta.ult === location.hash; ruta.ult = location.hash;
@@ -1960,7 +1975,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 /* Si este dispositivo nunca guardó favoritos (por ej. la app recién instalada), los trae de la configuración guardada */
 async function sincronizarFavs() {
   try {
-    if (localStorage.getItem("vz_favs") !== null) return;
+    if (localStorage.getItem("vz_favs") !== null || !esLegado()) return;
     const c = await cargar("notif_config.json", 0);
     if (c && Array.isArray(c.favs)) {
       localStorage.setItem("vz_favs", JSON.stringify(c.favs));
@@ -1968,4 +1983,26 @@ async function sincronizarFavs() {
     }
   } catch {}
 }
-sincronizarFavs().finally(() => { ruta(); revisarFavoritos(); puntoNotif(); });
+/* Primera vez: elegir canales favoritos para que «Mis canales» nunca esté vacío */
+async function bienvenida() {
+  try { if (localStorage.getItem("vz_bienv") || S.favs().length || esLegado()) return; } catch { return; }
+  const [a, can] = await Promise.all([D.ahora(), D.canales()]); if (!can) return;
+  const pc = {}; (a?.lives || []).filter((l) => l.p === "AR").forEach((l) => (pc[l.cid] = (pc[l.cid] || 0) + l.viewers));
+  let ids = Object.keys(pc).filter((c) => can[c]).sort((x, y) => pc[y] - pc[x]);
+  const fijos = Object.values(can).filter((c) => c.pais === "AR" && !ids.includes(c.id)).sort((x, y) => (y.subs || 0) - (x.subs || 0)).map((c) => c.id);
+  ids = [...ids, ...fijos].slice(0, 15); if (ids.length < 3) return;
+  const elegidos = new Set();
+  const m = modal(`<h3 style="margin:0 0 4px;font-size:21px">¡Bienvenido a RatingStream!</h3><div class="sub" style="margin-bottom:14px;font-size:14.5px">Tocá los canales que mirás. Los vas a tener siempre a mano en «Mis canales».</div>
+    <div class="bv-grilla">${ids.map((id) => `<button class="bv-c" data-id="${id}">${av(can[id], "av-bv")}<span>${nom(can[id])}</span><i>✓</i></button>`).join("")}</div>
+    <button class="btn" id="bv-ok" style="width:100%;justify-content:center;margin-top:14px;font-size:15px;padding:12px" disabled>Elegí al menos uno</button>
+    <button class="btn gris" id="bv-no" style="width:100%;justify-content:center;margin-top:8px">Ahora no</button>`);
+  m.onclick = null;
+  const fin = () => { try { localStorage.setItem("vz_bienv", "1"); } catch {} m.remove(); };
+  m.querySelectorAll(".bv-c").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.id; elegidos.has(id) ? elegidos.delete(id) : elegidos.add(id); b.classList.toggle("si", elegidos.has(id));
+    const ok = $("#bv-ok", m); ok.disabled = !elegidos.size; ok.textContent = elegidos.size ? `Listo (${elegidos.size})` : "Elegí al menos uno";
+  }));
+  $("#bv-ok", m).onclick = () => { elegidos.forEach((id) => S.esFav(id) || S.alternarFav(id)); fin(); aviso("¡Listo! Tus canales están en «Mis canales»"); if ((location.hash || "#/dash").startsWith("#/favoritos")) ruta(); };
+  $("#bv-no", m).onclick = fin;
+}
+sincronizarFavs().finally(() => { ruta(); revisarFavoritos(); puntoNotif(); setTimeout(bienvenida, 1200); });

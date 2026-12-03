@@ -1143,3 +1143,19 @@ a.tile:active{transform:scale(.98)}
 .fa-t b{font-weight:600}
 .fa-v b{font-weight:600}
 .sec-cab h2{font-weight:700}
+
+/* Pestañas de rankings */
+#subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 14px 4px;max-width:1240px;margin:calc(var(--cab-total) + 12px) auto 0;-webkit-overflow-scrolling:touch}
+#subtabs::-webkit-scrollbar{display:none}
+#subtabs.oculto{display:none}
+#subtabs a{flex:none;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--borde);color:var(--t2);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+#subtabs a.activo{background:var(--primary);border-color:var(--primary);color:#06121f}
+body.con-tabs #vista{padding-top:12px!important}
+/* Bienvenida: elegir favoritos */
+.bv-grilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:52vh;overflow:auto}
+.bv-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;background:var(--card);border:1.5px solid var(--borde);border-radius:14px;color:var(--t1);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;line-height:1.2}
+.bv-c span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bv-c .av-bv{width:48px;height:48px;border-radius:50%}
+.bv-c i{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--primary);color:#06121f;font-style:normal;font-size:12px;font-weight:800;display:none;place-items:center}
+.bv-c.si{border-color:var(--primary);background:rgba(56,189,248,.12)}.bv-c.si i{display:grid}
+.btn[disabled]{opacity:.5;pointer-events:none}
