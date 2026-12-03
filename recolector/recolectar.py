@@ -710,6 +710,8 @@ def generar_programas_y_audiencia(canales):
         if p == "AR":
             try: seguir_politicos(canales)
             except Exception: traceback.print_exc()
+            try: contar_uso()
+            except Exception: traceback.print_exc()
         # audiencia acumulada (horas vistas, promedio, minutos al aire) por periodo
         res = leer(f"resumen/{p}.json", {})
         hoy = ahora.date()
@@ -1188,6 +1190,38 @@ def actualizar_proximos(canales):
 
 # ---------------------------------------------------------------- pedidos de canales (desde la app)
 TOPICO_PEDIDOS = "vivosar-pedidos-5e81c2a97d"
+TOPICO_USO = "ratingstream-uso-3c8e1f6a90"   # la app manda, al cerrarse, que pantallas se miraron (anonimo)
+
+def contar_uso():
+    """Cuenta que pantallas usa la gente. Cada celular manda un codigo al azar (no se sabe quien es) y la lista de
+    pantallas que abrio. ntfy guarda 12 horas: se acumula aca por dia (ultimos 90 dias)."""
+    uso = leer("uso.json", {"ult": 0, "dias": {}})
+    try: txt = http(f"{NTFY}/{TOPICO_USO}/json?poll=1&since={uso['ult'] + 1 if uso.get('ult') else 'all'}", intentos=2, timeout=20)
+    except Exception: return
+    vistos = uso.setdefault("_u", {})
+    for linea in txt.splitlines():
+        try:
+            m = json.loads(linea)
+            if m.get("event") != "message": continue
+            uso["ult"] = max(uso.get("ult", 0), m.get("time", 0))
+            x = json.loads(m["message"])
+            u = str(x.get("u") or "")[:24]
+            if not re.fullmatch(r"[a-z0-9]{6,24}", u): continue
+            f = (datetime.fromtimestamp(m["time"], timezone.utc) - timedelta(hours=3)).strftime("%Y-%m-%d")
+            d = uso["dias"].setdefault(f, {"usuarios": 0, "nuevos": 0, "sesiones": 0, "vistas": {}})
+            clave = f + u
+            if clave not in vistos.setdefault(f, []): vistos[f].append(clave); d["usuarios"] += 1
+            if x.get("n"): d["nuevos"] += 1
+            d["sesiones"] += 1
+            for r in (x.get("r") or [])[:60]:
+                r = re.sub(r"[^a-z0-9\-]", "", str(r).lower())[:30] or "dash"
+                d["vistas"][r] = d["vistas"].get(r, 0) + 1
+            if x.get("i"): d["instalada"] = d.get("instalada", 0) + 1
+        except Exception: pass
+    corte = sorted(uso["dias"])[-90:]
+    uso["dias"] = {k: uso["dias"][k] for k in corte}
+    uso["_u"] = {k: v for k, v in vistos.items() if k in uso["dias"] and k >= corte[-3:][0]} if corte else {}
+    escribir("uso.json", uso)
 def procesar_pedidos(canales):
     ped = leer("pedidos.json", [])
     ult = max([p.get("_t", 0) for p in ped] or [0])

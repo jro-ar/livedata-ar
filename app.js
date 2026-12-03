@@ -1232,6 +1232,7 @@ async function rutaReal() {
   const [r, arg, arg2] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
   $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
   $$("#secciones a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
+  usoAnotar(r);
   const enRank = tabsRank(r, arg);
   $$("#tabbar a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r || (enRank && x.dataset.r === "ranking")));
   if (enRank) $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === "ranking"));
@@ -1983,6 +1984,36 @@ async function sincronizarFavs() {
     }
   } catch {}
 }
+/* Contador de uso anónimo: al cerrar o salir de la app manda qué pantallas se abrieron (sin datos personales) */
+const TOPICO_USO = "ratingstream-uso-3c8e1f6a90", USO = { r: [], n: false, enviado: 0 };
+function usoId() { try { let u = localStorage.getItem("vz_anon"); if (!u) { u = Math.random().toString(36).slice(2, 14).padEnd(12, "0"); localStorage.setItem("vz_anon", u); USO.n = true; } return u; } catch { return "anonimo0"; } }
+function usoAnotar(r) { if (!USO.r.length || USO.r[USO.r.length - 1] !== r) USO.r.push(r); }
+function usoEnviar() {
+  if (USO.r.length <= USO.enviado || /[?&]datos=/.test(location.search)) return;
+  const msg = JSON.stringify({ u: usoId(), r: USO.r.slice(USO.enviado, USO.enviado + 60), n: USO.n ? 1 : 0, i: instalada() ? 1 : 0 });
+  USO.enviado = USO.r.length; USO.n = false;
+  try { navigator.sendBeacon(`${NTFY}/${TOPICO_USO}`, new Blob([msg], { type: "text/plain" })); } catch {}
+}
+usoId();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") usoEnviar(); });
+window.addEventListener("pagehide", usoEnviar);
+
+/* Pantalla privada para Jorge: qué se usa (#/uso, no está en el menú) */
+V.uso = async () => {
+  const u = await cargar("uso.json", 10);
+  const dias = Object.entries(u?.dias || {}).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  if (!dias.length) { $("#vista").innerHTML = '<div class="tarjeta vacio">Todavía no hay datos de uso. Empiezan a aparecer unas horas después de que la gente use la app.</div>'; return; }
+  const ult7 = dias.slice(0, 7), tot = {};
+  ult7.forEach(([, d]) => Object.entries(d.vistas || {}).forEach(([k, v]) => (tot[k] = (tot[k] || 0) + v)));
+  const nombres = Object.fromEntries([...MENU.flatMap(([, it]) => it.map(([r, t]) => [r.split("/")[0], t])), ...TABS_RANK.map(([r, t]) => [r.split("/")[0], t]), ["canal", "Ficha de canal"], ["politico", "Ficha de político"]]);
+  const lista = Object.entries(tot).sort((a, b) => b[1] - a[1]), max = lista[0]?.[1] || 1;
+  const sin = MENU.flatMap(([, it]) => it.map(([r]) => r.split("/")[0])).filter((r) => !tot[r]);
+  $("#vista").innerHTML = `${cabSimple("Solo para vos", "Uso de la app", "Personas y pantallas más usadas · últimos 7 días")}
+  <div class="tiles">${ult7.slice(0, 4).map(([f, d]) => `<div class="tile"><span class="tl-et">${f.slice(8, 10)}/${f.slice(5, 7)}</span><b class="tl-v">${d.usuarios}</b><span class="tl-s">personas · ${d.nuevos || 0} nuevas</span></div>`).join("")}</div>
+  <div class="card mt"><b>Pantallas más vistas</b><div class="reparto">${lista.map(([k, v]) => `<div class="rp"><span>${esc(nombres[k] || k)}</span><div class="riel"><i style="width:${Math.round((v / max) * 100)}%"></i></div><b>${v}</b></div>`).join("")}</div></div>
+  ${sin.length ? `<div class="card mt"><b>Nadie las abrió en 7 días</b><div class="sub" style="margin-top:6px">${sin.map((r) => esc(nombres[r] || r)).join(" · ")}</div></div>` : ""}`;
+};
+
 /* Primera vez: elegir canales favoritos para que «Mis canales» nunca esté vacío */
 async function bienvenida() {
   try { if (localStorage.getItem("vz_bienv") || S.favs().length || esLegado()) return; } catch { return; }
