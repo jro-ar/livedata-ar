@@ -1376,11 +1376,15 @@ V.dash = async () => {
 
 V["en-vivo"] = async () => {
   const p = S.pais;
-  const [a, can, mul] = await Promise.all([D.ahora(), D.canales(), cargar("multi.json", 2)]);
-  if (!a || !can) return sinDatos();
+  const [a, can0, mul] = await Promise.all([D.ahora(), D.canales(), cargar("multi.json", 2)]);
+  if (!a || !can0) return sinDatos();
+  /* streamers que transmiten solo en Kick o Twitch */
+  const solos = (p === "AR" && mul && tAhora() - (mul.t || 0) < 30 && mul.solos) || {};
+  const can = { ...can0 };
+  for (const [id, x] of Object.entries(solos)) { const pl = x.kk?.vivo ? x.kk : x.tw; can[id] = { id, nombre: x.nombre, cat: "Streaming", pais: "AR", imagen: (x.kk || x.tw)?.img || "", url: x.kk?.vivo ? `https://kick.com/${x.kk.u}` : `https://twitch.tv/${x.tw?.u}`, solo: true }; }
   const cat = sessionStorage.getItem("vz_cat") || "";
   const plat = sessionStorage.getItem("vz_plat") || "";
-  const mc = (p === "AR" && mul && tAhora() - (mul.t || 0) < 30 && mul.canales) || {};
+  const mc = { ...((p === "AR" && mul && tAhora() - (mul.t || 0) < 30 && mul.canales) || {}) };
   const pv = (cid, k) => mc[cid]?.[k]?.vivo || 0;
   const enP = a.lives.filter(enPais(p));
   const cats = {}; enP.forEach((l) => { const c = can[l.cid]?.cat || "Otros / Especializados"; cats[c] = (cats[c] || 0) + l.viewers; });
@@ -1388,6 +1392,8 @@ V["en-vivo"] = async () => {
   const m = {};
   enP.filter((l) => !cat || can[l.cid]?.cat === cat).forEach((l) => { const x = (m[l.cid] ||= { cid: l.cid, yt: 0, ant: 0, ini: l.ini }); x.yt += l.viewers; x.ant += l.v1h || 0; x.ini = Math.min(x.ini ?? l.ini, l.ini); });
   for (const cid of Object.keys(mc)) if (can[cid] && !m[cid] && (pv(cid, "tw") || pv(cid, "kk")) && (!cat || can[cid].cat === cat)) m[cid] = { cid, yt: 0, ant: 0 };
+  const iniDe = (s) => { const d = s ? Date.parse(String(s).replace(" ", "T") + (/[zZ+]/.test(String(s).slice(10)) ? "" : "Z")) : NaN; return isNaN(d) ? null : Math.floor(d / 60000); };
+  for (const [id, x] of Object.entries(solos)) if ((x.kk?.vivo || x.tw?.vivo) && (!cat || cat === "Streaming")) { mc[id] = { tw: x.tw, kk: x.kk }; m[id] = { cid: id, yt: 0, ant: 0, ini: iniDe((x.kk?.vivo ? x.kk : x.tw)?.ini) }; }
   Object.values(m).forEach((x) => { x.tw = pv(x.cid, "tw"); x.kk = pv(x.cid, "kk"); x.tot = plat === "yt" ? x.yt : plat === "tw" ? x.tw : plat === "kk" ? x.kk : x.yt + x.tw + x.kk; });
   const orden = Object.values(m).filter((x) => x.tot > 0 && can[x.cid]).sort((x, y) => y.tot - x.tot);
   const tot = orden.reduce((s, x) => s + x.tot, 0);
@@ -1401,7 +1407,7 @@ V["en-vivo"] = async () => {
   const filaVivo = (x, i) => {
     const d = plat === "" || plat === "yt" ? pctDe(x.yt, x.ant) : null, c = can[x.cid];
     const min = x.ini != null ? tAhora() - x.ini : null, nuevo = min != null && min < 15;
-    return `<a class="lv-fila" href="#/canal/${x.cid}"><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}${nom(c)}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? (d > 0 ? "▲" : "▼") + Math.abs(d) + "%" : ""}</span></a>`;
+    return `<a class="lv-fila" href="${c.solo ? c.url : "#/canal/" + x.cid}"${c.solo ? ' target="_blank" rel="noopener"' : ""}><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}<span class="lv-tx">${nom(c)}</span>${c.solo ? `<em class="lv-pl">${c.url.includes("kick") ? "Kick" : "Twitch"}</em>` : ""}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? (d > 0 ? "▲" : "▼") + Math.abs(d) + "%" : ""}</span></a>`;
   };
   const grupos = {}; orden.forEach((x) => (grupos[can[x.cid].cat || "Otros / Especializados"] ||= []).push(x));
   const ordenGrupos = Object.entries(grupos).sort((x, y) => ordenCat(x[0], y[0]));

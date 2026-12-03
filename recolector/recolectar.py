@@ -806,21 +806,22 @@ def apunta_a_youtube(texto_redes, cid, handle):
 # ---------------------------------------------------------------- Twitch y Kick (multiplataforma)
 TWITCH_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"
 def twitch_gql(logins):
-    q = 'query($l:[String!]){users(logins:$l){login displayName followers{totalCount} stream{viewersCount title}}}'
+    q = 'query($l:[String!]){users(logins:$l){login displayName profileImageURL(width:70) followers{totalCount} stream{viewersCount title createdAt}}}'
     out = {}
     for i in range(0, len(logins), 100):
         body = json.dumps({"query": q, "variables": {"l": logins[i:i + 100]}}).encode()
         req = urllib.request.Request("https://gql.twitch.tv/gql", data=body, headers={"Client-Id": TWITCH_ID, "Content-Type": "application/json", "User-Agent": UA})
         r = json.loads(urllib.request.urlopen(req, timeout=20).read())
         for u in (r.get("data", {}).get("users") or []):
-            if u: out[u["login"].lower()] = {"seg": (u.get("followers") or {}).get("totalCount") or 0, "vivo": (u.get("stream") or {}).get("viewersCount"), "titulo": (u.get("stream") or {}).get("title")}
+            if u: out[u["login"].lower()] = {"seg": (u.get("followers") or {}).get("totalCount") or 0, "vivo": (u.get("stream") or {}).get("viewersCount"), "titulo": (u.get("stream") or {}).get("title"), "img": u.get("profileImageURL"), "ini": (u.get("stream") or {}).get("createdAt")}
     return out
 
 def kick_canal(slug):
     req = urllib.request.Request(f"https://kick.com/api/v2/channels/{slug}", headers={"User-Agent": UA, "Accept": "application/json"})
     r = json.loads(urllib.request.urlopen(req, timeout=15).read())
     lv = r.get("livestream") or {}
-    return {"seg": int(r.get("followers_count") or 0), "vivo": lv.get("viewer_count") if lv.get("is_live", True) else None, "titulo": lv.get("session_title")}
+    return {"seg": int(r.get("followers_count") or 0), "vivo": lv.get("viewer_count") if lv.get("is_live", True) else None, "titulo": lv.get("session_title"),
+            "img": (r.get("user") or {}).get("profile_pic"), "ini": lv.get("created_at") or lv.get("start_time")}
 
 def candidatos(c):
     out = []
@@ -870,10 +871,19 @@ def mapear_plataformas(canales):
     log("multiplataforma (con prueba):", len(mapa), "canales")
     return mapa
 
+STREAMERS_CFG = os.path.join(RAIZ, "recolector", "streamers.json")
+def streamers_solos(mapa):
+    """Streamers argentinos que transmiten en Kick o Twitch (no en YouTube). Se saltean si ya estan vinculados a un canal de YouTube."""
+    try: lista = json.load(open(STREAMERS_CFG, encoding="utf-8"))
+    except Exception: return []
+    usados = {v for m in mapa.values() for v in m.values()}
+    return [s for s in lista if s.get("id") and not ({s.get("kick"), s.get("twitch")} & usados)]
+
 def medir_plataformas(t):
     mapa = leer("plataformas.json", {})
-    if not mapa: return
-    tw_l = sorted({m["twitch"] for m in mapa.values() if m.get("twitch")})
+    solos = streamers_solos(mapa)
+    if not mapa and not solos: return
+    tw_l = sorted({m["twitch"] for m in mapa.values() if m.get("twitch")} | {s["twitch"] for s in solos if s.get("twitch")})
     try: tw = twitch_gql(tw_l)
     except Exception: traceback.print_exc(); tw = {}
     kk = {}
@@ -881,7 +891,7 @@ def medir_plataformas(t):
         try: return s, kick_canal(s)
         except Exception: return s, None
     with ThreadPoolExecutor(4) as ex:
-        for s, r in ex.map(k1, sorted({m["kick"] for m in mapa.values() if m.get("kick")})):
+        for s, r in ex.map(k1, sorted({m["kick"] for m in mapa.values() if m.get("kick")} | {x["kick"] for x in solos if x.get("kick")})):
             if r: kk[s] = r
     out = {"t": t, "canales": {}}
     for cid, m in mapa.items():
@@ -889,12 +899,20 @@ def medir_plataformas(t):
         if m.get("twitch") and m["twitch"] in tw: x["tw"] = {"u": m["twitch"], **tw[m["twitch"]]}
         if m.get("kick") and m["kick"] in kk: x["kk"] = {"u": m["kick"], **kk[m["kick"]]}
         if x: out["canales"][cid] = x
+    # streamers solo Kick/Twitch: se miden si la cuenta es real (muchos seguidores) en esa plataforma
+    out["solos"] = {}
+    for st in solos:
+        x = {"nombre": st["nombre"]}
+        if st.get("twitch") in tw and tw[st["twitch"]].get("seg", 0) >= 50000: x["tw"] = {"u": st["twitch"], **tw[st["twitch"]]}
+        if st.get("kick") in kk and kk[st["kick"]].get("seg", 0) >= 50000: x["kk"] = {"u": st["kick"], **kk[st["kick"]]}
+        if "tw" in x or "kk" in x: out["solos"][st["id"]] = x
     escribir("multi.json", out)
     # serie del dia para el grafico (total por plataforma, Argentina)
     hoy = fecha(datetime.fromtimestamp(t * 60, AR))
     ms = leer("multi_serie.json", {})
     yt_tot = (leer("ahora.json", {}).get("paises", {}).get("AR", {}) or {}).get("total", 0)
-    ms.setdefault(hoy, []).append([t, yt_tot, sum((x.get("tw", {}).get("vivo") or 0) for x in out["canales"].values()), sum((x.get("kk", {}).get("vivo") or 0) for x in out["canales"].values())])
+    todos = list(out["canales"].values()) + list(out["solos"].values())
+    ms.setdefault(hoy, []).append([t, yt_tot, sum((x.get("tw", {}).get("vivo") or 0) for x in todos), sum((x.get("kk", {}).get("vivo") or 0) for x in todos)])
     escribir("multi_serie.json", dict(sorted(ms.items())[-35:]))
 
 
@@ -1852,7 +1870,7 @@ def hay_codigo_nuevo():
     try:
         r = subprocess.run(["git", "ls-remote", "origin", "refs/heads/main"], cwd=RAIZ, capture_output=True, text=True, timeout=30)
         nuevo = (r.stdout.split() or [""])[0]
-        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/recolectar.py", "canales.json", "excluidos.json", "politicos.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
+        return bool(nuevo) and nuevo != sha and subprocess.run(["git", "diff", "--quiet", sha, nuevo, "--", "recolector/recolectar.py", "canales.json", "excluidos.json", "politicos.json", "recolector/streamers.json"], cwd=RAIZ, capture_output=True).returncode != 0 if fetch_main() else False
     except Exception: return False
 
 def fetch_main():
@@ -1935,7 +1953,7 @@ def explorar_extra():
     try:
         hs = sorted({(c.get("handle") or "").lstrip("@").lower() for c in canales.values() if c.get("pais") == "AR" and c.get("handle")} - {""})
         hs = [h for h in hs if re.fullmatch(r"[a-z0-9_]{3,25}", h)][:100]
-        q = 'query($l:[String!]){users(logins:$l){login displayName followers{totalCount} stream{viewersCount title}}}'
+        q = 'query($l:[String!]){users(logins:$l){login displayName profileImageURL(width:70) followers{totalCount} stream{viewersCount title createdAt}}}'
         body = json.dumps({"query": q, "variables": {"l": hs}}).encode()
         req = urllib.request.Request("https://gql.twitch.tv/gql", data=body, headers={"Client-Id": "kimne78kx3ncx6brgo4mv6wki5h1ko", "Content-Type": "application/json", "User-Agent": UA})
         r = json.loads(urllib.request.urlopen(req, timeout=20).read())
