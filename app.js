@@ -1482,7 +1482,7 @@ V["en-vivo"] = async () => {
   const iniDe = (s) => { const d = s ? Date.parse(String(s).replace(" ", "T") + (/[zZ+]/.test(String(s).slice(10)) ? "" : "Z")) : NaN; return isNaN(d) ? null : Math.floor(d / 60000); };
   for (const [id, x] of Object.entries(solos)) if ((x.kk?.vivo || x.tw?.vivo) && (!cat || cat === "Streaming")) { mc[id] = { tw: x.tw, kk: x.kk }; m[id] = { cid: id, yt: 0, ant: 0, ini: iniDe((x.kk?.vivo ? x.kk : x.tw)?.ini) }; }
   Object.values(m).forEach((x) => { x.tw = pv(x.cid, "tw"); x.kk = pv(x.cid, "kk"); x.tot = plat === "yt" ? x.yt : plat === "tw" ? x.tw : plat === "kk" ? x.kk : x.yt + x.tw + x.kk; });
-  const orden = Object.values(m).filter((x) => x.tot > 0 && can[x.cid]).sort((x, y) => y.tot - x.tot);
+  const orden = Object.values(m).filter((x) => (plat ? x.tot > 0 : true) && can[x.cid]).sort((x, y) => y.tot - x.tot);
   const tot = orden.reduce((s, x) => s + x.tot, 0);
   const nPlat = { tw: Object.keys(mc).filter((c) => pv(c, "tw")).length, kk: Object.keys(mc).filter((c) => pv(c, "kk")).length };
   const lim = +(sessionStorage.getItem("vz_vlim") || 30);
@@ -1499,7 +1499,7 @@ V["en-vivo"] = async () => {
   const grupos = {}; orden.forEach((x) => (grupos[can[x.cid].cat || "Otros / Especializados"] ||= []).push(x));
   const ORDEN_VIVO = ["Streaming", "Televisión", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional"];
   const ov = (n) => { const i = ORDEN_VIVO.indexOf(n); return i < 0 ? 99 : i; };
-  const ordenGrupos = Object.entries(grupos).map(([n, l]) => [n, l.filter((x) => x.tot >= 5)]).filter(([, l]) => l.length).sort((x, y) => ov(x[0]) - ov(y[0]) || ordenCat(x[0], y[0]));
+  const ordenGrupos = Object.entries(grupos).map(([n, l]) => [n, l]).filter(([, l]) => l.length).sort((x, y) => ov(x[0]) - ov(y[0]) || ordenCat(x[0], y[0]));
   /* políticos, empresarios y clubes que están en algún vivo ahora */
   const extra = p === "AR" && !cat && !plat ? await gentEnVivo(enP, can) : "";
   $("#vista").innerHTML = `
