@@ -1413,6 +1413,7 @@ V.dash = async () => {
     ${sube ? tile("Subiendo fuerte", nom(can[sube.c]), "+" + K(sube.g) + " en la última hora", "#/canal/" + sube.c) : ""}
   </div>
   <div class="sec-cab"><h2>Los más vistos ahora</h2><a href="#/en-vivo">Ver todos ›</a></div>
+  <div class="sub" style="margin:-4px 4px 8px;font-size:13px">Personas mirando ahora · el % es cuánto subió o bajó en la última hora</div>
   <div class="lista-acc">${top.map((c, i) => filaAcc(can[c], i + 1, K(pc[c]), pctDe(pc[c], p1[c]), serieDe(s3, c), esc(can[c].cat || ""))).join("")}</div>
   <div class="atajos">
     <a href="#/grilla">${ic("tv")}<span>Grilla del día</span></a><a href="#/ranking">${ic("podium")}<span>Ranking</span></a><a href="#/pizarra">${ic("board")}<span>Multipantalla</span></a><a href="#/notificaciones">${ic("bell")}<span>Alertas</span></a>
@@ -1616,7 +1617,7 @@ V.tendencias = async (k) => {
   const pcv = {}, p1 = {}; lives.forEach((l) => { pcv[l.cid] = (pcv[l.cid] || 0) + l.viewers; p1[l.cid] = (p1[l.cid] || 0) + (l.v1h ?? 0); });
   let filas = [];
   if (k === "sube") filas = Object.keys(pcv).filter((c) => p1[c] > 0 && pcv[c] > p1[c]).sort((x, y) => (pcv[y] - p1[y]) - (pcv[x] - p1[x])).slice(0, 25)
-    .map((c, i) => filaAcc(can[c], i + 1, "+" + K(pcv[c] - p1[c]), pctDe(pcv[c], p1[c]), null, `${K(pcv[c])} mirando ahora`));
+    .map((c, i) => filaAcc(can[c], i + 1, K(pcv[c]), null, null, `<span style="color:var(--verde);font-weight:600">▲ ${K(pcv[c] - p1[c])} personas más que hace una hora</span>`));
   if (k === "nuevos") filas = lives.filter((l) => t - l.ini <= 30).sort((x, y) => y.viewers - x.viewers).slice(0, 25)
     .map((l, i) => filaAcc(can[l.cid], i + 1, K(l.viewers), null, null, `empezó hace ${Math.max(1, t - l.ini)} min · ${esc(l.titulo)}`));
   if (k === "record") filas = hayHistoria ? Object.keys(pcv).map((c) => ({ c, r: Math.max(pcv[c], rec?.[c] || pcv[c]) })).filter((x) => x.r >= 300 && pcv[x.c] / x.r >= 0.5).sort((x, y) => pcv[y.c] / y.r - pcv[x.c] / x.r).slice(0, 25)
