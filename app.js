@@ -1919,11 +1919,21 @@ $("#menu-x").onclick = cerrarMenu;
 
 /* buscador */
 $("#buscar").addEventListener("input", async (e) => {
-  const q = e.target.value.trim().toLowerCase(), box = $("#resultados");
-  if (!q) return box.classList.add("oculto");
-  const [can, a] = await Promise.all([D.canales(), D.ahora()]);
-  const r = Object.values(can || {}).filter((c) => (c.nombre || "").toLowerCase().includes(q) || (c.handle || "").toLowerCase().includes(q)).sort((x, y) => (a?.por_canal?.[y.id] || 0) - (a?.por_canal?.[x.id] || 0)).slice(0, 12);
-  box.innerHTML = r.map((c) => `<a href="#/canal/${c.id}">${av(c, "av28")}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nom(c)}</span>${a?.por_canal?.[c.id] ? `<span class="vv">${K(a.por_canal[c.id])}</span>` : `<span class="muted" style="font-size:11px">${esc(c.cat)}</span>`}${bandera(c.pais, "f18")}</a>`).join("") || '<div class="vacio">Sin resultados</div>';
+  const q0 = e.target.value.trim(), box = $("#resultados");
+  if (!q0) return box.classList.add("oculto");
+  const sa = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = sa(q0);
+  const [can, a, po, pr] = await Promise.all([D.canales(), D.ahora(), cargar("politicos/AR.json", 30), cargar("programas/AR.json", 30)]);
+  if (sa($("#buscar").value.trim()) !== q) return;
+  const empieza = (t) => sa(t).split(/[^a-z0-9ñ]+/).some((w) => w.startsWith(q)) || sa(t).replace(/\s+/g, "").startsWith(q.replace(/\s+/g, ""));
+  const cs = Object.values(can || {}).filter((c) => empieza(c.nombre) || empieza(c.handle)).sort((x, y) => (y.pais === "AR") - (x.pais === "AR") || (a?.por_canal?.[y.id] || 0) - (a?.por_canal?.[x.id] || 0) || (y.subs || 0) - (x.subs || 0)).slice(0, 6);
+  const vistos = new Set(), ps = (pr?.d30 || []).filter((p) => empieza(p.prog) && can?.[p.cid] && !vistos.has(p.prog + p.cid) && vistos.add(p.prog + p.cid)).slice(0, 5);
+  const pe = (po?.lista || []).filter((x) => empieza(x.n) || empieza(x.cargo)).sort((x, y) => (y.aud || 0) - (x.aud || 0)).slice(0, 5);
+  const tit = (t) => `<div class="res-tit">${t}</div>`;
+  const html = (cs.length ? tit("Canales") + cs.map((c) => `<a href="#/canal/${c.id}">${av(c, "av28")}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nom(c)}</span>${a?.por_canal?.[c.id] ? `<span class="vv">${K(a.por_canal[c.id])}</span>` : `<span class="muted" style="font-size:11px">${esc(c.cat)}</span>`}${bandera(c.pais, "f18")}</a>`).join("") : "")
+    + (pe.length ? tit("Políticos y empresarios") + pe.map((x) => `<a href="#/politico/${slugP(x.n)}">${avIni(x)}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n)} <span class="muted">· ${esc(x.grupo)}</span></span><span class="vv">${K(x.aud || 0)}</span></a>`).join("") : "")
+    + (ps.length ? tit("Programas") + ps.map((p) => `<a href="#/canal/${p.cid}">${av(can[p.cid], "av28")}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nomProg(p))} <span class="muted">· ${nom(can[p.cid])}</span></span><span class="muted" style="font-size:11px">${K(p.prom)} prom.</span></a>`).join("") : "");
+  box.innerHTML = html || '<div class="vacio">Sin resultados</div>';
   box.classList.remove("oculto");
 });
 document.addEventListener("click", (e) => { if (!e.target.closest(".buscador")) $("#resultados").classList.add("oculto"); else if (e.target.closest("#resultados a")) { $("#resultados").classList.add("oculto"); $("#buscar").value = ""; } });

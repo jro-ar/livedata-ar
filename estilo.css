@@ -1159,3 +1159,7 @@ body.con-tabs #vista{padding-top:12px!important}
 .bv-c i{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--primary);color:#06121f;font-style:normal;font-size:12px;font-weight:800;display:none;place-items:center}
 .bv-c.si{border-color:var(--primary);background:rgba(56,189,248,.12)}.bv-c.si i{display:grid}
 .btn[disabled]{opacity:.5;pointer-events:none}
+.res-tit{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:10px 12px 4px}
+#resultados .av-ini{width:28px;height:28px;font-size:11px;flex:none}
+#resultados{max-height:70vh}
+@media (max-width:900px){#resultados{position:fixed;left:8px;right:8px;top:58px;width:auto;max-height:75vh}#resultados a{font-size:14.5px;padding:10px 12px}}
