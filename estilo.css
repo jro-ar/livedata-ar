@@ -1210,3 +1210,4 @@ html[data-tema="claro"] .tema-op{color:var(--t1)}
 html[data-tema="claro"] .lv-pl{background:rgba(22,163,74,.12);color:#15803d}
 .lv-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-tema="claro"] .pestanas button.activo{background:var(--primary)!important;color:#fff!important}
+.riel-c{height:5px;border-radius:4px;background:rgba(148,163,184,.15);margin-top:6px;overflow:hidden}.riel-c i{display:block;height:100%;border-radius:4px}

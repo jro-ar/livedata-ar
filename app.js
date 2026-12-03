@@ -59,7 +59,7 @@ const MENU = [
   ["Ajustes", [["notificaciones", "Alertas", "bell"], ["medimos", "Cómo medimos", "shield"], ["perfil", "Mi perfil", "user"], ["explorar", "Otros países", "compass"]]],
 ];
 /* Todos los rankings en un solo lugar, con pestañas arriba */
-const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Horas vistas"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["marcas", "Marcas"], ["podios", "Récords"]];
+const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Horas vistas"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["clubes", "Clubes"], ["marcas", "Marcas"], ["podios", "Récords"]];
 function tabsRank(r, arg) {
   const el = $("#subtabs"); if (!el) return false;
   const act = r === "politica" && arg === "Empresarios" ? "politica/Empresarios" : r;
@@ -1491,6 +1491,30 @@ V.programas = async (per, ord) => {
   alPestana("ord", (k) => (location.hash = `#/programas/${per}/${k}`));
 };
 
+/* Rating de clubes: suma las horas vistas de los canales oficiales y de hinchas de cada club */
+let CLUBES = null;
+V.clubes = async (per) => {
+  per = per || "mes";
+  if (!CLUBES) try { CLUBES = await (await fetch("clubes.json?v=" + Math.floor(Date.now() / 3600000))).json(); } catch { CLUBES = {}; }
+  const [au, can, a] = await Promise.all([cargar("audiencia/AR.json", 30), D.canales(), D.ahora()]);
+  if (!au || !can) return sinDatos("Las horas vistas se calculan una vez por hora. En un rato aparecen.");
+  const P = au.periodos[per] || { canales: [] }, por = Object.fromEntries(P.canales.map((x) => [x.cid, x]));
+  const lista = Object.entries(CLUBES).map(([n, c]) => {
+    const cs = c.canales.filter((id) => can[id]); const hv = cs.reduce((s, id) => s + (por[id]?.hv || 0), 0);
+    const pico = Math.max(0, ...cs.map((id) => por[id]?.pico || 0)), ahora = cs.reduce((s, id) => s + (a?.por_canal?.[id] || 0), 0);
+    const top = cs.filter((id) => por[id]).sort((x, y) => por[y].hv - por[x].hv)[0];
+    return { n, color: c.color, cs, hv, pico, ahora, top };
+  }).filter((x) => x.cs.length && x.hv > 0).sort((x, y) => y.hv - x.hv);
+  const max = lista[0]?.hv || 1;
+  $("#vista").innerHTML = `${cabSimple("Fútbol · " + (P.dias ? `${fechaCorta(P.desde)} al ${fechaCorta(P.hasta)}` : ""), "Rating de clubes", "Horas vistas en los canales oficiales y de hinchas de cada club")}
+  ${pestanasPer(per, [["hoy", "Hoy"], ["d7", "7 días"], ["mes", "Este mes"], ["mes_ant", "Mes pasado"]], "cper")}
+  <div class="lista-acc mt">${lista.map((x, i) => `<div class="facc"><span class="fa-n">${i + 1}</span><span class="av-ini" style="color:${x.color};background:${x.color}22;border:1.5px solid ${x.color}66">${esc(x.n.split(" ").map((w) => w[0]).join("").slice(0, 2))}</span>
+    <div class="fa-t"><b>${esc(x.n)}</b><small>${x.cs.length} ${x.cs.length === 1 ? "canal" : "canales"}${x.top ? " · el que más: " + nom(can[x.top]) : ""}${x.ahora ? ` · <span style="color:var(--vivo)">● ${K(x.ahora)} ahora</span>` : ""}</small>
+    <div class="riel-c"><i style="width:${Math.round((x.hv / max) * 100)}%;background:${x.color}"></i></div></div>
+    <div class="fa-v"><b>${K(x.hv)}</b><small class="muted" style="font-size:11px">horas</small></div></div>`).join("") || '<div class="vacio">Sin datos todavía</div>'}</div>
+  <div class="nota-pie">Sumamos las horas que la gente pasó mirando los vivos de los canales de cada club (oficiales y de hinchas). Los partidos transmitidos por canales generales no cuentan. ¿Falta un canal de tu club? Pedilo en «Pedí tu canal».</div>`;
+  alPestana("cper", (k) => (location.hash = "#/clubes/" + k));
+};
 V.audiencia = async (per) => {
   per = per || "d7";
   const [au, can] = await Promise.all([cargar("audiencia/AR.json", 30), D.canales()]);
