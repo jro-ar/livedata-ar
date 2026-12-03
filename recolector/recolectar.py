@@ -2233,7 +2233,42 @@ def prueba_clubes():
         except Exception as e: out["kick_es"].append({"err": str(e)[:80]}); break
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_clubes2():
+    H = {"Aldosivi": ["aldosivioficial", "CAAldosivi", "ClubAldosivi"], "Argentinos Juniors": ["AAAJOficial", "ArgentinosJuniors"],
+         "Atlético Tucumán": ["CATucuman", "atleticotucumanoficial", "AtleticoTucuman"], "Banfield": ["CABanfield", "BanfieldOficial", "clubabanfield"],
+         "Barracas Central": ["BarracasCentral", "CABarracasCentral"], "Belgrano": ["BelgranoOficial", "CABelgrano", "belgrano"],
+         "Boca Juniors": ["BocaJrsOficial", "bocajuniors", "BocaJuniors", "ElCanaldeBoca"], "Central Córdoba": ["CentralCordobaSDE", "CACentralCordoba", "centralcordobasde"],
+         "Defensa y Justicia": ["DefensayJusticia", "ClubDefensayJusticia", "defensayjusticiaoficial"], "Deportivo Riestra": ["DeportivoRiestra", "riestraoficial", "ClubRiestra"],
+         "Estudiantes de La Plata": ["EdelpOficial", "estudiantesdelaplata", "EDLP", "Estudiantes"], "Estudiantes de Río Cuarto": ["EstudiantesRC", "estudiantesderiocuarto", "EstudiantesRioCuarto"],
+         "Gimnasia La Plata": ["GimnasiaLP", "GimnasiaOficial", "gimnasiaoficial", "GELP"], "Gimnasia de Mendoza": ["GimnasiaMendoza", "gyemendoza", "GyEMendoza"],
+         "Huracán": ["CAHuracan", "huracan", "ClubHuracan", "huracanoficial"], "Independiente": ["Independiente", "CAIndependiente", "IndependienteOficial", "CAIoficial"],
+         "Independiente Rivadavia": ["CSIRMendoza", "IndependienteRivadavia", "CSIRoficial"], "Instituto": ["InstitutoACC", "InstitutoOficial", "institutoacc"],
+         "Lanús": ["ClubLanus", "lanusoficial", "CALanus", "Lanus"], "Newell's Old Boys": ["Newells", "NewellsOficial", "CANOBoficial", "newellsoldboys"],
+         "Platense": ["CAPlatense", "PlatenseOficial", "clubplatense"], "Racing Club": ["RacingClub", "racingclub", "RacingOficial", "RacingClubOficial"],
+         "River Plate": ["riverplate", "RiverPlate"], "Rosario Central": ["RosarioCentral", "CARosarioCentral"],
+         "San Lorenzo": ["SanLorenzo", "sanlorenzooficial", "CASLA", "SanLorenzoOficial"], "Sarmiento": ["SarmientoJunin", "CASarmiento", "sarmientodejunin"],
+         "Talleres": ["CATalleres", "talleres", "TalleresOficial", "ClubTalleres"], "Tigre": ["CATigre", "ClubTigre", "TigreOficial", "clubatleticotigre"],
+         "Unión de Santa Fe": ["ClubUnion", "UnionSantaFe", "CAUnion", "unionoficial"], "Vélez Sarsfield": ["Velez", "VelezOficial", "velezsarsfield", "VelezSarsfield"]}
+    out = {"clubes": {}, "kick": {}, "twitch": {}}
+    def uno(par):
+        club, hs = par; r = {}
+        for h in hs:
+            cid = resolver_handle("@" + h)
+            if cid and cid not in r:
+                try: i = info_canal(cid); r[cid] = {"h": h, "n": i.get("nombre"), "subs": i.get("subs"), "ver": i.get("verificado")}
+                except Exception as e: r[cid] = {"h": h, "err": str(e)[:50]}
+        return club, r
+    with ThreadPoolExecutor(6) as ex:
+        for club, r in ex.map(uno, H.items()): out["clubes"][club] = r
+    nombres = ["agusneta", "santutu", "duendepablo", "coker", "c0ker", "tomasrebord", "rebord", "elmetodorebord", "momo", "momoladinastia", "momomomo", "elmomo", "bananirou", "spreen", "davooxeneize"]
+    for n in nombres:
+        try: out["kick"][n] = kick_canal(n)
+        except Exception as e: out["kick"][n] = str(e)[:40]
+    try: out["twitch"] = twitch_gql(nombres)
+    except Exception as e: out["twitch"] = str(e)[:80]
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
