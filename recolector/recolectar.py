@@ -69,7 +69,7 @@ PAISES = {
 }
 EN_A_ISO = {v["en"]: k for k, v in PAISES.items()}
 CATEGORIAS = ["Televisión", "Canales de noticias", "Streaming", "Radio", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
-              "Contenido Infantil", "Gobierno e Institucional", "Youtubers", "Educación y Aprendizaje", "Tecnología",
+              "Contenido Infantil", "Gobierno e Institucional", "Creadores de contenido", "Educación y Aprendizaje", "Tecnología",
               "Naturaleza y Animales", "Economía y Finanzas", "Religioso y Espiritual", "Marcas y Empresas", "Otros / Especializados"]
 
 def log(*a):
@@ -373,7 +373,7 @@ def cat_adivinada(nombre, texto="", pais=None, titulos=""):
         if re.search(rx, t): return cat
     return "Streaming" if pais == "AR" else "Otros / Especializados"
 
-CATS_UNIDAS = {"Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política"}
+CATS_UNIDAS = {"Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política", "Youtubers": "Creadores de contenido"}
 
 def unir_cats_totales(tc):
     """Junta en 'Noticias y Política' las series viejas de las dos categorias que se unificaron."""

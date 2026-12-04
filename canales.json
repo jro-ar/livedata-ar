@@ -361,7 +361,7 @@
  },
  {
   "nombre": "Natupuboldi",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Asbel Nazar",
@@ -373,7 +373,7 @@
  },
  {
   "nombre": "Ivo Magia",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Misaki Gamer",
@@ -381,15 +381,15 @@
  },
  {
   "nombre": "SEBASTIANSEJURO",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "soy marcela",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Melina Vallejos",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Vista Gamer",
@@ -401,7 +401,7 @@
  },
  {
   "nombre": "Yaz Asbum",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "ESPN Fans",
@@ -409,15 +409,15 @@
  },
  {
   "nombre": "Familia Ferro",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Ale Wang",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Maxi Fontán",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "El Reino Infantil",
@@ -429,15 +429,15 @@
  },
  {
   "nombre": "Fede Vigevani",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Dhonzett_X",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "benja calero",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Paulo Londra",
@@ -461,7 +461,7 @@
  },
  {
   "nombre": "Germán Garmendia",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Robleis",
@@ -1462,17 +1462,17 @@
  {
   "nombre": "Ian Lucas",
   "handle": "@IanLucasOficial",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Benja Calero",
   "handle": "@benjacalero",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Lyna",
   "handle": "@lyna",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Paulo Londra",
@@ -1487,22 +1487,22 @@
  {
   "nombre": "Nati Uboldi",
   "handle": "@natupuboldi",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Mati Spano",
   "handle": "@matispano_",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Pato Horneado",
   "handle": "@patohorneado",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Amilcar Aballay",
   "handle": "@AmilcarAballay",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "TINI",
@@ -1512,7 +1512,7 @@
  {
   "nombre": "Spreen",
   "handle": "@SpreenDM",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Duki",
@@ -1522,7 +1522,7 @@
  {
   "nombre": "Te lo resumo así nomás",
   "handle": "@Teloresumoasinomas",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Trueno",
@@ -1542,27 +1542,27 @@
  {
   "nombre": "Angie Velasco",
   "handle": "@AngieVelasco",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Coscu",
   "handle": "@Coscu",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Carreraaa",
   "handle": "@Carreraaa",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Paulina Cocina",
   "handle": "@paulinacocina",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Kevsho",
   "handle": "@kevsho",
-  "cat": "Youtubers"
+  "cat": "Creadores de contenido"
  },
  {
   "nombre": "Nicki Nicole",
@@ -1858,5 +1858,14 @@
   "nombre": "Mercedes Sosa",
   "id": "UCetq_ZOSLiWxiwNXMniNR9g",
   "cat": "Música"
+ },
+ {
+  "nombre": "Stream Set",
+  "handle": "@streamsetlatam",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Santiago Bilinkis",
+  "cat": "Creadores de contenido"
  }
 ]
