@@ -401,7 +401,10 @@ def asegurar_canales():
         k = c.get("id") or c.get("handle") or c["nombre"]
         claves.add(k)
         if k in por_clave:
-            canales[por_clave[k]].update({"cat": c["cat"], "pais": "AR"}); continue
+            x = canales[por_clave[k]]; x.update({"cat": c["cat"], "pais": "AR"})
+            if c.get("alias"): x["nombre"] = x["alias"] = c["alias"]
+            else: x.pop("alias", None)
+            continue
         if pend.get(k) and time.time() - pend[k] < 6 * 3600: continue
         cid = c.get("id") or (resolver_handle(c["handle"]) if c.get("handle") else None)
         if not cid:
