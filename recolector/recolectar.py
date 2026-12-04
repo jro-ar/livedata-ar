@@ -417,7 +417,8 @@ def asegurar_canales():
         x = canales.get(cid, {})
         x.update({"id": cid, "cfg_key": k, "cat": c["cat"], "pais": "AR", "auto": False})
         x.setdefault("nombre", c["nombre"]); x.setdefault("imagen", None)
-        if c.get("alias"): x["nombre"] = c["alias"]
+        if c.get("alias"): x["nombre"] = x["alias"] = c["alias"]
+        else: x.pop("alias", None)
         canales[cid] = x
     canales = {k: v for k, v in canales.items() if v.get("auto") or v.get("cfg_key") in claves}
     escribir("pendientes.json", pend)
@@ -483,7 +484,7 @@ def actualizar_estadisticas(canales, hoy, solo=None):
                 stats.setdefault(cid, {}); continue
             c = canales[cid]
             for k in ("nombre", "imagen", "verificado", "handle"):
-                if inf.get(k) is not None: c[k] = inf[k]
+                if inf.get(k) is not None and not (k == "nombre" and c.get("alias")): c[k] = inf[k]
             if c.get("auto"):
                 c["cat"] = cat_adivinada(c.get("nombre") or "", inf.get("texto"), c.get("pais"), " ".join(titulos_vivos.get(cid, [])))
             stats[cid] = {k: inf.get(k) for k in ("subs", "vistas", "videos")}
