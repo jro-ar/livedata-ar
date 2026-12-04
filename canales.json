@@ -2,33 +2,34 @@
  {
   "nombre": "Todo Noticias",
   "id": "UCj6PcyLvpnIRT_2W_mwa9Aw",
-  "cat": "Televisión",
+  "cat": "Canales de noticias",
   "twitch": ""
  },
  {
   "nombre": "C5N",
   "id": "UCFgk2Q2mVO1BklRQhSv6p0w",
-  "cat": "Televisión"
+  "cat": "Canales de noticias"
  },
  {
   "nombre": "A24com",
   "id": "UCR9120YBAqMfntqgRTKmkjQ",
-  "cat": "Televisión"
+  "cat": "Canales de noticias"
  },
  {
   "nombre": "LA NACION",
   "id": "UCba3hpU7EFBSk817y9qZkiA",
-  "cat": "Noticias y Política"
+  "cat": "Canales de noticias",
+  "alias": "LN+"
  },
  {
   "nombre": "Canal 26",
   "id": "UCrpMfcQNog595v5gAS-oUsQ",
-  "cat": "Televisión"
+  "cat": "Canales de noticias"
  },
  {
   "nombre": "Crónica TV",
   "id": "UCT7KFGv6s2a-rh2Jq8ZdM1g",
-  "cat": "Televisión"
+  "cat": "Canales de noticias"
  },
  {
   "nombre": "Telefe Noticias",
@@ -52,7 +53,7 @@
  {
   "nombre": "Argentina 12",
   "id": "UC1bBjOZieJWHbsFA0LwjjJA",
-  "cat": "Noticias y Política"
+  "cat": "Canales de noticias"
  },
  {
   "nombre": "Perfil",
@@ -516,7 +517,7 @@
  {
   "nombre": "DNews",
   "id": "UC4dWvSKVWJ36tJyhjDQCCaQ",
-  "cat": "Televisión"
+  "cat": "Canales de noticias"
  },
  {
   "nombre": "A U R A",

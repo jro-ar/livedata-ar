@@ -68,7 +68,7 @@ PAISES = {
     "EC": {"nombre": "Ecuador", "en": "Ecuador", "hl": "es", "q": Q_ES},
 }
 EN_A_ISO = {v["en"]: k for k, v in PAISES.items()}
-CATEGORIAS = ["Televisión", "Streaming", "Radio", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
+CATEGORIAS = ["Televisión", "Canales de noticias", "Streaming", "Radio", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
               "Contenido Infantil", "Gobierno e Institucional", "Youtubers", "Educación y Aprendizaje", "Tecnología",
               "Naturaleza y Animales", "Economía y Finanzas", "Religioso y Espiritual", "Marcas y Empresas", "Otros / Especializados"]
 
@@ -417,6 +417,7 @@ def asegurar_canales():
         x = canales.get(cid, {})
         x.update({"id": cid, "cfg_key": k, "cat": c["cat"], "pais": "AR", "auto": False})
         x.setdefault("nombre", c["nombre"]); x.setdefault("imagen", None)
+        if c.get("alias"): x["nombre"] = c["alias"]
         canales[cid] = x
     canales = {k: v for k, v in canales.items() if v.get("auto") or v.get("cfg_key") in claves}
     escribir("pendientes.json", pend)
