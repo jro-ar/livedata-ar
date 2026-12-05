@@ -55,11 +55,11 @@ const MENU = [
   ["Rankings", [["ranking", "Todos los rankings", "podium"], ["tendencias", "En alza", "trend"], ["franjas", "Ganador de cada hora", "clock"], ["real", "Audiencia real", "shield"]]],
   ["Programación", [["grilla", "Grilla del día", "tv"], ["pronostico", "Pronóstico de pico", "trend"], ["invitados", "Invitados", "users"], ["finalizados", "Vivos anteriores", "film"]]],
   ["Canales", [["favoritos", "Mis canales", "star"], ["categorias", "Categorías", "cats"], ["comparador", "Comparar canales", "bars"], ["contenido", "Videos y shorts", "film"], ["pedir", "Pedí tu canal", "userplus"]]],
-  ["Para medios", [["nota", "Nota del día", "pen"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"]]],
+  ["Para medios", [["nota", "Nota del día", "pen"], ["indice", "Índice mensual (prensa)", "chart"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"]]],
   ["Ajustes", [["notificaciones", "Alertas", "bell"], ["medimos", "Cómo medimos", "shield"], ["perfil", "Mi perfil", "user"], ["explorar", "Otros países", "compass"]]],
 ];
 /* Todos los rankings en un solo lugar, con pestañas arriba */
-const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Horas vistas"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["clubes", "Clubes"], ["musica", "Música"], ["marcas", "Marcas"], ["podios", "Récords"]];
+const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Audiencia"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["clubes", "Clubes"], ["musica", "Música"], ["interaccion", "Interacción"], ["marcas", "Marcas"], ["podios", "Récords"]];
 function tabsRank(r, arg) {
   const el = $("#subtabs"); if (!el) return false;
   const act = r === "politica" && arg === "Empresarios" ? "politica/Empresarios" : r;
@@ -1568,14 +1568,14 @@ V.ranking = async (pais, cat, per) => {
 const cabSimple = (vol, tit, frase, der = "") => `<div class="hoy-cab"><div>${vol ? `<div class="fecha">${vol}</div>` : ""}<h1>${tit}</h1></div>${der}</div>${frase ? `<div class="hn-mini">${frase}</div>` : ""}`;
 
 V.programas = async (per, ord) => {
-  per = per || "d7"; ord = ord || "hv";
+  per = per || "d7"; ord = ord || "prom";
   const [pr, can] = await Promise.all([cargar("programas/AR.json", 30), D.canales()]);
   if (!pr || !can) return sinDatos("Los programas se calculan una vez por hora. En un rato aparecen.");
   const lista = (pr[per] || []).filter((x) => x.min >= 20 && x.min / x.emisiones <= 720 && can[x.cid]).slice().sort((a, b) => b[ord] - a[ord]);
   const val = (x) => (ord === "hv" ? K(x.hv) + " h" : K(x[ord]));
   const que = { hv: "horas vistas", prom: "espectadores en promedio", pico: "espectadores en su mejor momento" }[ord];
   $("#vista").innerHTML = `${cabSimple("Argentina", "Programas", `Los programas más vistos, ordenados por <b>${que}</b>`)}
-  <div style="display:flex;gap:8px;flex-wrap:wrap">${pestanasPer(per, [["d7", "7 días"], ["d30", "30 días"]], "per")}${pestanasPer(ord, [["hv", "Horas vistas"], ["prom", "Promedio"], ["pico", "Pico"]], "ord")}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${pestanasPer(per, [["d7", "7 días"], ["d30", "30 días"]], "per")}${pestanasPer(ord, [["prom", "Promedio"], ["hv", "Horas vistas"], ["pico", "Pico"]], "ord")}</div>
   <div class="lista-acc mt">${lista.slice(0, 60).map((x, i) => filaAcc(can[x.cid], i + 1, val(x), null, null, `${nom(can[x.cid])} · ${x.emisiones} ${x.emisiones === 1 ? "emisión" : "emisiones"}`, "#/canal/" + x.cid).replace(`<b>${nom(can[x.cid])}</b>`, `<b>${esc(nomProg(x))}</b>`)).join("") || '<div class="vacio">Todavía no hay programas terminados en este período</div>'}</div>
   <div class="nota-pie">Horas vistas = cuánta gente miró multiplicado por cuánto tiempo. Es la mejor forma de saber qué programa juntó más audiencia. Las señales que transmiten las 24 horas están en <a href="#/audiencia">Horas vistas en vivo</a>.</div>`;
   alPestana("per", (k) => (location.hash = `#/programas/${k}/${ord}`));
@@ -1604,6 +1604,62 @@ V.musica = async (per) => {
   <div class="nota-pie">No medimos canciones (eso ya lo hacen Spotify y YouTube Music): medimos cuánta gente juntan los artistas en sus vivos y cuánto se vio su canal.</div>`;
   alPestana("mper", (k) => (location.hash = "#/musica/" + k));
 };
+/* Interacción: likes de los vivos */
+const mesAR = (d = 0) => { const x = new Date(Date.now() - 3 * 3600000); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + d); return x.toISOString().slice(0, 7); };
+const NOM_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const nomMes = (m) => NOM_MES[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
+async function likesMes(m) {
+  const d = (await cargar(`likes/AR/${m}.json`, 30)) || {};
+  const porC = {};
+  for (const [vid, x] of Object.entries(d)) { const c = (porC[x[0]] ||= { cid: x[0], likes: 0, vivos: 0, esp: 0 }); c.likes += x[1]; c.vivos++; c.esp += x[4] || 0; }
+  return { vids: Object.entries(d).map(([vid, x]) => ({ vid, cid: x[0], likes: x[1], tit: x[3], esp: x[4] || 0 })), canales: Object.values(porC) };
+}
+V.interaccion = async (per) => {
+  const m = mesAR(per === "ant" ? -1 : 0);
+  const [L, can] = await Promise.all([likesMes(m), D.canales()]);
+  if (!can) return sinDatos();
+  const cs = L.canales.filter((x) => can[x.cid]).sort((a, b) => b.likes - a.likes);
+  const tasa = (x) => (x.esp ? Math.round((x.likes / x.esp) * 100) : 0);
+  const vs = L.vids.filter((x) => can[x.cid]).sort((a, b) => b.likes - a.likes);
+  $("#vista").innerHTML = `${cabSimple(nomMes(m), "Interacción", "Los vivos que más «me gusta» juntan: cuánto engancha la audiencia, no solo cuánta hay")}
+  ${pestanasPer(per === "ant" ? "ant" : "mes", [["mes", "Este mes"], ["ant", "Mes pasado"]], "iper")}
+  <div class="sec-cab"><h2>Canales con más «me gusta»</h2></div>
+  <div class="lista-acc">${cs.slice(0, 40).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.likes), null, null, `en ${x.vivos} ${x.vivos === 1 ? "vivo" : "vivos"} · ${tasa(x)} cada 100 espectadores`)).join("") || '<div class="vacio" style="padding:20px">Todavía no hay datos: los «me gusta» se miden una vez por hora en los vivos con más gente.</div>'}</div>
+  <div class="sec-cab"><h2>Vivos con más «me gusta»</h2></div>
+  <div class="lista-acc">${vs.slice(0, 20).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.likes), null, null, esc(x.tit || ""), ytv(x.vid)).replace('<a class="facc"', '<a class="facc" target="_blank" rel="noopener"')).join("") || ""}</div>
+  <div class="nota-pie">«Cada 100 espectadores»: me gusta dividido el pico de gente de cada vivo. Sirve para comparar canales grandes y chicos: muestra qué audiencia participa más.</div>`;
+  alPestana("iper", (k) => (location.hash = "#/interaccion/" + k));
+};
+/* Índice mensual para prensa (formato listo para publicar) */
+V.indice = async (per) => {
+  const ant = per === "ant", m = mesAR(ant ? -1 : 0);
+  const [au, pr, L, can] = await Promise.all([cargar("audiencia/AR.json", 30), cargar("programas/AR.json", 30), likesMes(m), D.canales()]);
+  if (!au || !can) return sinDatos();
+  const P = au.periodos[ant ? "mes_ant" : "mes"] || { canales: [] };
+  const cs = P.canales.filter((x) => can[x.cid] && x.min >= 120 && can[x.cid].pais === "AR");
+  const porProm = cs.slice().sort((a, b) => b.prom - a.prom).slice(0, 15), porPico = cs.slice().sort((a, b) => b.pico - a.pico)[0];
+  const totHv = cs.reduce((s, x) => s + x.hv, 0);
+  const kP = (x) => x.cid + String(x.prog).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""), vistosP = new Set();
+  const progs = (pr?.d30 || []).filter((x) => can[x.cid] && x.min >= 60 && x.min / x.emisiones <= 720).sort((a, b) => b.prom - a.prom).filter((x) => !vistosP.has(kP(x)) && vistosP.add(kP(x))).slice(0, 10);
+  const lk = L.canales.filter((x) => can[x.cid]).sort((a, b) => b.likes - a.likes).slice(0, 5);
+  const per2 = P.dias ? `del ${fechaCorta(P.desde)} al ${fechaCorta(P.hasta)}` : nomMes(m);
+  const tabla = (filas, cols) => `<table class="tabla idx"><thead><tr><th>#</th>${cols.map((c) => `<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${filas.map((x, i) => `<tr><td>${i + 1}</td>${cols.map((c) => `<td>${c[1](x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("#vista").innerHTML = `${cabSimple("Para medios · " + per2, "Índice de audiencias del streaming", "Argentina · " + nomMes(m))}
+  ${pestanasPer(ant ? "ant" : "mes", [["mes", "Este mes (parcial)"], ["ant", "Mes pasado"]], "xper")}
+  <div class="tiles mt"><div class="tile"><span class="tl-et">Horas vistas</span><b class="tl-v">${K(totHv)}</b><span class="tl-s">en ${cs.length} canales</span></div>
+  <div class="tile"><span class="tl-et">Mayor pico</span><b class="tl-v">${porPico ? K(porPico.pico) : "—"}</b><span class="tl-s">${porPico ? nom(can[porPico.cid]) : ""}</span></div></div>
+  <div class="card mt"><b>Canales: promedio de espectadores en vivo</b>${tabla(porProm, [["Canal", (x) => nom(can[x.cid])], ["Promedio", (x) => miles(x.prom)], ["Pico", (x) => miles(x.pico)], ["Horas vistas", (x) => K(x.hv)]])}</div>
+  <div class="card mt"><b>Programas más vistos (últimos 30 días, promedio)</b>${tabla(progs, [["Programa", (x) => esc(nomProg(x)) + ` <span class="muted">· ${nom(can[x.cid])}</span>`], ["Promedio", (x) => miles(x.prom)], ["Pico", (x) => miles(x.pico)]])}</div>
+  ${lk.length ? `<div class="card mt"><b>Interacción: canales con más «me gusta»</b>${tabla(lk, [["Canal", (x) => nom(can[x.cid])], ["Me gusta", (x) => miles(x.likes)], ["Vivos", (x) => x.vivos]])}</div>` : ""}
+  <div class="nota-pie">Fuente: RatingStream (jro-ar.github.io/livedata-ar). Medición propia de espectadores simultáneos en vivo en YouTube, Twitch y Kick, cada pocos minutos, de más de 300 canales argentinos. Promedio: espectadores promedio mientras el canal estuvo en vivo (mínimo 2 horas al aire en el período).</div>
+  <div style="display:flex;gap:8px;margin-top:12px" class="no-imprimir"><button class="btn" id="ix-copiar" style="flex:1;justify-content:center">Copiar texto para prensa</button><button class="btn gris" id="ix-pdf" style="flex:1;justify-content:center">Guardar PDF</button></div>`;
+  alPestana("xper", (k) => (location.hash = "#/indice/" + k));
+  $("#ix-pdf").onclick = () => window.print();
+  $("#ix-copiar").onclick = async () => {
+    const t = `ÍNDICE DE AUDIENCIAS DEL STREAMING — ${nomMes(m).toUpperCase()} (${per2})\nFuente: RatingStream\n\nCanales con más espectadores en promedio:\n${porProm.slice(0, 10).map((x, i) => `${i + 1}. ${can[x.cid].nombre}: ${miles(x.prom)} en promedio (pico ${miles(x.pico)})`).join("\n")}\n\nProgramas más vistos (promedio, últimos 30 días):\n${progs.slice(0, 5).map((x, i) => `${i + 1}. ${nomProg(x)} (${can[x.cid].nombre}): ${miles(x.prom)}`).join("\n")}\n\nHoras vistas totales: ${miles(Math.round(totHv))}. Mayor pico: ${porPico ? `${can[porPico.cid].nombre}, ${miles(porPico.pico)} personas a la vez` : "—"}.\nMás datos: https://jro-ar.github.io/livedata-ar/#/indice`;
+    try { await navigator.clipboard.writeText(t); aviso("Texto copiado: listo para pegar en una nota"); } catch {}
+  };
+};
 /* Rating de clubes: suma las horas vistas de los canales oficiales y de hinchas de cada club */
 let CLUBES = null;
 V.clubes = async (per) => {
@@ -1630,20 +1686,24 @@ V.clubes = async (per) => {
 };
 V.audiencia = async (per) => {
   per = per || "d7";
+  const ord = sessionStorage.getItem("vz_aord") || "prom";
   const [au, can] = await Promise.all([cargar("audiencia/AR.json", 30), D.canales()]);
   if (!au || !can) return sinDatos("Las horas vistas se calculan una vez por hora. En un rato aparecen.");
   const P = au.periodos[per] || { canales: [], cats: {} };
   const totHv = P.canales.reduce((s, x) => s + x.hv, 0);
   const cats = {}; Object.entries(P.cats || {}).forEach(([n, c]) => { const k = CATS_UNIDAS[n] || n; const x = (cats[k] ||= { hv: 0 }); x.hv += c.hv; });
   const co = Object.entries(cats).sort((a, b) => b[1].hv - a[1].hv);
-  $("#vista").innerHTML = `${cabSimple("Argentina · " + (P.dias ? `${fechaCorta(P.desde)} al ${fechaCorta(P.hasta)}` : ""), "Horas vistas", "")}
+  $("#vista").innerHTML = `${cabSimple("Argentina · " + (P.dias ? `${fechaCorta(P.desde)} al ${fechaCorta(P.hasta)}` : ""), "Audiencia", "")}
   ${pestanasPer(per, [["hoy", "Hoy"], ["ayer", "Ayer"], ["d7", "7 días"], ["d30", "30 días"], ["mes", "Este mes"]], "per")}
   <section class="hero-num mt"><div class="hn-et">Horas que la gente pasó mirando vivos</div><div class="hn-num">${K(totHv)}</div><div class="hn-frase">${P.canales.length} canales medidos</div>
     <div class="reparto">${co.slice(0, 5).map(([n, c]) => `<div class="rp"><span>${esc(n)}</span><div class="riel"><i style="width:${totHv ? (c.hv / totHv) * 100 : 0}%"></i></div><b>${totHv ? Math.round((c.hv / totHv) * 100) : 0}%</b></div>`).join("")}</div></section>
-  <div class="sec-cab"><h2>Canales con más horas vistas</h2></div>
-  <div class="lista-acc">${P.canales.filter((x) => can[x.cid]).slice(0, 60).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.hv) + " h", null, null, `${miles(x.prom)} en promedio · ${dur(x.min)} al aire`)).join("") || '<div class="vacio">Sin datos para este período</div>'}</div>
-  <div class="nota-pie">Horas vistas = personas mirando en promedio × tiempo al aire. Sirve para comparar canales que transmiten distinta cantidad de horas.</div>`;
+  <div class="sec-cab"><h2>Ranking de canales</h2></div>
+  ${pestanasPer(ord, [["prom", "Promedio"], ["hv", "Horas vistas"], ["pico", "Pico"]], "ord")}
+  <div class="lista-acc mt">${P.canales.filter((x) => can[x.cid] && (ord !== "prom" || x.min >= 60)).sort((a, b) => (b[ord] || 0) - (a[ord] || 0)).slice(0, 60).map((x, i) => filaAcc(can[x.cid], i + 1, ord === "hv" ? K(x.hv) + " h" : K(x[ord]), null, null,
+    ord === "prom" ? `personas en promedio · pico ${K(x.pico)} · ${dur(x.min)} al aire` : ord === "pico" ? `pico máximo · ${K(x.prom)} en promedio` : `horas vistas · ${K(x.prom)} en promedio · ${dur(x.min)} al aire`)).join("") || '<div class="vacio">Sin datos para este período</div>'}</div>
+  <div class="nota-pie"><b>Promedio:</b> cuántas personas había mirando, en promedio, mientras el canal estuvo en vivo (es el número que usan los medios). <b>Horas vistas:</b> promedio × tiempo al aire. <b>Pico:</b> el máximo de personas a la vez.</div>`;
   alPestana("per", (k) => (location.hash = "#/audiencia/" + k));
+  alPestana("ord", (k) => { sessionStorage.setItem("vz_aord", k); ruta(); });
 };
 
 V.momentos = async () => {

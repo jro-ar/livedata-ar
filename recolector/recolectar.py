@@ -718,6 +718,8 @@ def generar_programas_y_audiencia(canales):
             except Exception: traceback.print_exc()
             try: contar_uso()
             except Exception: traceback.print_exc()
+            try: medir_likes(t)
+            except Exception: traceback.print_exc()
         # audiencia acumulada (horas vistas, promedio, minutos al aire) por periodo
         res = leer(f"resumen/{p}.json", {})
         hoy = ahora.date()
@@ -1309,6 +1311,41 @@ def leer_config_alertas():
     except Exception:
         pass
     return cfg or {}
+
+def _num_likes(txt):
+    m = re.match(r"\s*([\d.,]+)\s*(k|mil|m|M|mill)?", txt or "")
+    if not m: return None
+    n, suf = m.group(1), (m.group(2) or "").lower()
+    if suf: n = float(n.replace(".", "").replace(",", ".")) if "," in n else float(n)
+    else: n = float(n.replace(".", "").replace(",", ""))
+    return int(n * (1000 if suf in ("k", "mil") else 1000000 if suf in ("m", "mill") else 1))
+
+def likes_de(vid):
+    r = yt("next", videoId=vid, gl="AR", hl="es-419")
+    txt = json.dumps(r, ensure_ascii=False)
+    i = txt.find("likeButtonViewModel")
+    if i < 0: return None
+    m = re.search(r'"title":\s*"([^"]{1,14})"', txt[i:i + 4000])
+    return _num_likes(m.group(1)) if m else None
+
+def medir_likes(t):
+    """Likes de los vivos argentinos (interaccion). Una vez por hora, los 80 vivos con mas gente. Se guarda el maximo por vivo, por mes."""
+    a = leer("ahora.json", {})
+    lives = sorted([l for l in a.get("lives", []) if l.get("p") == "AR"], key=lambda l: -l.get("viewers", 0))[:80]
+    if not lives: return
+    mes = datetime.fromtimestamp(t * 60, AR).strftime("%Y-%m")
+    arch = f"likes/AR/{mes}.json"
+    d = leer(arch, {})
+    def uno(l):
+        try: return l, likes_de(l["vid"])
+        except Exception: return l, None
+    with ThreadPoolExecutor(8) as ex:
+        for l, n in ex.map(uno, lives):
+            if n is None: continue
+            x = d.get(l["vid"]) or [l["cid"], 0, 0, (l.get("titulo") or "")[:90], 0]
+            x[1] = max(x[1], n); x[2] = t; x[4] = max(x[4] if len(x) > 4 else 0, l.get("viewers", 0))
+            d[l["vid"]] = x
+    escribir(arch, d)
 
 def detectar_noche(tot, hoy, t):
     """Noches especiales automaticas: si la audiencia total de Argentina queda muy por encima de lo normal para esa hora

@@ -1214,3 +1214,5 @@ html[data-tema="claro"] .pestanas button.activo{background:var(--primary)!import
 .lv-fila .av-ini{width:26px;height:26px;font-size:10px;flex:none}
 .lv-d{white-space:nowrap;font-size:11px}
 @media (max-width:420px){.lv-fila{gap:6px;padding:9px 10px}.lv-t{font-size:11px}}
+.tabla.idx{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}.tabla.idx th{text-align:left;font-size:11px;color:var(--t3);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--borde)}.tabla.idx td{padding:7px 4px;border-bottom:1px solid var(--borde)}.tabla.idx td:first-child{color:var(--t3);width:22px}
+@media print{#barra,#tabbar,#subtabs,#menu,.no-imprimir,.pestanas,#cinta,#secciones{display:none!important}body{background:#fff!important;color:#000!important}#vista{padding:0!important}.card,.tile{border:1px solid #ddd!important;background:#fff!important;color:#000!important}}
