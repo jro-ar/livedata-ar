@@ -1323,7 +1323,7 @@ def _num_likes(txt):
 def likes_de(vid):
     r = yt("next", videoId=vid, gl="AR", hl="es-419")
     txt = json.dumps(r, ensure_ascii=False)
-    i = txt.find("likeButtonViewModel")
+    i = txt.find('"likeButtonViewModel": {')
     if i < 0: return None
     m = re.search(r'"title":\s*"([^"]{1,14})"', txt[i:i + 4000])
     return _num_likes(m.group(1)) if m else None
