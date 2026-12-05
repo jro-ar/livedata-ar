@@ -1342,7 +1342,13 @@ def medir_likes(t):
     with ThreadPoolExecutor(8) as ex:
         for l, n in ex.map(uno, lives):
             if n is None: continue
-            x = d.get(l["vid"]) or [l["cid"], 0, 0, (l.get("titulo") or "")[:90], 0]
+            if l["vid"] not in d:
+                # los vivos 24/7 (TN, C5N...) traen «me gusta» de meses anteriores: se cuenta solo lo ganado este mes
+                ini_mes = int(datetime.strptime(mes + "-01", "%Y-%m-%d").replace(tzinfo=AR).timestamp() // 60)
+                base = 0 if (l.get("ini") or 0) >= ini_mes else n
+                d[l["vid"]] = [l["cid"], 0, 0, (l.get("titulo") or "")[:90], 0, base]
+            x = d[l["vid"]]
+            if len(x) < 6: x.append(0)
             x[1] = max(x[1], n); x[2] = t; x[4] = max(x[4] if len(x) > 4 else 0, l.get("viewers", 0))
             d[l["vid"]] = x
     escribir(arch, d)

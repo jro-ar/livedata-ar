@@ -1611,8 +1611,8 @@ const nomMes = (m) => NOM_MES[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
 async function likesMes(m) {
   const d = (await cargar(`likes/AR/${m}.json`, 30)) || {};
   const porC = {};
-  for (const [vid, x] of Object.entries(d)) { const c = (porC[x[0]] ||= { cid: x[0], likes: 0, vivos: 0, esp: 0 }); c.likes += x[1]; c.vivos++; c.esp += x[4] || 0; }
-  return { vids: Object.entries(d).map(([vid, x]) => ({ vid, cid: x[0], likes: x[1], tit: x[3], esp: x[4] || 0 })), canales: Object.values(porC) };
+  for (const [vid, x] of Object.entries(d)) { const c = (porC[x[0]] ||= { cid: x[0], likes: 0, vivos: 0, esp: 0 }); const lk = Math.max(0, x[1] - (x[5] || 0)); c.likes += lk; c.vivos++; c.esp += x[4] || 0; }
+  return { vids: Object.entries(d).map(([vid, x]) => ({ vid, cid: x[0], likes: Math.max(0, x[1] - (x[5] || 0)), tit: x[3], esp: x[4] || 0 })).filter((x) => x.likes > 0), canales: Object.values(porC) };
 }
 V.interaccion = async (per) => {
   const m = mesAR(per === "ant" ? -1 : 0);
@@ -1627,7 +1627,7 @@ V.interaccion = async (per) => {
   <div class="lista-acc">${cs.slice(0, 40).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.likes), null, null, `en ${x.vivos} ${x.vivos === 1 ? "vivo" : "vivos"} · ${tasa(x)} cada 100 espectadores`)).join("") || '<div class="vacio" style="padding:20px">Todavía no hay datos: los «me gusta» se miden una vez por hora en los vivos con más gente.</div>'}</div>
   <div class="sec-cab"><h2>Vivos con más «me gusta»</h2></div>
   <div class="lista-acc">${vs.slice(0, 20).map((x, i) => filaAcc(can[x.cid], i + 1, K(x.likes), null, null, esc(x.tit || ""), ytv(x.vid)).replace('<a class="facc"', '<a class="facc" target="_blank" rel="noopener"')).join("") || ""}</div>
-  <div class="nota-pie">«Cada 100 espectadores»: me gusta dividido el pico de gente de cada vivo. Sirve para comparar canales grandes y chicos: muestra qué audiencia participa más.</div>`;
+  <div class="nota-pie">Contamos solo los «me gusta» ganados en el mes (en los vivos 24 horas, como TN o C5N, se descuentan los de meses anteriores). «Cada 100 espectadores»: me gusta dividido el pico de gente de cada vivo. Sirve para comparar canales grandes y chicos: muestra qué audiencia participa más.</div>`;
   alPestana("iper", (k) => (location.hash = "#/interaccion/" + k));
 };
 /* Índice mensual para prensa (formato listo para publicar) */
