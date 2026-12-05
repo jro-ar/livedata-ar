@@ -278,6 +278,28 @@ function grafLineas(id, etiquetas, series, op = {}) {
     },
   });
   graficos.push(g);
+  if (etiquetas.length > 40 && id !== "gdia" && op.zoom !== false) activarZoom(g);
+}
+/* Acercar con dos dedos (o la ruedita del mouse) en los gráficos largos, y arrastrar para moverse */
+let zoomListo = null;
+function cargarZoom() {
+  if (zoomListo) return zoomListo;
+  const js = (u) => new Promise((ok, mal) => { const e = document.createElement("script"); e.src = u; e.onload = ok; e.onerror = mal; document.head.appendChild(e); });
+  zoomListo = js("https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js").then(() => js("https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js")).then(() => { if (window.ChartZoom) try { Chart.register(window.ChartZoom); } catch {} });
+  return zoomListo;
+}
+function activarZoom(g) {
+  cargarZoom().then(() => {
+    if (!g.canvas?.isConnected) return;
+    const caja = g.canvas.parentElement; caja.style.position = "relative";
+    const b = document.createElement("button"); b.className = "zoom-reset oculto"; b.textContent = "Ver todo"; caja.appendChild(b);
+    const ayuda = document.createElement("div"); ayuda.className = "zoom-ayuda"; ayuda.textContent = "Pellizcá el gráfico para acercar"; caja.appendChild(ayuda);
+    const mostrar = () => b.classList.toggle("oculto", !(g.isZoomedOrPanned && g.isZoomedOrPanned()));
+    g.options.plugins.zoom = { limits: { x: { minRange: 6 } }, pan: { enabled: true, mode: "x", onPanComplete: mostrar },
+      zoom: { wheel: { enabled: true, modifierKey: "ctrl" }, pinch: { enabled: true }, mode: "x", onZoomComplete: () => { mostrar(); ayuda.remove(); } } };
+    g.update("none");
+    b.onclick = () => { g.resetZoom(); mostrar(); };
+  }).catch(() => {});
 }
 const etiquetasAfuera = {
   id: "etiquetasAfuera",
