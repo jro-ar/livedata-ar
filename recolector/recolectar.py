@@ -1348,7 +1348,9 @@ def medir_likes(t):
                 base = 0 if (l.get("ini") or 0) >= ini_mes else n
                 d[l["vid"]] = [l["cid"], 0, 0, (l.get("titulo") or "")[:90], 0, base]
             x = d[l["vid"]]
-            if len(x) < 6: x.append(0)
+            if len(x) < 6:  # registros viejos sin base: si el vivo empezó antes del mes, la base es lo ya medido
+                ini_mes = int(datetime.strptime(mes + "-01", "%Y-%m-%d").replace(tzinfo=AR).timestamp() // 60)
+                x.append(0 if (l.get("ini") or 0) >= ini_mes else x[1])
             x[1] = max(x[1], n); x[2] = t; x[4] = max(x[4] if len(x) > 4 else 0, l.get("viewers", 0))
             d[l["vid"]] = x
     escribir(arch, d)
