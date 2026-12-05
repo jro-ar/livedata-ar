@@ -1375,7 +1375,7 @@ function sparkAcc(v, d) {
   return `<svg class="fa-sp" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="${v.map((x, i) => `${((i / (v.length - 1)) * w).toFixed(1)},${(h - 2 - ((x - mn) / r) * (h - 4)).toFixed(1)}`).join(" ")}"/></svg>`;
 }
 function filaAcc(c, i, valor, d, serie, sub, href) {
-  const dd = d == null || !isFinite(d) ? "" : `<i class="${d >= 0 ? "sube" : "baja"}">${d > 0 ? "+" : ""}${Math.abs(d) >= 1000 ? "×" + Math.round(d / 100 + 1) : d + "%"}</i>`;
+  const dd = d == null || !isFinite(d) ? "" : `<i class="${d >= 0 ? "sube" : "baja"}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d) >= 1000 ? "×" + Math.round(d / 100 + 1) : Math.abs(d) + "%"} <em>en 1 h</em></i>`;
   return `<a class="facc" href="${href || "#/canal/" + c.id}">${i != null ? `<span class="fa-n">${i}</span>` : ""}${av(c, "av40")}<span class="fa-t"><b>${nom(c)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${serie ? sparkAcc(serie, d) : ""}<span class="fa-v"><b>${valor}</b>${dd}</span></a>`;
 }
 const serieDe = (s, cid) => s.tiempos.map((t) => s.por[cid]?.[t]).filter((x) => x != null);
@@ -1494,7 +1494,7 @@ V["en-vivo"] = async () => {
   const filaVivo = (x, i) => {
     const d = plat === "" || plat === "yt" ? pctDe(x.yt, x.ant) : null, c = can[x.cid];
     const min = x.ini != null ? tAhora() - x.ini : null, nuevo = min != null && min < 15;
-    return `<a class="lv-fila" href="${c.solo ? c.url : "#/canal/" + x.cid}"${c.solo ? ' target="_blank" rel="noopener"' : ""}><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}<span class="lv-tx">${nom(c)}</span>${c.solo ? `<em class="lv-pl">${c.url.includes("kick") ? "Kick" : "Twitch"}</em>` : ""}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? (d > 0 ? "▲" : "▼") + Math.abs(d) + "%" : ""}</span></a>`;
+    return `<a class="lv-fila" href="${c.solo ? c.url : "#/canal/" + x.cid}"${c.solo ? ' target="_blank" rel="noopener"' : ""}><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}<span class="lv-tx">${nom(c)}</span>${c.solo ? `<em class="lv-pl">${c.url.includes("kick") ? "Kick" : "Twitch"}</em>` : ""}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? `${(d > 0 ? "▲" : "▼") + (Math.abs(d) >= 1000 ? "×" + Math.round(d / 100 + 1) : Math.abs(d) + "%")}<em>en 1 h</em>` : ""}</span></a>`;
   };
   const grupos = {}; orden.forEach((x) => (grupos[can[x.cid].cat || "Otros / Especializados"] ||= []).push(x));
   const ORDEN_VIVO = ["Streaming", "Televisión", "Canales de noticias", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional"];
