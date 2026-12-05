@@ -2375,16 +2375,13 @@ def prueba_musicos2():
 def prueba_likes():
     a = leer("ahora.json", {})
     vids = [l["vid"] for l in sorted(a.get("lives", []), key=lambda l: -l.get("viewers", 0)) if l.get("p") == "AR"][:3]
-    out = {}
+    out = {"n_lives": len(a.get("lives", []))}
     for v in vids:
         try:
-            r = yt("next", videoId=v, gl="AR", hl="es-419")
-            txt = json.dumps(r, ensure_ascii=False)
-            out[v] = {"likeCount": re.findall(r'"likeCount[^"]*":\s*"?[^,}]{0,40}', txt)[:5],
-                      "acc": re.findall(r'"accessibilityText":\s*"[^"]{0,80}(?:gusta|like)[^"]{0,40}"', txt)[:5],
-                      "title": re.findall(r'"title":\s*"[0-9][^"]{0,12}"', txt)[:8],
-                      "chat": re.findall(r'"liveChatRenderer', txt)[:1], "vistas": re.findall(r'"viewCount"[^}]{0,200}', txt)[:2]}
-        except Exception as e: out[v] = str(e)[:100]
+            r = yt("next", videoId=v, gl="AR", hl="es-419"); txt = json.dumps(r, ensure_ascii=False)
+            k = txt.find("likeButtonViewModel")
+            out[v] = {"res": likes_de(v), "pos": k, "frag": txt[k:k + 1500] if k >= 0 else None}
+        except Exception as e: out[v] = "ERR " + repr(e)[:200]
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
 MODOS_PRUEBA = {"likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
