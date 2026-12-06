@@ -1,0 +1,10 @@
+{
+ "iso": "2026-12-06 04:29",
+ "ok": true,
+ "fallas": [],
+ "avisos": [
+  "2026-12-05 19:31: pico corto en LotiMagic (37 -> 3617 -> 105), parece real",
+  "2026-12-05 22:32: pico corto en LotiMagic (60 -> 6785 -> 115), parece real"
+ ],
+ "run": "https://github.com/jro-ar/livedata-ar/actions/runs/47622807296"
+}
