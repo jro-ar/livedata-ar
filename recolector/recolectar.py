@@ -2392,7 +2392,20 @@ def prueba_likes():
         except Exception as e: out[v] = "ERR " + repr(e)[:200]
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_handles():
+    hs = ["tvpublica", "TVPublicaArgentina", "TelevisionPublicaArgentina", "tvpublicaargentina", "9zTeam", "9zteamgg", "IsurusGaming", "isurus", "KRUesports", "kruesports", "FuriousGaming",
+          "LVPArgentina", "lvpar", "Agustin51", "elcanaldelagustin51", "HollowTV", "Bersek", "Mirkobonnet", "JuanCruzPerez", "DooGerArg", "Kerios", "SoyPanchoOk", "AngieVelasco", "Mazzaa"]
+    out = {}
+    def uno(h):
+        cid = resolver_handle("@" + h)
+        if not cid: return h, None
+        try: i = info_canal(cid); return h, {"id": cid, "n": i.get("nombre"), "subs": i.get("subs"), "ver": i.get("verificado")}
+        except Exception as e: return h, {"id": cid, "err": str(e)[:40]}
+    with ThreadPoolExecutor(8) as ex:
+        for h, r in ex.map(uno, hs): out[h] = r
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()

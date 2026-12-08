@@ -99,7 +99,9 @@ function pedirRedibujo() { clearTimeout(redibujo); redibujo = setTimeout(() => r
 async function guardada(ruta) { try { const c = await caches.open(CAJA); const r = await c.match(ruta); return r ? await r.json() : null; } catch { return null; } }
 async function guardar(ruta, v) { try { const c = await caches.open(CAJA); await c.put(ruta, new Response(JSON.stringify(v))); } catch {} }
 async function bajar(ruta, ahora) {
-  const r = await fetch(BASE + ruta + "?v=" + Math.floor(ahora / 60000), { cache: "no-store" });
+  /* si la señal es mala, no esperar para siempre: a los 12 segundos se corta y se usa la copia guardada */
+  const ctl = "AbortController" in window ? new AbortController() : null, to = ctl && setTimeout(() => ctl.abort(), 12000);
+  let r; try { r = await fetch(BASE + ruta + "?v=" + Math.floor(ahora / 60000), { cache: "no-store", signal: ctl?.signal }); } finally { clearTimeout(to); }
   if (!r.ok) throw new Error(r.status);
   const v = await r.json();
   cache[ruta] = { t: Date.now(), v }; guardar(ruta, v);
@@ -270,7 +272,7 @@ function grafLineas(id, etiquetas, series, op = {}) {
       backgroundColor: op.area || series.length <= 2 ? (ctx) => { const ch = ctx.chart; const gr = ch.ctx.createLinearGradient(0, 0, 0, ch.height); gr.addColorStop(0, c + "40"); gr.addColorStop(1, c + "00"); return gr; } : c,
       fill: !!op.area || series.length <= 2, tension: 0.4, cubicInterpolationMode: "monotone", pointRadius: op.puntos ? 3 : etiquetas.length < 4 ? 3 : 0, pointHoverRadius: 5, borderWidth: 2.5, spanGaps: op.spanGaps ?? true }; }) },
     options: {
-      responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, animation: { duration: 350 },
+      responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, animation: false,
       plugins: { ...(op.pluginOpts || {}), legend: { display: op.leyenda !== false && series.length > 1, position: op.leyendaPos || "bottom", align: op.leyendaPos === "top" ? "end" : "center", labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: "circle", padding: 14, color: "#b4c2d4" } },
         tooltip: { backgroundColor: "#1d2027", borderColor: "rgba(255,255,255,.12)", borderWidth: 1, padding: 12, cornerRadius: 12, titleFont: { family: "Space Grotesk", weight: "700" }, callbacks: { label: (c) => ` ${c.dataset.label}: ${miles(c.parsed.y)}` } } },
       scales: { x: { ticks: op.horas ? { autoSkip: false, maxRotation: 0, callback: function (v, i) { const t = op.horas[i], tp = op.horas[i - 1]; if (t == null) return ""; const h = horaH(t); return i === 0 || (tp != null && horaH(tp) !== h) ? (op.cadaHoras && (+h.slice(0, 2)) % op.cadaHoras ? "" : h) : ""; } } : { maxTicksLimit: op.maxTicks || 12, maxRotation: 0, autoSkip: true }, grid: { display: false } },
@@ -1282,7 +1284,14 @@ V.duelo = async (c1, c2) => {
 
 /* las pantallas se dibujan de a una: si navegás rápido, siempre queda la última que pediste */
 let colaRuta = Promise.resolve();
-function ruta() { colaRuta = colaRuta.then(rutaReal, rutaReal); return colaRuta; }
+/* Navegación que nunca se queda trabada: si una pantalla tarda más de 4 segundos (mala señal), la siguiente no la espera;
+   y si mientras cargaba el usuario cambió de pantalla, se vuelve a dibujar la que corresponde */
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+function ruta() {
+  const h = location.hash;
+  colaRuta = colaRuta.then(() => Promise.race([rutaReal().catch(() => {}), espera(4000)])).then(() => { if (location.hash !== h && ruta.ult !== location.hash) setTimeout(ruta, 0); });
+  return colaRuta;
+}
 async function rutaReal() {
   limpiarGraficos(); clearInterval(pzTimer); document.title = "RatingStream · audiencias del streaming en vivo";
   $$(".modal-fondo,.pop-barra").forEach((x) => x.remove());
@@ -1295,10 +1304,11 @@ async function rutaReal() {
   if (enRank) $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === "ranking"));
   const act = $("#secciones a.activo"); if (act) act.scrollIntoView({ block: "nearest", inline: "center" });
   cerrarMenu();
-  const y = window.scrollY, misma = ruta.ult === location.hash; ruta.ult = location.hash;
+  const y = window.scrollY, misma = ruta.ult === location.hash; ruta.ult = location.hash; const miHash = location.hash;
   if (!misma) { $("#vista").innerHTML = '<div class="cargando">Cargando…</div>'; window.scrollTo(0, 0); }
   try { await (V[r] || V.dash)(arg, arg2); } catch (e) { console.error(e); $("#vista").innerHTML = '<div class="tarjeta vacio">No se pudo mostrar esta sección. Probá recargar.</div>'; }
   if (misma) window.scrollTo(0, y);
+  if (miHash !== location.hash) { ruta.ult = null; setTimeout(ruta, 0); return; }   // la persona ya se fue a otra pantalla: dibujar esa
   actualizado();
 }
 async function actualizado() {
@@ -2255,8 +2265,9 @@ async function revisarFavoritos() {
 }
 
 /* refresco automático */
+let ultToque = 0; ["touchstart", "scroll", "pointerdown", "keydown"].forEach((ev) => addEventListener(ev, () => (ultToque = Date.now()), { passive: true }));
 setInterval(() => {
-  if (document.hidden) return;
+  if (document.hidden || Date.now() - ultToque < 20000) return;   // no redibujar mientras la persona está usando la pantalla
   const r = location.hash.replace(/^#\/?/, "").split("/")[0] || "dash";
   if (["dash", "en-vivo", "favoritos", "tendencias"].includes(r)) ruta(); else actualizado();
   revisarFavoritos(); puntoNotif();
