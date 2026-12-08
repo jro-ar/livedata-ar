@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8010/"
 LOCAL = sys.argv[2] if len(sys.argv) > 2 else ""      # si se pasa, usa datos locales (?datos=)
-RUTAS = ["dash", "en-vivo", "grilla", "ranking", "comparador", "comparar", "programas", "audiencia", "real", "marcas", "politica",
+RUTAS = ["dash", "en-vivo", "grilla", "ranking", "comparador", "comparar/UCj6PcyLvpnIRT_2W_mwa9Aw/UCFgk2Q2mVO1BklRQhSv6p0w", "programas", "audiencia", "real", "marcas", "politica",
          "momentos", "informe", "multi", "duelo", "franjas", "invitados", "pronostico", "nota", "placas", "podios", "tendencias",
          "categorias", "finalizados", "pizarra", "contenido", "videos", "vistas", "suscriptores", "explorar", "favoritos",
          "notificaciones", "pedir", "medimos", "clubes", "musica", "interaccion", "indice", "noches", "canal/UCTHaNTsP7hsVgBxARZTuajw", "canal/UCj6PcyLvpnIRT_2W_mwa9Aw"]
