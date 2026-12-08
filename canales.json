@@ -1515,18 +1515,6 @@
   "fijo": true
  },
  {
-  "nombre": "TINI",
-  "handle": "@TINI",
-  "cat": "Música",
-  "fijo": true
- },
- {
-  "nombre": "Spreen",
-  "handle": "@SpreenDM",
-  "cat": "Streamers",
-  "fijo": true
- },
- {
   "nombre": "Duki",
   "handle": "@duki",
   "cat": "Música",
@@ -2572,5 +2560,17 @@
   "nombre": "Senado Argentina",
   "id": "UCStm2uvQKowSXrnCzTWAn6Q",
   "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "TINI",
+  "id": "UCJusEPcWIH9EyYSCqGP-1ew",
+  "cat": "Música",
+  "fijo": true
+ },
+ {
+  "nombre": "Spreen",
+  "id": "UCgTOIiEgjm58xLjHvDjmgdA",
+  "cat": "Streamers",
+  "fijo": true
  }
 ]
