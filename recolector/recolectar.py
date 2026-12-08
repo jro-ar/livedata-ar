@@ -2407,8 +2407,7 @@ def prueba_likes():
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
 def prueba_handles():
-    hs = ["tvpublica", "TVPublicaArgentina", "TelevisionPublicaArgentina", "tvpublicaargentina", "9zTeam", "9zteamgg", "IsurusGaming", "isurus", "KRUesports", "kruesports", "FuriousGaming",
-          "LVPArgentina", "lvpar", "Agustin51", "elcanaldelagustin51", "HollowTV", "Bersek", "Mirkobonnet", "JuanCruzPerez", "DooGerArg", "Kerios", "SoyPanchoOk", "AngieVelasco", "Mazzaa"]
+    hs = ["TINI", "tinistoessel", "TiniStoessel", "TINIOficial", "TINIVEVO", "Spreen", "spreen", "SpreenDM", "elspreen", "SpreenYT", "Lyna", "benjacalero", "natupuboldi", "kevsho", "Carreraaa", "patohorneado"]
     out = {}
     def uno(h):
         cid = resolver_handle("@" + h)
