@@ -68,7 +68,7 @@ PAISES = {
     "EC": {"nombre": "Ecuador", "en": "Ecuador", "hl": "es", "q": Q_ES},
 }
 EN_A_ISO = {v["en"]: k for k, v in PAISES.items()}
-CATEGORIAS = ["Televisión", "Canales de noticias", "Streaming", "Radio", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
+CATEGORIAS = ["Televisión", "Canales de noticias", "Streaming", "Streamers", "Radio", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
               "Contenido Infantil", "Gobierno e Institucional", "Creadores de contenido", "Educación y Aprendizaje", "Tecnología",
               "Naturaleza y Animales", "Economía y Finanzas", "Religioso y Espiritual", "Marcas y Empresas", "Otros / Especializados"]
 

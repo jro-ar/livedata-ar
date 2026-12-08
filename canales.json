@@ -1512,7 +1512,7 @@
  {
   "nombre": "Spreen",
   "handle": "@SpreenDM",
-  "cat": "Creadores de contenido"
+  "cat": "Streamers"
  },
  {
   "nombre": "Duki",
@@ -1547,12 +1547,12 @@
  {
   "nombre": "Coscu",
   "handle": "@Coscu",
-  "cat": "Creadores de contenido"
+  "cat": "Streamers"
  },
  {
   "nombre": "Carreraaa",
   "handle": "@Carreraaa",
-  "cat": "Creadores de contenido"
+  "cat": "Streamers"
  },
  {
   "nombre": "Paulina Cocina",
@@ -1867,5 +1867,655 @@
  {
   "nombre": "Santiago Bilinkis",
   "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC107Q4_v5AAhjr_Q43Y45HQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCVGWSxGiA_UDHzY6tKOYCUA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCOKSQqqe2uCqgIhZQdkrJFw",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCYMmVEgWqoDCbR0uy4eVBAQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCDX7MfCjTIRE3yv5SEGttBA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCWWzSoqchz1PP7Vs4UZRuoQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC6d5eVtpIGEflY2tYWkud4Q",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCaHEdZtk6k7SVP-umnzifmQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC0jXQNjFzmRRG8REgIB7dOQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC9641N7KmVpBTllxD7_6jZg",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCYjPeFurm3XGpmSxhzNTsGQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCKbPEUt_azMLkEHgS-H1rRQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCPwDwCgTlDMj543wKPzj3qg",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCroujw-HNVtkdv9NHWZdLDA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCEZa_I0k6g7wWC4-eANdWZw",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCB2tMSwgjJ9KO6vDkgPqcwg",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCEbnXDItKYnLbwj5LAs1G3Q",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC0ywJbHA5-Sg2VmXw52TPbQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCNtj_O7Dhg4FcGeUI7J5LWA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCeySRXr2UZ9zBssxvtXHsmA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCIIiGqwbsn2JUG-rjIMWL7A",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCuLIKdREnOXDXSIzG-WpuJw",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCiPVL_a55NbLeZR7gijs5IA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCOmnxB8b0CQcIii7E5YQWrQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC0zxzfjn7KyPixJFqZh6zBA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCVLGbojGrz3hpEFhdXytqRQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC47zzOb0jj38CSDTiCWLYkw",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCCpbaPjGQJgUsO4JkHc7a8g",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCiLH21Pexy73TLCY2S7DE6Q",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCqfUsNN_zkYew8CStrBROFw",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCBOOtLYNz_e4eFlpdmfY2ug",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC-nbZRGExGYj53CrvT12pfg",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCLykmuAnfNTRizJjmW53yKg",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCRVPEPyLSQ66o9hO34_L8IA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCL_fmc8tuSNC3VgRCUbNMJA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCJcwRL4rpxS_YgryPN7jz4Q",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCDP3QkFVZcn7MAxpm8aE8Ig",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCjjqsGP0RCJFbnqe5bJeQNQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC-vIs0u0KwkotZ-ogMyFMPQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCssl4L10ylDXBCSCzlaSKvg",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCSnKCGTefsmC8Jb_2uz_eXw",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCgQMosm3rvXHFWKRLtr4f6g",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCP39MxivPMUzTJtI-PTDXjA",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC1SRcb_hED-OHwwxnAPP0ug",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCFrj6t7M8nbomwp6h8iueOA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC4TKZvtQGtsOjbJHsCgTjgg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCzEVQPs83N3NwMy07d6LG9w",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC4VCVim7hyoLDd3qrQ8ybAQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC1VmVcz2pw3vQje29zDtoIw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCD83EL-fvAhaZ8_fKfefunw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCX0BK_aWxt_rfltHrcC0N_w",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC40ohHrkmI9k_iPPDZL1GbA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCZXeQpzbFoyyZgNrLfW1RNQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCymj_zbo8Zkysd180nGuuUA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC9jyTLJjXrdnG5YJrtdDXpQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCE0m065RziNtGIGi3ciRtPg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCFpIm5dj14jm9_1JBLpyivQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCj25X7_WsqGMOPmHX5RabnA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCPGJV_MPEMWEF3TbIL8kdUw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCUf2uF6qsNIMn2D9Gy27N0g",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCRzvi1Ootmc_Xsue6Y4uZUA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCx8Qci1PBJWIW6GXVYFRNvQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC8_lmZ8o2QhGaHXnT35KbTA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCRN72rtb4kEZl2PY4ahA4og",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCOHSEIEUNFSpzuCd_wq17Fw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCHKTYmqmDGpNSF5zjtKyptQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCyuDweas0P-hasNjscj0svA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UChrnyg1jAhZzHURvZOAnlmg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCdBOEVEQ_IqB6ZWyg0qO9hg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCmR4LJJ5y3bAhnCPrQ31NwQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCL6jeDWFbxhBVPvVnzf49SA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCYdtB6KobubtIUTfVcxtshw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCPWdqAb4R3pW7giY5SNd6pQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCZISLXtRaKWZoHiZ-44NvPQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC2ckEFqPFoEEiPcjpauZVbg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCfG68YEg475ruxHb7Jh42zQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCvU6KRqoM0_6gP0RowLEbJw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCicY7GnFc2WqXWv3BrEmsKg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCxaSMvwZ-7W4ABgGj-3T80Q",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCahiet6UipAODquUTlnJuFA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCi1OeKREjwnZcr1Tbub7GNQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCCAs_pKpNil6_Rd8gAAdCsw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC7ZLhtmhFxhsmfPF31bT1eA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCdfYG67PVUM_tReog4YB7Lw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCfeVAX66RHwDU4tFqv-kN5w",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCGlphR_FYA7BO64v3rr7Ntw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCb92U0AX3PAEdRN4p8_pKuQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCwHsyxNTkS_b_eySbXUUDDQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCCT2k_kMRz1NGv1F1AL2Q0Q",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCt4h1HNd8uw_dt9uY8lWdcA",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC840e-TSjGmzGO6Bg2g2YfQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCyALAhxUeF60L0XrGHRDf4g",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCLaLTrv01ZJPp0_uThip8hQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCANsC1Ti2NbmPegaX_66p1Q",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCRM8r_3nfn-FVEQqqDMP1Hg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC8dg4Njg9TfCdTYiENJnRCg",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCLmb_raMD2HlCQrdZgIS5gA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC8N76HqlsdHeZJ9NGMvIFvw",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCB-IQ82Tpu7Yf4outUwR6ng",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCUk-ONcW8MGDAOeml3w4swA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCJ43eI1BoO3u6woMy0tCEdw",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC9db14DyuJj6IBNnoruCDNA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCrvhArXRoniwsUoz5jn9-gA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCWS4Zbl8VO6Qz9cz_Ioi0Xw",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCUQS8uORbAjj3QJIhg-7Zsw",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCk4G0KpX1NqxYQ_5YtqN9WA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCHckARkWwfTJe1IaE8WlWAA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC7hSbamQryl5c_A-tk_kIRA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCUv4fwjm7vDKyBjCAEyiMdQ",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCokFAZJVkBWDaevaDMXJLpA",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCCUNVjymg1Klb3nMibXGTFA",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCNzSpR1azB9JD_lc8uZkb_g",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC0M2zWzS7qELEqWfKqrbIQQ",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCNPBoE_HT3GRizlP1Iv3ipA",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCaUtQR7laGzQKseq8_A2w4A",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCwLapm9shsL9JqWflA7mtZw",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCTyvkMYSlLM85DCcFqBXHUA",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCN-WbiltWJ516U6KCCA1uFQ",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCW7ecL3xhp5RnhjFK4ibtRw",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCoiHxgRbGS8vyP1nFcMj3Mw",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCgWjo220d1iGk1hTJOJ21lA",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCZi6C9-a4fYKiBoIuEJ80ZA",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCdqHxHGynWEMUUm0Rv_XCTQ",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCAqlT8WjUy9teILLiejXRgA",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCSC3qGMNiO6t35NGH5kHOvg",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCWFylKzypM2c1aRt5SImiuQ",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCysdOtTKTyIZPEMa6kiCHCA",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCZz3NTlVuxZqZ0bqqkpEGLw",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCjcA2tEatVedfzSohf2Jcng",
+  "cat": "Streaming político"
+ },
+ {
+  "nombre": "Ensalada Rusa",
+  "handle": "@somosensaladarusa",
+  "cat": "Streaming"
  }
 ]

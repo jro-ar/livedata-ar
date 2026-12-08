@@ -4,9 +4,9 @@ const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
 const COL = ["#38bdf8", "#a78bfa", "#f59e0b", "#34d399", "#f472b6", "#ef4444", "#a3e635", "#fb923c", "#2563eb", "#cbd5e1"];
 const CATS_UNIDAS = { "Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política", "Youtubers": "Creadores de contenido" };
-const ORDEN_CAT = ["Streaming", "Televisión", "Canales de noticias", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional", "Entretenimiento", "Creadores de contenido", "Contenido Infantil", "Educación y Aprendizaje", "Tecnología", "Otros / Especializados"];
+const ORDEN_CAT = ["Streaming", "Streamers", "Televisión", "Canales de noticias", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional", "Entretenimiento", "Creadores de contenido", "Contenido Infantil", "Educación y Aprendizaje", "Tecnología", "Otros / Especializados"];
 const ordenCat = (a, b) => { const i = (x) => { const k = ORDEN_CAT.indexOf(x); return k < 0 ? 99 : k; }; return i(a) - i(b) || String(a).localeCompare(String(b)); };
-const COL_CAT = { "Televisión": "#38bdf8", "Canales de noticias": "#f43f5e", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Política": "#10b981", "Streaming deportivo": "#84cc16", "Streaming político": "#14b8a6", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
+const COL_CAT = { "Televisión": "#38bdf8", "Streamers": "#e879f9", "Canales de noticias": "#f43f5e", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Política": "#10b981", "Streaming deportivo": "#84cc16", "Streaming político": "#14b8a6", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
   "Contenido Infantil": "#ec4899", "Deportes": "#ef4444", "Creadores de contenido": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#6366f1", "Entretenimiento": "#fb7185",
   "Política y Opinión": "#facc15", "Otros / Especializados": "#b4c2d4" };
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -1490,7 +1490,7 @@ V["en-vivo"] = async () => {
   /* streamers que transmiten solo en Kick o Twitch */
   const solos = (p === "AR" && mul && tAhora() - (mul.t || 0) < 30 && mul.solos) || {};
   const can = { ...can0 };
-  for (const [id, x] of Object.entries(solos)) { const pl = x.kk?.vivo ? x.kk : x.tw; can[id] = { id, nombre: x.nombre, cat: "Streaming", pais: "AR", imagen: (x.kk || x.tw)?.img || "", url: x.kk?.vivo ? `https://kick.com/${x.kk.u}` : `https://twitch.tv/${x.tw?.u}`, solo: true }; }
+  for (const [id, x] of Object.entries(solos)) { const pl = x.kk?.vivo ? x.kk : x.tw; can[id] = { id, nombre: x.nombre, cat: "Streamers", pais: "AR", imagen: (x.kk || x.tw)?.img || "", url: x.kk?.vivo ? `https://kick.com/${x.kk.u}` : `https://twitch.tv/${x.tw?.u}`, solo: true }; }
   const cat = sessionStorage.getItem("vz_cat") || "";
   const plat = sessionStorage.getItem("vz_plat") || "";
   const mc = { ...((p === "AR" && mul && tAhora() - (mul.t || 0) < 30 && mul.canales) || {}) };
@@ -1502,7 +1502,7 @@ V["en-vivo"] = async () => {
   enP.filter((l) => !cat || can[l.cid]?.cat === cat).forEach((l) => { const x = (m[l.cid] ||= { cid: l.cid, yt: 0, ant: 0, ini: l.ini }); x.yt += l.viewers; x.ant += l.v1h || 0; x.ini = Math.min(x.ini ?? l.ini, l.ini); });
   for (const cid of Object.keys(mc)) if (can[cid] && !m[cid] && (pv(cid, "tw") || pv(cid, "kk")) && (!cat || can[cid].cat === cat)) m[cid] = { cid, yt: 0, ant: 0 };
   const iniDe = (s) => { const d = s ? Date.parse(String(s).replace(" ", "T") + (/[zZ+]/.test(String(s).slice(10)) ? "" : "Z")) : NaN; return isNaN(d) ? null : Math.floor(d / 60000); };
-  for (const [id, x] of Object.entries(solos)) if ((x.kk?.vivo || x.tw?.vivo) && (!cat || cat === "Streaming")) { mc[id] = { tw: x.tw, kk: x.kk }; m[id] = { cid: id, yt: 0, ant: 0, ini: iniDe((x.kk?.vivo ? x.kk : x.tw)?.ini) }; }
+  for (const [id, x] of Object.entries(solos)) if ((x.kk?.vivo || x.tw?.vivo) && (!cat || cat === "Streamers")) { mc[id] = { tw: x.tw, kk: x.kk }; m[id] = { cid: id, yt: 0, ant: 0, ini: iniDe((x.kk?.vivo ? x.kk : x.tw)?.ini) }; }
   Object.values(m).forEach((x) => { x.tw = pv(x.cid, "tw"); x.kk = pv(x.cid, "kk"); x.tot = plat === "yt" ? x.yt : plat === "tw" ? x.tw : plat === "kk" ? x.kk : x.yt + x.tw + x.kk; });
   const orden = Object.values(m).filter((x) => (plat ? x.tot > 0 : true) && can[x.cid]).sort((x, y) => y.tot - x.tot);
   const tot = orden.reduce((s, x) => s + x.tot, 0);
@@ -1519,7 +1519,7 @@ V["en-vivo"] = async () => {
     return `<a class="lv-fila" href="${c.solo ? c.url : "#/canal/" + x.cid}"${c.solo ? ' target="_blank" rel="noopener"' : ""}><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}<span class="lv-tx">${nom(c)}</span>${c.solo ? `<em class="lv-pl">${c.url.includes("kick") ? "Kick" : "Twitch"}</em>` : ""}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? `${(d > 0 ? "▲" : "▼") + (Math.abs(d) >= 1000 ? "×" + Math.round(d / 100 + 1) : Math.abs(d) + "%")}<em>en 1 h</em>` : ""}</span></a>`;
   };
   const grupos = {}; orden.forEach((x) => (grupos[can[x.cid].cat || "Otros / Especializados"] ||= []).push(x));
-  const ORDEN_VIVO = ["Streaming", "Televisión", "Canales de noticias", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional"];
+  const ORDEN_VIVO = ["Streaming", "Streamers", "Televisión", "Canales de noticias", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional"];
   const ov = (n) => { const i = ORDEN_VIVO.indexOf(n); return i < 0 ? 99 : i; };
   const ordenGrupos = Object.entries(grupos).map(([n, l]) => [n, l]).filter(([, l]) => l.length).sort((x, y) => ov(x[0]) - ov(y[0]) || ordenCat(x[0], y[0]));
   /* políticos, empresarios y clubes que están en algún vivo ahora */
