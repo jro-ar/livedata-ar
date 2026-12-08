@@ -9,9 +9,37 @@ LOCAL = sys.argv[2] if len(sys.argv) > 2 else ""      # si se pasa, usa datos lo
 RUTAS = ["dash", "en-vivo", "grilla", "ranking", "comparador", "comparar", "programas", "audiencia", "real", "marcas", "politica",
          "momentos", "informe", "multi", "duelo", "franjas", "invitados", "pronostico", "nota", "placas", "podios", "tendencias",
          "categorias", "finalizados", "pizarra", "contenido", "videos", "vistas", "suscriptores", "explorar", "favoritos",
-         "notificaciones", "pedir", "medimos", "canal/UCTHaNTsP7hsVgBxARZTuajw", "canal/UCj6PcyLvpnIRT_2W_mwa9Aw"]
+         "notificaciones", "pedir", "medimos", "clubes", "musica", "interaccion", "indice", "noches", "canal/UCTHaNTsP7hsVgBxARZTuajw", "canal/UCj6PcyLvpnIRT_2W_mwa9Aw"]
 if os.environ.get("RUTAS"): RUTAS = os.environ["RUTAS"].split(",")
 ROTOS = ["NaN", "undefined", "Infinity", "[object Object]", "null%"]
+
+FOTO = """() => { const v = document.querySelector('#vista'); if (!v) return '';
+  return v.innerHTML.length + '|' + v.innerText + '|' + [...v.querySelectorAll('canvas')].map(c => { try { return c.toDataURL().length } catch (e) { return 0 } }).join(',') }"""
+
+async def probar_botones(pg, url, tag, problemas):
+    """Toca cada menú de elegir y cada pestaña de la pantalla y verifica que algo cambie (datos, textos o gráfico)."""
+    try:
+        n_sel = await pg.evaluate("document.querySelectorAll('#vista select').length")
+        for i in range(min(n_sel, 4)):
+            opts = await pg.evaluate(f"[...document.querySelectorAll('#vista select')[{i}].options].map(o=>o.value)")
+            cur = await pg.evaluate(f"document.querySelectorAll('#vista select')[{i}].value")
+            otros_sel = await pg.evaluate("[...document.querySelectorAll('#vista select')].map(s=>s.value)")
+            for o in [x for x in opts if x != cur and x not in otros_sel][:2]:
+                antes = await pg.evaluate(FOTO)
+                await pg.evaluate(f"(()=>{{const s=document.querySelectorAll('#vista select')[{i}];s.value={json.dumps(o)};s.dispatchEvent(new Event('change',{{bubbles:true}}))}})()")
+                await pg.wait_for_timeout(1500)
+                if await pg.evaluate(FOTO) == antes: problemas.append(f"{tag}: elegir '{o}' en un menú no cambia nada")
+                await pg.goto(url); await pg.wait_for_timeout(1500)
+        n_tab = await pg.evaluate("document.querySelectorAll('#vista .pestanas button').length")
+        for i in range(min(n_tab, 6)):
+            if await pg.evaluate(f"document.querySelectorAll('#vista .pestanas button')[{i}].classList.contains('activo')"): continue
+            antes = await pg.evaluate(FOTO)
+            nom = await pg.evaluate(f"document.querySelectorAll('#vista .pestanas button')[{i}].textContent")
+            await pg.evaluate(f"document.querySelectorAll('#vista .pestanas button')[{i}].click()"); await pg.wait_for_timeout(1500)
+            if await pg.evaluate(FOTO) == antes: problemas.append(f"{tag}: la pestaña '{nom}' no cambia nada")
+            await pg.goto(url); await pg.wait_for_timeout(1500)
+    except Exception as e:
+        problemas.append(f"{tag}: falló la prueba de botones: {str(e)[:120]}")
 
 async def main():
     problemas = []
@@ -41,6 +69,7 @@ async def main():
                 if len(info["txt"].strip()) < 40: problemas.append(f"{tag}: la pantalla quedo casi vacia")
                 if info["ancho"] > info["vw"] + 2: problemas.append(f"{tag}: el contenido se sale de la pantalla ({info['ancho']} > {info['vw']})")
                 print(tag, "ok" if not any(pp.startswith(tag) for pp in problemas) else "PROBLEMA", flush=True)
+                if movil: await probar_botones(pg, f"{BASE}{q}#/{r}", tag, problemas)
             await ctx.close()
         await b.close()
     with open("humo.json", "w", encoding="utf-8") as f: json.dump({"ok": not problemas, "problemas": problemas}, f, ensure_ascii=False, indent=1)
