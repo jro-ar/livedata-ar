@@ -2419,7 +2419,18 @@ def prueba_handles():
         for h, r in ex.map(uno, hs): out[h] = r
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_tvp():
+    out = []
+    for q in ("Televisión Pública Argentina", "TV Pública", "Television Publica Argentina canal oficial"):
+        try: r = yt("search", query=q, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+        except Exception: continue
+        for d in recorrer(r):
+            x = d.get("channelRenderer")
+            if x:
+                hs = json.dumps(x); out.append([x.get("channelId"), texto(x.get("title")), texto(x.get("videoCountText")), texto(x.get("subscriberCountText")), "VERIFIED" in hs or "CHECK_CIRCLE" in hs])
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
