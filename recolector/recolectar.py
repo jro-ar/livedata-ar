@@ -1813,6 +1813,13 @@ def guardar_muestra(canales, vivos, t, activos=None):
         if os.path.isdir(carpeta):
             indice[p] = sorted(f[:-5] for f in os.listdir(carpeta) if f.endswith(".json"))
     escribir("dias.json", indice)
+    try:  # regla de los 5.000 suscriptores con los últimos datos de suscriptores
+        si = leer("stats_indice.json", [])
+        st = leer(f"stats/{si[-1]}.json", {}) if si else {}
+        for cid, c in canales.items():
+            sb = (st.get(cid) or {}).get("subs")
+            if sb is not None: c["oculto"] = sb < 5000 and not c.get("fijo")
+    except Exception: traceback.print_exc()
     escribir("canales.json", canales)
     escribir("paises.json", {k: v["nombre"] for k, v in PAISES.items()})
 
