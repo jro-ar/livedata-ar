@@ -1296,7 +1296,7 @@ function ruta() {
 async function rutaReal() {
   limpiarGraficos(); clearInterval(pzTimer); document.title = "RatingStream · audiencias del streaming en vivo";
   $$(".modal-fondo,.pop-barra").forEach((x) => x.remove());
-  const [r, arg, arg2] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
+  const [r, arg, arg2, ...resto] = (location.hash.replace(/^#\/?/, "") || "dash").split("/");
   $$("#menu a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
   $$("#secciones a").forEach((x) => x.classList.toggle("activo", x.dataset.r === r));
   usoAnotar(r);
@@ -1307,7 +1307,7 @@ async function rutaReal() {
   cerrarMenu();
   const y = window.scrollY, misma = ruta.ult === location.hash; ruta.ult = location.hash; const miHash = location.hash;
   if (!misma) { $("#vista").innerHTML = '<div class="cargando">Cargando…</div>'; window.scrollTo(0, 0); }
-  try { await (V[r] || V.dash)(arg, arg2); } catch (e) { console.error(e); $("#vista").innerHTML = '<div class="tarjeta vacio">No se pudo mostrar esta sección. Probá recargar.</div>'; }
+  try { await (V[r] || V.dash)(arg, arg2, ...resto); } catch (e) { console.error(e); $("#vista").innerHTML = '<div class="tarjeta vacio">No se pudo mostrar esta sección. Probá recargar.</div>'; }
   if (misma) window.scrollTo(0, y);
   if (miHash !== location.hash) { ruta.ult = null; setTimeout(ruta, 0); return; }   // la persona ya se fue a otra pantalla: dibujar esa
   actualizado();
