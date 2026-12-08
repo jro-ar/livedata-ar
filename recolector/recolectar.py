@@ -402,6 +402,8 @@ def asegurar_canales():
         claves.add(k)
         if k in por_clave:
             x = canales[por_clave[k]]; x.update({"cat": c["cat"], "pais": "AR"})
+            if c.get("fijo"): x["fijo"] = True
+            else: x.pop("fijo", None)
             if c.get("alias"): x["nombre"] = x["alias"] = c["alias"]
             else: x.pop("alias", None)
             continue
@@ -422,6 +424,7 @@ def asegurar_canales():
         x.setdefault("nombre", c["nombre"]); x.setdefault("imagen", None)
         if c.get("alias"): x["nombre"] = x["alias"] = c["alias"]
         else: x.pop("alias", None)
+        if c.get("fijo"): x["fijo"] = True
         canales[cid] = x
     canales = {k: v for k, v in canales.items() if v.get("auto") or v.get("cfg_key") in claves}
     escribir("pendientes.json", pend)
@@ -491,6 +494,10 @@ def actualizar_estadisticas(canales, hoy, solo=None):
             if c.get("auto"):
                 c["cat"] = cat_adivinada(c.get("nombre") or "", inf.get("texto"), c.get("pais"), " ".join(titulos_vivos.get(cid, [])))
             stats[cid] = {k: inf.get(k) for k in ("subs", "vistas", "videos")}
+            # Regla de Jorge: solo se muestran canales de 5.000 suscriptores o más (salvo los que él pidió: «fijo»).
+            # Los de menos se siguen midiendo en silencio y aparecen solos el día que llegan a 5.000.
+            sb = inf.get("subs")
+            if sb is not None: c["oculto"] = sb < 5000 and not c.get("fijo")
     escribir(f"stats/{hoy}.json", stats)
     videos = leer("videos.json", {})
     def uno_rss(cid):

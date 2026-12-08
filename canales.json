@@ -87,7 +87,8 @@
  {
   "nombre": "El Nueve Argentina",
   "id": "UCUT4NmGqjrVpKf2JyiS_bbA",
-  "cat": "Televisión"
+  "cat": "Televisión",
+  "alias": "El Nueve"
  },
  {
   "nombre": "Televisión Pública",
@@ -707,7 +708,7 @@
  {
   "nombre": "El Ocho",
   "id": "UCYozHHDnLnQs2yc2k3t8cPA",
-  "cat": "Streaming deportivo"
+  "cat": "Televisión"
  },
  {
   "nombre": "La Casaca Futbol",
@@ -1462,107 +1463,128 @@
  {
   "nombre": "Ian Lucas",
   "handle": "@IanLucasOficial",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Benja Calero",
   "handle": "@benjacalero",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Lyna",
   "handle": "@lyna",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Paulo Londra",
   "handle": "@PauloLondra",
-  "cat": "Música"
+  "cat": "Música",
+  "fijo": true
  },
  {
   "nombre": "Bizarrap",
   "handle": "@Bizarrap",
-  "cat": "Música"
+  "cat": "Música",
+  "fijo": true
  },
  {
   "nombre": "Nati Uboldi",
   "handle": "@natupuboldi",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Mati Spano",
   "handle": "@matispano_",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Pato Horneado",
   "handle": "@patohorneado",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Amilcar Aballay",
   "handle": "@AmilcarAballay",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "TINI",
   "handle": "@TINI",
-  "cat": "Música"
+  "cat": "Música",
+  "fijo": true
  },
  {
   "nombre": "Spreen",
   "handle": "@SpreenDM",
-  "cat": "Streamers"
+  "cat": "Streamers",
+  "fijo": true
  },
  {
   "nombre": "Duki",
   "handle": "@duki",
-  "cat": "Música"
+  "cat": "Música",
+  "fijo": true
  },
  {
   "nombre": "Te lo resumo así nomás",
   "handle": "@Teloresumoasinomas",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Trueno",
   "handle": "@TruenoOficial",
-  "cat": "Música"
+  "cat": "Música",
+  "fijo": true
  },
  {
   "nombre": "LIT killah",
   "handle": "@LITkillah",
-  "cat": "Música"
+  "cat": "Música",
+  "fijo": true
  },
  {
   "nombre": "Maria Becerra",
   "handle": "@MariaBecerraMusic",
-  "cat": "Música"
+  "cat": "Música",
+  "fijo": true
  },
  {
   "nombre": "Angie Velasco",
   "handle": "@AngieVelasco",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Coscu",
   "handle": "@Coscu",
-  "cat": "Streamers"
+  "cat": "Streamers",
+  "fijo": true
  },
  {
   "nombre": "Carreraaa",
   "handle": "@Carreraaa",
-  "cat": "Streamers"
+  "cat": "Streamers",
+  "fijo": true
  },
  {
   "nombre": "Paulina Cocina",
   "handle": "@paulinacocina",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Kevsho",
   "handle": "@kevsho",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Nicki Nicole",
@@ -1862,11 +1884,13 @@
  {
   "nombre": "Stream Set",
   "handle": "@streamsetlatam",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Santiago Bilinkis",
-  "cat": "Creadores de contenido"
+  "cat": "Creadores de contenido",
+  "fijo": true
  },
  {
   "nombre": "Canal",
@@ -2516,6 +2540,17 @@
  {
   "nombre": "Ensalada Rusa",
   "handle": "@somosensaladarusa",
-  "cat": "Streaming"
+  "cat": "Streaming",
+  "fijo": true
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCOEfC01xcEN2e_Dju2MP88Q",
+  "cat": "Radio"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC3HQrKNrGayId12IaQrK52Q",
+  "cat": "Música"
  }
 ]

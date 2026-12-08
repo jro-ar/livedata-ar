@@ -4,7 +4,7 @@ const REPO = "jro-ar/livedata-ar";
 const BASE = new URLSearchParams(location.search).get("datos") || `https://raw.githubusercontent.com/${REPO}/datos/`;
 const COL = ["#38bdf8", "#a78bfa", "#f59e0b", "#34d399", "#f472b6", "#ef4444", "#a3e635", "#fb923c", "#2563eb", "#cbd5e1"];
 const CATS_UNIDAS = { "Noticias y Periodismo": "Noticias y Política", "Política y Opinión": "Noticias y Política", "Youtubers": "Creadores de contenido" };
-const ORDEN_CAT = ["Streaming", "Streamers", "Televisión", "Canales de noticias", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional", "Entretenimiento", "Creadores de contenido", "Contenido Infantil", "Educación y Aprendizaje", "Tecnología", "Otros / Especializados"];
+const ORDEN_CAT = ["Streaming", "Televisión", "Canales de noticias", "Streamers", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Creadores de contenido", "Gobierno e Institucional", "Gaming y Esports", "Entretenimiento", "Contenido Infantil", "Educación y Aprendizaje", "Tecnología", "Otros / Especializados"];
 const ordenCat = (a, b) => { const i = (x) => { const k = ORDEN_CAT.indexOf(x); return k < 0 ? 99 : k; }; return i(a) - i(b) || String(a).localeCompare(String(b)); };
 const COL_CAT = { "Televisión": "#38bdf8", "Streamers": "#e879f9", "Canales de noticias": "#f43f5e", "Streaming": "#a78bfa", "Radio": "#f59e0b", "Noticias y Política": "#10b981", "Streaming deportivo": "#84cc16", "Streaming político": "#14b8a6", "Noticias y Periodismo": "#10b981", "Gobierno e Institucional": "#2dd4bf",
   "Contenido Infantil": "#ec4899", "Deportes": "#ef4444", "Creadores de contenido": "#84cc16", "Música": "#f97316", "Gaming y Esports": "#6366f1", "Entretenimiento": "#fb7185",
@@ -123,7 +123,8 @@ async function cargar(ruta, min = 2) {
 }
 const D = {
   ahora: () => cargar("ahora.json", 1),
-  canales: () => cargar("canales.json", 20),
+  canales: async () => { const c = await cargar("canales.json", 20); if (!c) return c; if (D._cf?.src === c) return D._cf.v;
+    const v = {}; for (const [k, x] of Object.entries(c)) if (!x.oculto) v[k] = x; D._cf = { src: c, v }; return v; },   // los canales de menos de 5.000 suscriptores no se muestran
   paises: () => cargar("paises.json", 600),
   dias: () => cargar("dias.json", 10),
   dia: (p, f) => cargar(`dia/${p}/${f}.json`, f === hoyAR() ? 3 : 600),
@@ -1529,7 +1530,7 @@ V["en-vivo"] = async () => {
     return `<a class="lv-fila" href="${c.solo ? c.url : "#/canal/" + x.cid}"${c.solo ? ' target="_blank" rel="noopener"' : ""}><span class="lv-n">${i}</span>${av(c, "lv-av")}<span class="lv-nom">${nuevo ? '<i class="lv-nuevo"></i>' : ""}<span class="lv-tx">${nom(c)}</span>${c.solo ? `<em class="lv-pl">${c.url.includes("kick") ? "Kick" : "Twitch"}</em>` : ""}</span><span class="lv-t">${min != null ? alAire(min) : ""}</span><b class="lv-v">${K(x.tot)}</b><span class="lv-d ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d ? `${(d > 0 ? "▲" : "▼") + (Math.abs(d) >= 1000 ? "×" + Math.round(d / 100 + 1) : Math.abs(d) + "%")}<em>en 1 h</em>` : ""}</span></a>`;
   };
   const grupos = {}; orden.forEach((x) => (grupos[can[x.cid].cat || "Otros / Especializados"] ||= []).push(x));
-  const ORDEN_VIVO = ["Streaming", "Streamers", "Televisión", "Canales de noticias", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Gaming y Esports", "Gobierno e Institucional"];
+  const ORDEN_VIVO = ["Streaming", "Televisión", "Canales de noticias", "Streamers", "Noticias y Política", "Radio", "Deportes", "Streaming político", "Streaming deportivo", "Música", "Creadores de contenido", "Gobierno e Institucional", "Gaming y Esports"];
   const ov = (n) => { const i = ORDEN_VIVO.indexOf(n); return i < 0 ? 99 : i; };
   const ordenGrupos = Object.entries(grupos).map(([n, l]) => [n, l]).filter(([, l]) => l.length).sort((x, y) => ov(x[0]) - ov(y[0]) || ordenCat(x[0], y[0]));
   /* políticos, empresarios y clubes que están en algún vivo ahora */
