@@ -222,95 +222,95 @@
  {
   "nombre": "Urbana Play 104.3 FM",
   "id": "UCC1kfsMJko54AqxtcFECt-A",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "Radio Mitre",
   "id": "UCYvINPByAdCcpA0sWrF3I_w",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "Radio10",
   "id": "UCJozD5RVug7EZdTjqkGISYQ",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "Radio Con Vos 89.9",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "Radio La Red AM 910",
   "id": "UCs1U5lRXvUJHn0CgXI6oXAw",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "Radio Rivadavia AM 630",
   "id": "UCLAj5TzCrNbqe3LosSKHLcQ",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "Cadena 3 Argentina",
   "id": "UCNxohbqfDp8YxW_Mji2XMHA",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "Rock And Pop",
   "id": "UCAlQ5f7mhnkfM6jjXeJDw7g",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "FMVale975",
   "id": "UC1Oa7gHuqzGHB90FPb0ssPA",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "FM VIDA",
   "id": "UCAFrs1tFvZB0WclEiU03DnA",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "LA NACION 104.9 Más Música",
   "id": "UCwFdmeWekV3uGthAJENUu7A",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "Mega 98.3",
   "id": "UCtloZ7xFNO9O114pkoV9a5g",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "El Observador 107.9",
   "id": "UC-rI_XNppHJO-Ga4RW_CDKw",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "Pop Radio 101.5",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "RADIO2 - EN VIVO",
   "id": "UCTJ0n6Hal7PpHERq4To6iHg",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "Somos Radio AM 530",
   "id": "UCN3gx_z62nxCeFIkaK2HbrA",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "NOW 97.9 FM",
   "id": "UCQkKXsDe44nVuiacm9NOumA",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "Radio Boing",
   "id": "UCOdvb87kehTSzs1pfVExHwA",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "La 100",
   "handle": "@La100",
-  "cat": "Radio"
+  "cat": "Radios FM"
  },
  {
   "nombre": "TyC Sports",
@@ -497,7 +497,7 @@
  {
   "nombre": "Radio Pasión y Deporte",
   "id": "UCyUge8JdXP2kkzKs3g6JAnQ",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "BlanderStrudel StarCraft",
@@ -2534,7 +2534,7 @@
  {
   "nombre": "Canal",
   "id": "UCOEfC01xcEN2e_Dju2MP88Q",
-  "cat": "Radio"
+  "cat": "Radios AM"
  },
  {
   "nombre": "Canal",
@@ -2577,5 +2577,150 @@
   "nombre": "Canal Siete",
   "id": "UCs231K71Bnu5295_x0MB5Pg",
   "cat": "Televisión"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC8_LjUd3lB3pr64NDs8o4tA",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCgcUYL6ODQniPuwD4N-Tlvg",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC7fedBVCaVPhMNI_axwg69w",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCYH27KM6duOwu_gS8Lgqy-w",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCz9Z9Qu-eZDkDnQ6lgI1YSQ",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCHIfuRg5isAgn_TgOBjM2VQ",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCBknrXPnrLuU4C4YClC6xvQ",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCl1SlCzCSK09_8X6uCXjs6w",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCbcG-AfpUON3G_BpOQj2URQ",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC3SUAhOcHYeZhU6919IitUg",
+  "cat": "Radios AM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC2zO2jZCDplwm8SVsXUcxCQ",
+  "cat": "Radios FM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCxDteokWBemJvLI_I0VUGdA",
+  "cat": "Radios FM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCtc_WjDRwCrZSEq2WEwD7XQ",
+  "cat": "Radios FM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCbo8CWviZeM8IdQs9-NYOZQ",
+  "cat": "Radios FM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCcl6jt4C1zpWjYsOHhDjNhQ",
+  "cat": "Radios FM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UChW9HkWeBP_4dzFDoTbLk8A",
+  "cat": "Radios FM"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCmGU7IuCWuFRhM8WXvOEM4A",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC6xytvQk12YygDYVKlY6xQQ",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCSz-11ASZYKZUBd53UrzQnw",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC3rBvGBTch3DITZjxH7jE8g",
+  "cat": "Otros / Especializados"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCQKML085oZzKba4sKqBQ3fg",
+  "cat": "Educación y Aprendizaje"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCzbLuIuaZLt7JhJ_aI6mMXA",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCcIbPO8KQw3LWnXUE71itNw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC5_bZ-TwhvsynChuLEptfUQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC69RKrQh0aPguy_fOfQHZxg",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCZUX4m-XonOz3DzPRByq2rQ",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UCp2hfsZ7sKFdtGi7vr7aeKg",
+  "cat": "Streaming"
+ },
+ {
+  "nombre": "Canal",
+  "id": "UC8p3cL2_TayVZF5vHYPqgcA",
+  "cat": "Streaming"
+ },
+ {
+  "nombre": "Origen AM 950",
+  "handle": "@origenam950",
+  "cat": "Radios AM"
  }
 ]

@@ -68,7 +68,7 @@ PAISES = {
     "EC": {"nombre": "Ecuador", "en": "Ecuador", "hl": "es", "q": Q_ES},
 }
 EN_A_ISO = {v["en"]: k for k, v in PAISES.items()}
-CATEGORIAS = ["Televisión", "Canales de noticias", "Streaming", "Streamers", "Radio", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
+CATEGORIAS = ["Televisión", "Canales de noticias", "Streaming", "Streamers", "Radios AM", "Radios FM", "Noticias y Política", "Streaming político", "Streaming deportivo", "Deportes", "Música", "Gaming y Esports", "Entretenimiento",
               "Contenido Infantil", "Gobierno e Institucional", "Creadores de contenido", "Educación y Aprendizaje", "Tecnología",
               "Naturaleza y Animales", "Economía y Finanzas", "Religioso y Espiritual", "Marcas y Empresas", "Otros / Especializados"]
 
@@ -385,6 +385,11 @@ def unir_cats_totales(tc):
                 cats[nuevo] = sorted([[t, n] for t, n in suma.items()])
     return tc
 
+def cat_radio(c):
+    """Las radios se separan en AM y FM: AM si el nombre o el usuario dicen AM (ej. 'AM 630', 'am870'); si no, FM."""
+    t = norm((c.get("nombre") or "") + " " + (c.get("handle") or ""))
+    return "Radios AM" if re.search(r"(^|[^a-z])am\s?\d{3,4}|\d{3,4}\s?am([^a-z]|$)|(^|[^a-z])am([^a-z]|$)", t) else "Radios FM"
+
 def asegurar_canales():
     cfg = json.load(open(CANALES_CFG, encoding="utf-8"))
     canales = leer("canales.json", {})
@@ -394,6 +399,7 @@ def asegurar_canales():
         rech = leer("rechazados.json", {}); rech.update({k: "excluido" for k in fuera}); escribir("rechazados.json", rech)
     for c in canales.values():
         if c.get("cat") in CATS_UNIDAS: c["cat"] = CATS_UNIDAS[c["cat"]]
+        if c.get("cat") == "Radio": c["cat"] = cat_radio(c)
     pend = leer("pendientes.json", {})
     por_clave = {c.get("cfg_key"): cid for cid, c in canales.items() if c.get("cfg_key")}
     claves = set()
@@ -401,7 +407,7 @@ def asegurar_canales():
         k = c.get("id") or c.get("handle") or c["nombre"]
         claves.add(k)
         if k in por_clave:
-            x = canales[por_clave[k]]; x.update({"cat": c["cat"], "pais": "AR"})
+            x = canales[por_clave[k]]; x.update({"cat": c["cat"] if c["cat"] != "Radio" else cat_radio(x), "pais": "AR"})
             if c.get("fijo"): x["fijo"] = True
             else: x.pop("fijo", None)
             if c.get("alias"): x["nombre"] = x["alias"] = c["alias"]
