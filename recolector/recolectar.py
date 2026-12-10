@@ -962,9 +962,9 @@ MARCAS = {
 }
 POLITICOS_CFG = os.path.join(RAIZ, "politicos.json")
 # apellidos que, solos, no se confunden con otra persona (el resto se busca solo con nombre y apellido)
-DISTINTIVOS = {"milei", "villarruel", "santilli", "pettovello", "sturzenegger", "monteoliva", "mahiques", "adorni", "bullrich", "kicillof",
+DISTINTIVOS = {"milei", "santilli", "pettovello", "sturzenegger", "monteoliva", "mahiques", "adorni", "bullrich", "kicillof",
                "magario", "katopodis", "catopodis", "kreplak", "larroque", "batakis", "marinucci", "terigi", "otermin", "otermín", "ferraresi",
-               "cascallares", "nardini", "selci", "mieri", "susbielles", "achaval", "achával", "sujarchuk", "alak", "zdero", "llaryora", "frigerio",
+               "cascallares", "nardini", "selci", "mieri", "susbielles", "sujarchuk", "alak", "zdero", "llaryora", "frigerio",
                "insfran", "insfrán", "sadir", "ziliotto", "passalacqua", "weretilneck", "pullaro", "jaldo", "melella", "grabois", "bregman",
                "espert", "larreta", "lousteau", "monzo", "monzó", "recalde", "quirno", "ravier",
                "galperin", "migoya", "mindlin", "bulgheroni", "eskenazi", "belocopitt", "elsztain", "stevenazzi", "markous", "cherñajovsky", "chernajovsky", "galuccio", "faifman", "magnetto", "madanes", "figoli", "karagozian", "grobocopatel"}
@@ -1138,7 +1138,7 @@ def seguir_politicos(canales, lote=15):
         vids_yt = est["videos"].get(p["n"], {}).get("l", [])
         en_vivos = sum(v[3] for v in a["vids"].values())                  # personas en los vivos donde aparecio (pico de cada uno)
         en_videos = sum(v.get("vistas", 0) for v in vids_yt)              # vistas de sus videos del mes en YouTube
-        out.append({"n": p["n"], "aud": en_vivos + en_videos, "aud_vivos": en_vivos, "aud_videos": en_videos, "cargo": p["cargo"], "lugar": p["lugar"], "grupo": p["grupo"], "canal": cid if cid in canales and canales[cid].get("verificado") else None,
+        out.append({"n": p["n"], "aud": en_vivos + en_videos, "aud_vivos": en_vivos, "aud_videos": en_videos, "cargo": p["cargo"], "lugar": p["lugar"], "grupo": p["grupo"], "canal": cid if cid in canales and (canales[cid].get("verificado") or canales[cid].get("politico") == p["n"]) else None,
                     "horas": round(a["exp"] / 60), "chat": a["chat"], "hoy": round(a["hoy"] / 60),
                     "canales": sorted(a["can"].items(), key=lambda x: -(x[1][0] * 10 + x[1][1]))[:8],
                     "vivos": [{"vid": x[0], "tit": x[1], "cid": x[2], "t": x[3], "pico": x[4], "min": x[5]} for x in vivos],
@@ -2528,7 +2528,23 @@ def prueba_lds():
             break
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_canales_pol():
+    """Para cada político sin canal propio: los canales de YouTube que aparecen al buscar su nombre."""
+    lista = json.load(open(POLITICOS_CFG, encoding="utf-8"))
+    def uno(p):
+        if p.get("canal") or p["grupo"] == "Empresarios": return None
+        try: r = yt("search", query=p["n"], params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+        except Exception: return None
+        c = []
+        for d in recorrer(r):
+            x = d.get("channelRenderer")
+            if x: c.append([x.get("channelId"), texto(x.get("title")), texto(x.get("subscriberCountText")) or texto(x.get("videoCountText")), "BADGE_STYLE_TYPE_VERIFIED" in json.dumps(x.get("ownerBadges", [])), texto(x.get("navigationEndpoint", {}).get("browseEndpoint", {}).get("canonicalBaseUrl", ""))])
+            if len(c) >= 4: break
+        return [p["n"], c]
+    with ThreadPoolExecutor(8) as ex: out = [r for r in ex.map(uno, lista) if r]
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
+
+MODOS_PRUEBA = {"canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
