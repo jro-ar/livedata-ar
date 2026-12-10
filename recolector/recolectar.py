@@ -18,6 +18,9 @@ DATOS = os.environ.get("DATOS_DIR", os.path.join(RAIZ, "datos"))
 CANALES_CFG = os.path.join(RAIZ, "canales.json")
 EXCLUIDOS_CFG = os.path.join(RAIZ, "excluidos.json")
 
+# Regla de Jorge: en Streaming y Streamers el mínimo de 5.000 suscriptores no tiene excepciones.
+SIN_EXCEPCION_5K = ("Streaming", "Streamers")
+
 def excluidos():
     """Canales que Jorge pidio sacar: no se miden ni se vuelven a sumar solos."""
     try: return {e["id"] for e in json.load(open(EXCLUIDOS_CFG, encoding="utf-8")) if e.get("id")}
@@ -503,7 +506,7 @@ def actualizar_estadisticas(canales, hoy, solo=None):
             # Regla de Jorge: solo se muestran canales de 5.000 suscriptores o más (salvo los que él pidió: «fijo»).
             # Los de menos se siguen midiendo en silencio y aparecen solos el día que llegan a 5.000.
             sb = inf.get("subs")
-            if sb is not None: c["oculto"] = sb < 5000 and not c.get("fijo")
+            if sb is not None: c["oculto"] = sb < 5000 and not (c.get("fijo") and c.get("cat") not in SIN_EXCEPCION_5K)
     escribir(f"stats/{hoy}.json", stats)
     videos = leer("videos.json", {})
     def uno_rss(cid):
@@ -1824,7 +1827,7 @@ def guardar_muestra(canales, vivos, t, activos=None):
         st = leer(f"stats/{si[-1]}.json", {}) if si else {}
         for cid, c in canales.items():
             sb = (st.get(cid) or {}).get("subs")
-            if sb is not None: c["oculto"] = sb < 5000 and not c.get("fijo")
+            if sb is not None: c["oculto"] = sb < 5000 and not (c.get("fijo") and c.get("cat") not in SIN_EXCEPCION_5K)
     except Exception: traceback.print_exc()
     escribir("canales.json", canales)
     escribir("paises.json", {k: v["nombre"] for k, v in PAISES.items()})
