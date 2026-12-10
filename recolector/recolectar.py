@@ -2544,7 +2544,27 @@ def prueba_canales_pol():
     with ThreadPoolExecutor(8) as ex: out = [r for r in ex.map(uno, lista) if r]
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
 
-MODOS_PRUEBA = {"canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_gobiernos():
+    """Canales oficiales de YouTube de los 135 municipios bonaerenses, la Ciudad y las 23 provincias: candidatos por búsqueda."""
+    g = json.load(open(os.path.join(RAIZ, "recolector", "gobiernos.json"), encoding="utf-8"))
+    can = leer("canales.json", {})
+    pedidos = [("m", n, f"Municipalidad de {n}") for n in g["pba"]] + [("p", n, f"Gobierno de {n}") for n in g["prov"]] + [("c", "Ciudad de Buenos Aires", "Gobierno de la Ciudad de Buenos Aires")]
+    def uno(x):
+        tipo, n, q = x
+        out = []
+        for qq in (q, n + (" municipio" if tipo == "m" else " gobierno provincia")):
+            try: r = yt("search", query=qq, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+            except Exception: continue
+            for d in recorrer(r):
+                c = d.get("channelRenderer")
+                if not c or any(o[0] == c.get("channelId") for o in out): continue
+                out.append([c.get("channelId"), texto(c.get("title")), texto(c.get("videoCountText")) or texto(c.get("subscriberCountText")), c.get("channelId") in can])
+                if len(out) >= 8: break
+        return [tipo, n, out]
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(uno, pedidos))
+    json.dump(res, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
+
+MODOS_PRUEBA = {"gobiernos": prueba_gobiernos, "canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()

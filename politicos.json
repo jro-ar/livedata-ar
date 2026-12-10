@@ -3,7 +3,7 @@
   "n": "Javier Milei",
   "cargo": "Presidente",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "milei"
   ]
@@ -12,7 +12,7 @@
   "n": "Victoria Villarruel",
   "cargo": "Vicepresidenta",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "victoria villarruel",
    "vicepresidenta villarruel",
@@ -23,7 +23,7 @@
   "n": "Karina Milei",
   "cargo": "Secretaria General de la Presidencia",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "karina milei"
   ]
@@ -32,7 +32,7 @@
   "n": "Diego Santilli",
   "cargo": "Jefe de Gabinete",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "santilli",
    "colo santilli"
@@ -42,7 +42,7 @@
   "n": "Luis Caputo",
   "cargo": "Ministro de Economía",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "toto caputo",
    "luis caputo",
@@ -53,7 +53,7 @@
   "n": "Pablo Quirno",
   "cargo": "Canciller",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "quirno"
   ]
@@ -62,7 +62,7 @@
   "n": "Sandra Pettovello",
   "cargo": "Ministra de Capital Humano",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "pettovello"
   ]
@@ -71,7 +71,7 @@
   "n": "Federico Sturzenegger",
   "cargo": "Ministro de Desregulación",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "sturzenegger"
   ]
@@ -80,7 +80,7 @@
   "n": "Mario Lugones",
   "cargo": "Ministro de Salud",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "lugones"
   ]
@@ -89,7 +89,7 @@
   "n": "Carlos Presti",
   "cargo": "Ministro de Defensa",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "presti"
   ]
@@ -98,7 +98,7 @@
   "n": "Alejandra Monteoliva",
   "cargo": "Ministra de Seguridad",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "monteoliva"
   ]
@@ -107,7 +107,7 @@
   "n": "Juan Bautista Mahiques",
   "cargo": "Ministro de Justicia",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "mahiques"
   ]
@@ -116,7 +116,7 @@
   "n": "Adrián Ravier",
   "cargo": "Vocero presidencial",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "ravier"
   ]
@@ -125,7 +125,7 @@
   "n": "Manuel Adorni",
   "cargo": "Ex jefe de Gabinete",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "adorni"
   ]
@@ -134,7 +134,7 @@
   "n": "Santiago Caputo",
   "cargo": "Asesor presidencial",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "santiago caputo"
   ]
@@ -143,7 +143,7 @@
   "n": "Martín Menem",
   "cargo": "Presidente de la Cámara de Diputados",
   "lugar": "Nación",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "martin menem",
    "martín menem"
@@ -153,7 +153,7 @@
   "n": "Patricia Bullrich",
   "cargo": "Jefa del bloque de La Libertad Avanza en el Senado",
   "lugar": "Nación",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "bullrich"
   ]
@@ -162,7 +162,7 @@
   "n": "Axel Kicillof",
   "cargo": "Gobernador",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "kicillof"
   ]
@@ -171,7 +171,7 @@
   "n": "Verónica Magario",
   "cargo": "Vicegobernadora",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "magario"
   ]
@@ -180,7 +180,7 @@
   "n": "Carlos Bianco",
   "cargo": "Ministro de Gobierno",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "carli bianco",
    "carlos bianco"
@@ -190,7 +190,7 @@
   "n": "Gabriel Katopodis",
   "cargo": "Ministro de Infraestructura",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "katopodis",
    "catopodis"
@@ -200,7 +200,7 @@
   "n": "Pablo López",
   "cargo": "Ministro de Economía bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "pablo lopez",
    "pablo lópez"
@@ -210,7 +210,7 @@
   "n": "Javier Alonso",
   "cargo": "Ministro de Seguridad bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "javier alonso"
   ]
@@ -219,7 +219,7 @@
   "n": "Nicolás Kreplak",
   "cargo": "Ministro de Salud bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "kreplak"
   ]
@@ -228,7 +228,7 @@
   "n": "Andrés Larroque",
   "cargo": "Ministro de Desarrollo de la Comunidad",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "larroque",
    "cuervo larroque"
@@ -238,7 +238,7 @@
   "n": "Juan Martín Mena",
   "cargo": "Ministro de Justicia bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "juan martin mena",
    "juan martín mena"
@@ -248,7 +248,7 @@
   "n": "Silvina Batakis",
   "cargo": "Ministra de Hábitat",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "batakis"
   ]
@@ -257,7 +257,7 @@
   "n": "Augusto Costa",
   "cargo": "Ministro de Producción bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "augusto costa"
   ]
@@ -266,7 +266,7 @@
   "n": "Daniela Vilar",
   "cargo": "Ministra de Ambiente bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "daniela vilar"
   ]
@@ -275,7 +275,7 @@
   "n": "Estela Díaz",
   "cargo": "Ministra de Mujeres bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "estela diaz",
    "estela díaz"
@@ -285,7 +285,7 @@
   "n": "Jesica Rey",
   "cargo": "Ministra de Comunicación bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "jesica rey"
   ]
@@ -294,7 +294,7 @@
   "n": "Javier Rodríguez",
   "cargo": "Ministro de Desarrollo Agrario bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "javier rodriguez",
    "javier rodríguez"
@@ -304,7 +304,7 @@
   "n": "Walter Correa",
   "cargo": "Ministro de Trabajo bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "walter correa"
   ]
@@ -313,7 +313,7 @@
   "n": "Martín Marinucci",
   "cargo": "Ministro de Transporte bonaerense",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "marinucci"
   ]
@@ -322,7 +322,7 @@
   "n": "Flavia Terigi",
   "cargo": "Directora de Cultura y Educación",
   "lugar": "Provincia de Buenos Aires",
-  "grupo": "Provincia de Buenos Aires",
+  "grupo": "Políticos",
   "claves": [
    "terigi"
   ]
@@ -331,7 +331,7 @@
   "n": "Federico Otermín",
   "cargo": "Intendente",
   "lugar": "Lomas de Zamora",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "otermin",
    "otermín"
@@ -341,7 +341,7 @@
   "n": "Fernando Espinoza",
   "cargo": "Intendente",
   "lugar": "La Matanza",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "fernando espinoza"
   ]
@@ -350,7 +350,7 @@
   "n": "Jorge Ferraresi",
   "cargo": "Intendente",
   "lugar": "Avellaneda",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "ferraresi"
   ]
@@ -359,7 +359,7 @@
   "n": "Julián Álvarez",
   "cargo": "Intendente",
   "lugar": "Lanús",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "julian alvarez lanus",
    "intendente julian alvarez",
@@ -370,7 +370,7 @@
   "n": "Mayra Mendoza",
   "cargo": "Intendenta (con licencia, diputada provincial)",
   "lugar": "Quilmes",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "mayra mendoza"
   ]
@@ -379,7 +379,7 @@
   "n": "Juan José Fabiani",
   "cargo": "Intendente interino",
   "lugar": "Almirante Brown",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "fabiani"
   ]
@@ -388,7 +388,7 @@
   "n": "Carlos Balor",
   "cargo": "Dirigente (Berazategui)",
   "lugar": "Berazategui",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "balor"
   ]
@@ -397,7 +397,7 @@
   "n": "Andrés Watson",
   "cargo": "Intendente",
   "lugar": "Florencio Varela",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "andres watson",
    "andrés watson"
@@ -407,7 +407,7 @@
   "n": "Fernando Gray",
   "cargo": "Intendente",
   "lugar": "Esteban Echeverría",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "fernando gray"
   ]
@@ -416,7 +416,7 @@
   "n": "Gastón Granados",
   "cargo": "Intendente",
   "lugar": "Ezeiza",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "gaston granados",
    "gastón granados"
@@ -426,7 +426,7 @@
   "n": "Leonardo Nardini",
   "cargo": "Intendente",
   "lugar": "Malvinas Argentinas",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "nardini"
   ]
@@ -435,7 +435,7 @@
   "n": "Mario Ishii",
   "cargo": "Intendente (con licencia, senador provincial)",
   "lugar": "José C. Paz",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "ishii"
   ]
@@ -444,7 +444,7 @@
   "n": "Jaime Méndez",
   "cargo": "Intendente",
   "lugar": "San Miguel",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "jaime mendez",
    "jaime méndez"
@@ -454,7 +454,7 @@
   "n": "Fernando Moreira",
   "cargo": "Intendente",
   "lugar": "San Martín",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "fernando moreira"
   ]
@@ -463,7 +463,7 @@
   "n": "Rodrigo Aybar",
   "cargo": "Intendente interino",
   "lugar": "Tres de Febrero",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "aybar"
   ]
@@ -472,7 +472,7 @@
   "n": "Diego Valenzuela",
   "cargo": "Intendente (con licencia)",
   "lugar": "Tres de Febrero",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "diego valenzuela"
   ]
@@ -481,7 +481,7 @@
   "n": "Lucas Ghi",
   "cargo": "Intendente",
   "lugar": "Morón",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "lucas ghi"
   ]
@@ -490,7 +490,7 @@
   "n": "Damián Selci",
   "cargo": "Intendente",
   "lugar": "Hurlingham",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "selci"
   ]
@@ -499,7 +499,7 @@
   "n": "Pablo Descalzo",
   "cargo": "Intendente",
   "lugar": "Ituzaingó",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "descalzo"
   ]
@@ -508,7 +508,7 @@
   "n": "Gustavo Menéndez",
   "cargo": "Intendente",
   "lugar": "Merlo",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "gustavo menendez",
    "gustavo menéndez"
@@ -518,7 +518,7 @@
   "n": "Mariel Fernández",
   "cargo": "Intendenta",
   "lugar": "Moreno",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "mariel fernandez",
    "mariel fernández"
@@ -528,7 +528,7 @@
   "n": "Juan Francisco Andreotti",
   "cargo": "Intendente",
   "lugar": "San Fernando",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "andreotti"
   ]
@@ -537,7 +537,7 @@
   "n": "Ramón Lanús",
   "cargo": "Intendente",
   "lugar": "San Isidro",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "ramon lanus",
    "ramón lanús"
@@ -547,7 +547,7 @@
   "n": "Julio Zamora",
   "cargo": "Intendente",
   "lugar": "Tigre",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "julio zamora"
   ]
@@ -556,7 +556,7 @@
   "n": "Soledad Martínez",
   "cargo": "Intendenta",
   "lugar": "Vicente López",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "soledad martinez",
    "soledad martínez"
@@ -566,7 +566,7 @@
   "n": "Federico Achával",
   "cargo": "Intendente",
   "lugar": "Pilar",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "federico achaval",
    "federico achával",
@@ -578,7 +578,7 @@
   "n": "Ariel Sujarchuk",
   "cargo": "Intendente",
   "lugar": "Escobar",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "sujarchuk"
   ]
@@ -587,7 +587,7 @@
   "n": "Julio Alak",
   "cargo": "Intendente",
   "lugar": "La Plata",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "alak"
   ]
@@ -596,7 +596,7 @@
   "n": "Jorge Macri",
   "cargo": "Jefe de Gobierno",
   "lugar": "Ciudad de Buenos Aires",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "jorge macri"
   ]
@@ -605,7 +605,7 @@
   "n": "Raúl Jalil",
   "cargo": "Gobernador",
   "lugar": "Catamarca",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "jalil"
   ]
@@ -614,7 +614,7 @@
   "n": "Leandro Zdero",
   "cargo": "Gobernador",
   "lugar": "Chaco",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "zdero"
   ]
@@ -623,7 +623,7 @@
   "n": "Ignacio Torres",
   "cargo": "Gobernador",
   "lugar": "Chubut",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "nacho torres",
    "ignacio torres"
@@ -633,7 +633,7 @@
   "n": "Martín Llaryora",
   "cargo": "Gobernador",
   "lugar": "Córdoba",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "llaryora"
   ]
@@ -642,7 +642,7 @@
   "n": "Juan Pablo Valdés",
   "cargo": "Gobernador",
   "lugar": "Corrientes",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "juan pablo valdes",
    "juan pablo valdés"
@@ -652,7 +652,7 @@
   "n": "Rogelio Frigerio",
   "cargo": "Gobernador",
   "lugar": "Entre Ríos",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "frigerio"
   ]
@@ -661,7 +661,7 @@
   "n": "Gildo Insfrán",
   "cargo": "Gobernador",
   "lugar": "Formosa",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "insfran",
    "insfrán"
@@ -671,7 +671,7 @@
   "n": "Carlos Sadir",
   "cargo": "Gobernador",
   "lugar": "Jujuy",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "sadir"
   ]
@@ -680,7 +680,7 @@
   "n": "Sergio Ziliotto",
   "cargo": "Gobernador",
   "lugar": "La Pampa",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "ziliotto"
   ]
@@ -689,7 +689,7 @@
   "n": "Ricardo Quintela",
   "cargo": "Gobernador",
   "lugar": "La Rioja",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "quintela"
   ]
@@ -698,7 +698,7 @@
   "n": "Alfredo Cornejo",
   "cargo": "Gobernador",
   "lugar": "Mendoza",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "alfredo cornejo"
   ]
@@ -707,7 +707,7 @@
   "n": "Hugo Passalacqua",
   "cargo": "Gobernador",
   "lugar": "Misiones",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "passalacqua"
   ]
@@ -716,7 +716,7 @@
   "n": "Rolando Figueroa",
   "cargo": "Gobernador",
   "lugar": "Neuquén",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "rolando figueroa"
   ]
@@ -725,7 +725,7 @@
   "n": "Alberto Weretilneck",
   "cargo": "Gobernador",
   "lugar": "Río Negro",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "weretilneck"
   ]
@@ -734,7 +734,7 @@
   "n": "Gustavo Sáenz",
   "cargo": "Gobernador",
   "lugar": "Salta",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "gustavo saenz",
    "gustavo sáenz"
@@ -744,7 +744,7 @@
   "n": "Marcelo Orrego",
   "cargo": "Gobernador",
   "lugar": "San Juan",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "orrego"
   ]
@@ -753,7 +753,7 @@
   "n": "Claudio Poggi",
   "cargo": "Gobernador",
   "lugar": "San Luis",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "poggi"
   ]
@@ -762,7 +762,7 @@
   "n": "Claudio Vidal",
   "cargo": "Gobernador",
   "lugar": "Santa Cruz",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "claudio vidal"
   ]
@@ -771,7 +771,7 @@
   "n": "Maximiliano Pullaro",
   "cargo": "Gobernador",
   "lugar": "Santa Fe",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "pullaro"
   ]
@@ -780,7 +780,7 @@
   "n": "Gerardo Zamora",
   "cargo": "Gobernador",
   "lugar": "Santiago del Estero",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "gerardo zamora"
   ]
@@ -789,7 +789,7 @@
   "n": "Gustavo Melella",
   "cargo": "Gobernador",
   "lugar": "Tierra del Fuego",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "melella"
   ]
@@ -798,7 +798,7 @@
   "n": "Osvaldo Jaldo",
   "cargo": "Gobernador",
   "lugar": "Tucumán",
-  "grupo": "Gobernadores",
+  "grupo": "Políticos",
   "claves": [
    "jaldo"
   ]
@@ -807,7 +807,7 @@
   "n": "Cristina Kirchner",
   "cargo": "Ex presidenta",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "cfk",
    "cristina kirchner",
@@ -819,7 +819,7 @@
   "n": "Mauricio Macri",
   "cargo": "Ex presidente",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "mauricio macri"
   ]
@@ -828,7 +828,7 @@
   "n": "Sergio Massa",
   "cargo": "Frente Renovador",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "massa"
   ],
@@ -838,7 +838,7 @@
   "n": "Máximo Kirchner",
   "cargo": "Diputado nacional",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "maximo kirchner",
    "máximo kirchner"
@@ -848,7 +848,7 @@
   "n": "Juan Grabois",
   "cargo": "Dirigente social",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "grabois"
   ],
@@ -858,7 +858,7 @@
   "n": "Myriam Bregman",
   "cargo": "Diputada nacional",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "bregman"
   ]
@@ -867,7 +867,7 @@
   "n": "José Luis Espert",
   "cargo": "Diputado nacional",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "espert"
   ],
@@ -877,7 +877,7 @@
   "n": "Horacio Rodríguez Larreta",
   "cargo": "Ex jefe de Gobierno",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "larreta"
   ]
@@ -886,7 +886,7 @@
   "n": "Luis Petri",
   "cargo": "Diputado nacional",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "petri"
   ]
@@ -895,7 +895,7 @@
   "n": "Guillermo Francos",
   "cargo": "Ex jefe de Gabinete",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "francos"
   ]
@@ -904,7 +904,7 @@
   "n": "Mariano Cascallares",
   "cargo": "Intendente (con licencia)",
   "lugar": "Almirante Brown",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "cascallares"
   ]
@@ -913,7 +913,7 @@
   "n": "Juan José Mussi",
   "cargo": "Intendente",
   "lugar": "Berazategui",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "juan jose mussi",
    "juan josé mussi",
@@ -924,7 +924,7 @@
   "n": "Lorena Espina",
   "cargo": "Intendenta interina",
   "lugar": "José C. Paz",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "lorena espina"
   ]
@@ -933,7 +933,7 @@
   "n": "Eva Mieri",
   "cargo": "Intendenta interina",
   "lugar": "Quilmes",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "eva mieri",
    "mieri"
@@ -943,7 +943,7 @@
   "n": "Guillermo Montenegro",
   "cargo": "Intendente",
   "lugar": "Mar del Plata (General Pueyrredon)",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "guillermo montenegro"
   ]
@@ -952,7 +952,7 @@
   "n": "Agustín Neme",
   "cargo": "Ex intendente interino",
   "lugar": "Mar del Plata (General Pueyrredon)",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "agustin neme",
    "agustín neme"
@@ -962,7 +962,7 @@
   "n": "Federico Susbielles",
   "cargo": "Intendente",
   "lugar": "Bahía Blanca",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "susbielles"
   ]
@@ -971,7 +971,7 @@
   "n": "María José Gentile",
   "cargo": "Intendenta",
   "lugar": "9 de Julio",
-  "grupo": "Intendentes",
+  "grupo": "Políticos",
   "claves": [
    "maria jose gentile",
    "maría josé gentile"
@@ -981,7 +981,7 @@
   "n": "Martín Lousteau",
   "cargo": "Dirigente (UCR)",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "lousteau"
   ]
@@ -990,7 +990,7 @@
   "n": "Emilio Monzó",
   "cargo": "Ex presidente de la Cámara de Diputados",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "monzo",
    "monzó"
@@ -1000,7 +1000,7 @@
   "n": "Guillermo Moreno",
   "cargo": "Ex secretario de Comercio",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "guillermo moreno"
   ]
@@ -1009,7 +1009,7 @@
   "n": "Mariano Recalde",
   "cargo": "Dirigente peronista (CABA)",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "recalde"
   ]
@@ -1018,7 +1018,7 @@
   "n": "Víctor Santa María",
   "cargo": "Dirigente peronista y sindical (CABA)",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "victor santa maria",
    "víctor santa maría",
@@ -1029,7 +1029,7 @@
   "n": "Leandro Santoro",
   "cargo": "Dirigente peronista (CABA)",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "santoro"
   ]
@@ -1038,7 +1038,7 @@
   "n": "Horacio Marín",
   "cargo": "Presidente de YPF",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "horacio marin"
   ]
@@ -1450,7 +1450,7 @@
   "n": "Ramiro Marra",
   "cargo": "Legislador porteño",
   "lugar": "CABA",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "ramiro marra"
   ],
@@ -1460,7 +1460,7 @@
   "n": "Alberto Fernández",
   "cargo": "Expresidente",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "alberto fernandez"
   ],
@@ -1470,7 +1470,7 @@
   "n": "Elisa Carrió",
   "cargo": "Fundadora de la Coalición Cívica",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "carrio",
    "lilita carrio"
@@ -1481,7 +1481,7 @@
   "n": "Luis Juez",
   "cargo": "Senador nacional",
   "lugar": "Córdoba",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "luis juez"
   ],
@@ -1491,7 +1491,7 @@
   "n": "La Cámpora",
   "cargo": "Agrupación política",
   "lugar": "Nación",
-  "grupo": "Referentes",
+  "grupo": "Políticos",
   "claves": [
    "la campora"
   ],
@@ -1501,7 +1501,7 @@
   "n": "Vocería Presidencial",
   "cargo": "Vocería de la Presidencia",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Políticos",
   "claves": [
    "voceria presidencial",
    "vocero presidencial"
@@ -1512,7 +1512,7 @@
   "n": "José Mayans",
   "cargo": "Jefe del bloque justicialista en el Senado",
   "lugar": "Congreso",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "jose mayans",
    "josé mayans",
@@ -1523,7 +1523,7 @@
   "n": "Eduardo Vischi",
   "cargo": "Jefe del bloque UCR en el Senado",
   "lugar": "Congreso",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "eduardo vischi",
    "vischi"
@@ -1533,7 +1533,7 @@
   "n": "Martín Goerling Lara",
   "cargo": "Jefe del bloque PRO en el Senado",
   "lugar": "Congreso",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "goerling",
    "martin goerling",
@@ -1544,7 +1544,7 @@
   "n": "Carlos Espínola",
   "cargo": "Jefe del bloque Provincias Unidas en el Senado",
   "lugar": "Congreso",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "camau espinola",
    "camau espínola",
@@ -1556,7 +1556,7 @@
   "n": "Gabriel Bornoroni",
   "cargo": "Jefe del bloque de La Libertad Avanza en Diputados",
   "lugar": "Congreso",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "bornoroni",
    "gabriel bornoroni"
@@ -1566,7 +1566,7 @@
   "n": "Germán Martínez",
   "cargo": "Jefe del bloque Unión por la Patria en Diputados",
   "lugar": "Congreso",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "german martinez",
    "germán martínez"
@@ -1576,7 +1576,7 @@
   "n": "Cristian Ritondo",
   "cargo": "Jefe del bloque PRO en Diputados",
   "lugar": "Congreso",
-  "grupo": "Congreso",
+  "grupo": "Políticos",
   "claves": [
    "ritondo",
    "cristian ritondo"
