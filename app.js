@@ -14,6 +14,7 @@ const ISO2 = (p) => p.toLowerCase();
 
 /* ------------------------------------------------------------ iconos */
 const IC = {
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
   dash: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
@@ -52,14 +53,14 @@ const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}">${IC[n] || 
 
 const MENU = [
   ["Ahora", [["dash", "Hoy", "home"], ["en-vivo", "En vivo", "radio"], ["pizarra", "Multipantalla", "board"], ["momentos", "Momentos de pico", "bolt"], ["duelo", "Duelo en vivo", "bars"], ["multi", "YouTube, Twitch y Kick", "globe"], ["noches", "Noches especiales", "flame"]]],
-  ["Rankings", [["ranking", "Todos los rankings", "podium"], ["tendencias", "En alza", "trend"], ["franjas", "Ganador de cada hora", "clock"], ["real", "Audiencia real", "shield"]]],
+  ["Rankings", [["ranking", "Todos los rankings", "podium"], ["tendencias", "En alza", "trend"], ["crecimiento", "Crecimiento (fuera del vivo)", "userplus"], ["franjas", "Ganador de cada hora", "clock"], ["real", "Audiencia real", "shield"]]],
   ["Programación", [["grilla", "Grilla del día", "tv"], ["pronostico", "Pronóstico de pico", "trend"], ["invitados", "Invitados", "users"], ["finalizados", "Vivos anteriores", "film"]]],
   ["Canales", [["favoritos", "Mis canales", "star"], ["categorias", "Categorías", "cats"], ["comparador", "Comparar canales", "bars"], ["contenido", "Videos y shorts", "film"], ["pedir", "Pedí tu canal", "userplus"]]],
   ["Para medios", [["nota", "Nota del día", "pen"], ["indice", "Índice mensual (prensa)", "chart"], ["placas", "Placas para redes", "image"], ["informe", "Informe en PDF", "chart"]]],
   ["Ajustes", [["notificaciones", "Alertas", "bell"], ["medimos", "Cómo medimos", "shield"], ["perfil", "Mi perfil", "user"], ["explorar", "Otros países", "compass"]]],
 ];
 /* Todos los rankings en un solo lugar, con pestañas arriba */
-const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Audiencia"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["clubes", "Clubes"], ["musica", "Música"], ["interaccion", "Interacción"], ["marcas", "Marcas"], ["podios", "Récords"]];
+const TABS_RANK = [["ranking", "Canales"], ["programas", "Programas"], ["audiencia", "Audiencia"], ["crecimiento", "Crecimiento"], ["politica", "Políticos"], ["politica/Empresarios", "Empresarios"], ["clubes", "Clubes"], ["musica", "Música"], ["interaccion", "Interacción"], ["marcas", "Marcas"], ["podios", "Récords"]];
 function tabsRank(r, arg) {
   const el = $("#subtabs"); if (!el) return false;
   const act = r === "politica" && arg === "Empresarios" ? "politica/Empresarios" : r;
@@ -641,7 +642,7 @@ async function pizarraMovil(a, can, p) {
   let orden = filtrar();
   const pills = () => `<div class="mv-cats">${[["", "Todas", todos.length], ...Object.keys(nCat).sort(ordenCat).map((k) => [k, k, nCat[k]])].map(([k, t, c]) => `<button data-c="${esc(k)}" class="${k === fcat ? "on" : ""}">${esc(t)} <em>${c}</em></button>`).join("")}</div>`;
   /* cuántas pantallas a la vez: 1, 2 o 4 (elige Jorge) */
-  let n = +(ls.g("vz_mv_n") || 1); if (![1, 2, 4].includes(n)) n = 1;
+  let n = +(ls.g("vz_mv_n") || 1); if (![1, 2, 4, 6].includes(n)) n = 1;
   let sel = []; try { sel = JSON.parse(ls.g("vz_mv_sel") || "[]"); } catch {}
   const viejo = ls.g("vz_mv"); if (!sel.length && viejo) sel = [viejo];
   sel = sel.filter((c) => mejor[c]);
@@ -658,13 +659,24 @@ async function pizarraMovil(a, can, p) {
   const pantallas = () => n === 1 ? `<div id="mv-video">${panel(sel[0], 0)}</div><div id="mv-cab">${cab(sel[0])}</div>` : `<div class="mv-multi mv-n${n}">${sel.map(panel).join("")}</div>`;
   const ayuda = () => n === 1 ? `Tocá un vivo para verlo ${innerWidth < 900 ? "arriba" : "en grande"}` : `Tocá una pantalla para elegirla (la ${foco + 1} está marcada) y después tocá el vivo que querés poner ahí`;
   $("#vista").innerHTML = `<div class="hoy-cab mv-encab"><div><div class="fecha">Mirá uno o varios vivos a la vez</div><h1>Multipantalla</h1></div><div class="der" style="margin-left:auto">${await selectorPais(true, false)}</div></div>
-    <div class="mv-modo"><span>Pantallas a la vez:</span>${[1, 2, 4].map((k) => `<button data-n="${k}" class="${k === n ? "on" : ""}">${k}</button>`).join("")}</div>
+    <div class="mv-modo"><span>Pantallas a la vez:</span>${[1, 2, 4, 6].map((k) => `<button data-n="${k}" class="${k === n ? "on" : ""}">${k}</button>`).join("")}<button class="mv-full-b" id="mv-full">${ic("expand")} Pantalla completa</button></div>
     <div class="mv-wrap ${n > 1 ? "mv-varias" : ""}"><div class="mv-fijo" id="mv-pant">${pantallas()}</div>
     <div class="mv-lado"><div id="mv-pills">${pills()}</div><div class="mv-tit" id="mv-ayuda">${ayuda()} · ordenados por audiencia</div>
     <div class="mv-grid" id="mv-grid">${orden.map(cuadro).join("")}</div></div></div>`;
   guardar();
   alCambiarPais(ruta);
-  $$(".mv-modo button").forEach((b) => (b.onclick = () => { ls.s("vz_mv_n", b.dataset.n); ruta(); }));
+  $$(".mv-modo button[data-n]").forEach((b) => (b.onclick = () => { ls.s("vz_mv_n", b.dataset.n); ruta(); }));
+  /* pantalla completa: solo los vivos, ocupando toda la pantalla (con el teléfono acostado si se puede) */
+  const salirFull = () => { document.body.classList.remove("mv-en-full"); $("#mv-salir")?.remove(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} try { screen.orientation?.unlock?.(); } catch {} };
+  $("#mv-full").onclick = async () => {
+    document.body.classList.add("mv-en-full");
+    document.body.insertAdjacentHTML("beforeend", '<button id="mv-salir" class="mv-salir" aria-label="Salir de pantalla completa">✕</button>');
+    $("#mv-salir").onclick = salirFull;
+    try { await document.documentElement.requestFullscreen?.(); } catch {}
+    try { await screen.orientation?.lock?.("landscape"); } catch {}
+  };
+  document.onfullscreenchange = () => { if (!document.fullscreenElement && document.body.classList.contains("mv-en-full")) salirFull(); };
+  window.addEventListener("hashchange", salirFull, { once: true });
   const marcarFoco = () => { $$(".mv-pan").forEach((el) => el.classList.toggle("foco", n > 1 && +el.dataset.k === foco)); $("#mv-ayuda").textContent = ayuda() + " · ordenados por audiencia"; };
   const enlazarPan = () => $$(".mv-pan-pie").forEach((el) => (el.onclick = () => { foco = +el.parentNode.dataset.k; marcarFoco(); }));
   const enlazar = () => $$(".mv-cuadro").forEach((b) => (b.onclick = () => {
@@ -725,28 +737,49 @@ let finLimite = 60;
 
 /* ---------------- Informes */
 function varCelda(n) { return n == null ? '<span class="muted">—</span>' : `<span class="delta ${n > 0 ? "sube" : n < 0 ? "baja" : "muted"}">${n > 0 ? "+" : ""}${miles(n)}</span>`; }
-async function informe(campo, titulo, icono) {
+/* Crecimiento fuera del vivo: suscriptores, vistas y videos ganados, con filtro por categoría y los ganadores de la semana */
+V.crecimiento = async () => {
   const p = S.pais;
+  let campo = sessionStorage.getItem("vz_icampo") || "subs"; if (!["subs", "vistas", "videos"].includes(campo)) campo = "subs";
   const per = +(sessionStorage.getItem("vz_iper") || 7);
-  const [can, s0, sA, sB] = await Promise.all([D.canales(), statsEn(0), statsEn(per), statsEn(per * 2)]);
+  const [can, s0, sA, sB, vt] = await Promise.all([D.canales(), statsEn(0), statsEn(per), statsEn(per * 2), cargar(`videos_top/${p === "GL" ? "GL" : p}.json`, 30)]);
   if (!can || !s0.fecha) return sinDatos("Las estadísticas de los canales se actualizan cada 6 horas.");
+  const catDe = (c) => CATS_UNIDAS[c.cat] || c.cat || "Otros / Especializados";
   const v = (s, cid) => s.datos?.[cid]?.[campo];
-  const filas = Object.values(can).filter((c) => p === "GL" || c.pais === p).map((c) => {
+  const todas = Object.values(can).filter((c) => p === "GL" || c.pais === p).map((c) => {
     const g = sA.fecha !== s0.fecha && v(s0, c.id) != null && v(sA, c.id) != null ? v(s0, c.id) - v(sA, c.id) : null;
     const gp = sB.fecha !== sA.fecha && v(sA, c.id) != null && v(sB, c.id) != null ? v(sA, c.id) - v(sB, c.id) : null;
     return { c, g, var: g != null && gp ? Math.round(((g - gp) * 100) / Math.abs(gp)) : null };
   }).filter((f) => f.g != null && f.g > 0).sort((a, b) => b.g - a.g);
+  const nCat = {}; todas.forEach((f) => (nCat[catDe(f.c)] = (nCat[catDe(f.c)] || 0) + 1));
+  let fcat = sessionStorage.getItem("vz_icat") || ""; if (!nCat[fcat]) fcat = "";
+  const dias = Math.round((Date.parse(s0.fecha) - Date.parse(sA.fecha)) / 864e5);
   const que = { vistas: "vistas nuevas", subs: "suscriptores nuevos", videos: "videos subidos" }[campo];
-  $("#vista").innerHTML = `${cabSimple("Fuera del vivo", titulo, `Los canales con más ${que} en los últimos ${per} días`, await selectorPais(false, true))}
+  const top = (corto) => (vt?.d7 || []).filter((x) => !!x.short === corto && can[x.cid]).sort((a, b) => (b.g7 ?? b.vistas ?? 0) - (a.g7 ?? a.vistas ?? 0))[0];
+  const ganador = (x, et) => x ? `<a class="gan-c" href="${x.short ? "https://www.youtube.com/shorts/" + x.vid : ytv(x.vid)}" target="_blank" rel="noopener">
+      <span class="gan-th ${x.short ? "short" : ""}"><img src="${x.short ? `https://i.ytimg.com/vi/${x.vid}/oar2.jpg` : thumb(x.vid)}" alt="" loading="lazy" onerror="this.src='${thumb(x.vid)}'"></span>
+      <span class="gan-tx"><em>${et}</em><b>${esc(x.titulo || "")}</b><span class="linea-canal">${av(can[x.cid], "av18")}<span>${nom(can[x.cid])}</span></span><strong>${K(x.g7 ?? x.vistas ?? 0)} vistas en 7 días</strong></span></a>` : "";
+  const g1 = top(false), g2 = top(true);
+  $("#vista").innerHTML = `${cabSimple("Fuera del vivo", "Crecimiento", `Los canales con más ${que} en ${dias < per ? `los últimos ${dias} días (todavía no hay ${per} días de historial)` : `los últimos ${per} días`}`, await selectorPais(false, true))}
+  ${g1 || g2 ? `<div class="gan-wrap"><div class="gan-tit">Ganadores de la semana</div><div class="gan-grid">${ganador(g1, "Video más visto")}${ganador(g2, "Short más visto")}</div></div>` : ""}
+  <div class="crec-filtros">${pestanasPer(campo, [["subs", "Suscriptores"], ["vistas", "Vistas"], ["videos", "Videos subidos"]], "icampo")}
   ${pestanasPer(String(per), [["7", "7 días"], ["30", "30 días"], ["90", "90 días"]], "iper")}
-  <div class="lista-acc mt">${filas.slice(0, 80).map((f, i) => filaAcc(f.c, i + 1, "+" + (campo === "videos" ? miles(f.g) : K(f.g)), f.var, null, esc(f.c.cat || ""))).join("") || '<div class="vacio">Todavía no hay historial suficiente para este período. Se completa solo con los días.</div>'}</div>
-  <div class="nota-pie">El % compara con los ${per} días anteriores.</div>`;
+  <span class="select"><select id="icat"><option value="">Todas las categorías (${todas.length})</option>${Object.keys(nCat).sort(ordenCat).map((k) => `<option value="${esc(k)}" ${k === fcat ? "selected" : ""}>${esc(k)} (${nCat[k]})</option>`).join("")}</select></span></div>
+  <div class="lista-acc mt" id="crec-lista"></div>
+  <div class="nota-pie">El porcentaje compara con los ${per} días anteriores.</div>`;
+  const pintar = () => {
+    const filas = todas.filter((f) => !fcat || catDe(f.c) === fcat);
+    $("#crec-lista").innerHTML = filas.slice(0, 80).map((f, i) => filaAcc(f.c, i + 1, "+" + (campo === "videos" ? miles(f.g) : K(f.g)), f.var, null, esc(catDe(f.c)), null, "vs. período anterior")).join("") || '<div class="vacio">Todavía no hay historial suficiente para este período. Se completa solo con los días.</div>';
+  };
+  pintar();
   alCambiarPais(ruta);
+  alPestana("icampo", (k) => { sessionStorage.setItem("vz_icampo", k); ruta(); });
   alPestana("iper", (k) => { sessionStorage.setItem("vz_iper", k); ruta(); });
-}
-V.vistas = () => informe("vistas", "Vistas ganadas", "eye");
-V.suscriptores = () => informe("subs", "Suscriptores ganados", "userplus");
-V.videos = () => informe("videos", "Videos nuevos", "video");
+  $("#icat").onchange = (e) => { fcat = e.target.value; sessionStorage.setItem("vz_icat", fcat); pintar(); };
+};
+V.vistas = () => { sessionStorage.setItem("vz_icampo", "vistas"); location.replace("#/crecimiento"); };
+V.suscriptores = () => { sessionStorage.setItem("vz_icampo", "subs"); location.replace("#/crecimiento"); };
+V.videos = () => { sessionStorage.setItem("vz_icampo", "videos"); location.replace("#/crecimiento"); };
 
 /* ---------------- Contenido visto */
 function tarjetaVideo(x, can, extra = "") {
@@ -1445,8 +1478,8 @@ function sparkAcc(v, d) {
   const col = sube ? "var(--verde)" : "var(--vivo)";
   return `<svg class="fa-sp" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="${v.map((x, i) => `${((i / (v.length - 1)) * w).toFixed(1)},${(h - 2 - ((x - mn) / r) * (h - 4)).toFixed(1)}`).join(" ")}"/></svg>`;
 }
-function filaAcc(c, i, valor, d, serie, sub, href) {
-  const dd = d == null || !isFinite(d) ? "" : `<i class="${d >= 0 ? "sube" : "baja"}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d) >= 1000 ? "×" + Math.round(d / 100 + 1) : Math.abs(d) + "%"} <em>en 1 h</em></i>`;
+function filaAcc(c, i, valor, d, serie, sub, href, cuando = "en 1 h") {
+  const dd = d == null || !isFinite(d) ? "" : `<i class="${d >= 0 ? "sube" : "baja"}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d) >= 1000 ? "×" + Math.round(d / 100 + 1) : Math.abs(d) + "%"} <em>${cuando}</em></i>`;
   return `<a class="facc" href="${href || "#/canal/" + c.id}">${i != null ? `<span class="fa-n">${i}</span>` : ""}${av(c, "av40")}<span class="fa-t"><b>${nom(c)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${serie ? sparkAcc(serie, d) : ""}<span class="fa-v"><b>${valor}</b>${dd}</span></a>`;
 }
 const serieDe = (s, cid) => s.tiempos.map((t) => s.por[cid]?.[t]).filter((x) => x != null);
@@ -1619,7 +1652,7 @@ V.ranking = async (pais, cat, per) => {
     <span class="select"><select id="rk-cat"><option value="todas">Todas las categorías</option>${Object.entries(cuentaCat).sort((a, b) => ordenCat(a[0], b[0])).map(([k]) => `<option value="${esc(k)}" ${k === cat ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></span>
     <button class="btn" id="rk-comp">Compartir</button>
   </div>
-  <div class="lista-acc mt">${lista.slice(0, 100).map((f, i) => filaAcc(f.c, i + 1, K(f.v), hayPrev ? pctDe(f.v, f.vp) : null, null, `${esc(f.c.cat || "")}${puesto(f, i)}`)).join("") || '<div class="vacio">Sin canales para este filtro</div>'}</div>
+  <div class="lista-acc mt">${lista.slice(0, 100).map((f, i) => filaAcc(f.c, i + 1, K(f.v), hayPrev ? pctDe(f.v, f.vp) : null, null, `${esc(f.c.cat || "")}${puesto(f, i)}`, null, "vs. período anterior")).join("") || '<div class="vacio">Sin canales para este filtro</div>'}</div>
   <div class="nota-pie">El número son las vistas nuevas que sumó el canal en el período. El % compara con el período anterior. <a href="#/medimos">Cómo medimos ›</a> · <a href="#/audiencia">Ranking de horas vistas en vivo ›</a></div>`;
   const ir = (p, c, r) => (location.hash = `#/ranking/${p}/${encodeURIComponent(c)}/${r}`);
   $("#rk-pais").onchange = (e) => ir(e.target.value, "todas", per);
