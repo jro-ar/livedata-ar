@@ -1,5 +1,887 @@
 [
  {
+  "nombre": "Municipio de Monte Hermoso",
+  "id": "UC-BOj1RdKseSWok8r4YDc-w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Monte Hermoso",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de la Ciudad de Buenos Aires",
+  "id": "UCYWwLhqW6P36HeIXvxH7tUA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de la Ciudad de Buenos Aires",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de 25 de Mayo",
+  "id": "UC9twCnJwj8KKkzUjTNOwp_A",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de 25 de Mayo",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de 9 de Julio",
+  "id": "UCPNKiDj7N1udN6iDA-sdQmw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de 9 de Julio",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Adolfo Alsina",
+  "id": "UCFFEio6oNlfIy0W9KPIrnSA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Adolfo Alsina",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Alberti",
+  "id": "UCfYIZJW63xS6F797oB-mgeg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Alberti",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Almirante Brown",
+  "id": "UC86cmGKDyrcbQncD55C1mLA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Almirante Brown",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Arrecifes",
+  "id": "UCoA1Fgh6Y_FoHjEBeKFEr7g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Arrecifes",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Ayacucho",
+  "id": "UC3fnp2q6sIGvnPXrOZXLHDg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Ayacucho",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Bahía Blanca",
+  "id": "UCA0xLLytyWkHI_zjc9nR7XA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Bahía Blanca",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Balcarce",
+  "id": "UCycFIU_oQPbC1TxLYmKOQqQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Balcarce",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Baradero",
+  "id": "UCuIJaxVhGcEoB39roq1FveA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Baradero",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Benito Juárez",
+  "id": "UCbOe3yOFRtd9rZ7gcTgLhOQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Benito Juárez",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Berazategui",
+  "id": "UCm0Hm2DHd6cZCbHcEzXpWFQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Berazategui",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Berisso",
+  "id": "UCJE0Fvv9zNc0mA-bNH6SA9Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Berisso",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Bragado",
+  "id": "UCFmoDSEEifZKu9_FSAbotgw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Bragado",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Brandsen",
+  "id": "UC-f1BpSo67hEAhw8JH334Pg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Brandsen",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Campana",
+  "id": "UCDEsBUEctYsR4NeSCXXT6ew",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Campana",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Capitán Sarmiento",
+  "id": "UCCtcVD1yshote5tLhZUpoyA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Capitán Sarmiento",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Carlos Casares",
+  "id": "UC3TlHRzbYVXSImyZ6XNlNzw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Carlos Casares",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Carlos Tejedor",
+  "id": "UCuPCJVOROjRmW60_JVRltBg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Carlos Tejedor",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Carmen de Areco",
+  "id": "UChxphSrD7AC5CNPssk1v9Gw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Carmen de Areco",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Castelli",
+  "id": "UCQbLFRGkINKbznaW804oLoQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Castelli",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Cañuelas",
+  "id": "UCVYPtGkYtKU4eG238griFNA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Cañuelas",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Chacabuco",
+  "id": "UC4wZ98Ux6WnitnRqOzI1Sug",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Chacabuco",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Chivilcoy",
+  "id": "UCfgqW5GkI8c_dG1wbLEOqZw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Chivilcoy",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Coronel Dorrego",
+  "id": "UCjaXXsqIzBUJstfkYiUGXnA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Coronel Dorrego",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Coronel Pringles",
+  "id": "UC06b8i9riQZ9-KdHlJGaeRg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Coronel Pringles",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Daireaux",
+  "id": "UCwck6_XbHFctmCzh77EGHIA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Daireaux",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Dolores",
+  "id": "UCdR5dwk4uAINC24MGj915WA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Dolores",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Ensenada",
+  "id": "UC1Wbkvs3-cbAKaC0tI_mx9w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Ensenada",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Escobar",
+  "id": "UCJU0axZkAqbWuDYamkLLepw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Escobar",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Esteban Echeverría",
+  "id": "UCuhBNfmvpoW5AXOzq6wXCNw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Esteban Echeverría",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Exaltación de la Cruz",
+  "id": "UCyPnplJTtbtZSacFTvB1ukQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Exaltación de la Cruz",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Ezeiza",
+  "id": "UCXkbF2qm6QpgiCdnpjxJL1g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Ezeiza",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Florentino Ameghino",
+  "id": "UCTbu7nzMoT3D79Vnyc_MIgA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Florentino Ameghino",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Arenales",
+  "id": "UCDMcy3c4OxR07K7YmJrluqQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Arenales",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Belgrano",
+  "id": "UCwIVPikHYhvaISTII76252g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Belgrano",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Juan Madariaga",
+  "id": "UCvllvPKAvZBUmmo8XaMC7zg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Juan Madariaga",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General La Madrid",
+  "id": "UCylKSYlfK-fo_lpDprehU8g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General La Madrid",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Las Heras",
+  "id": "UCmxtLVhdK5R0CnLozNnHTAQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Las Heras",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Paz",
+  "id": "UC-luhAbLgDgZXFd2Jo_jzOQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Paz",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Pinto",
+  "id": "UCDchc-hTpRbae96LVfNIwuA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Pinto",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Pueyrredon",
+  "id": "UCpMNzeGDggINl948H_X_0sQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Pueyrredon",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Rodríguez",
+  "id": "UCXF3w7XI9ZKE1Ke8AJsSq9w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Rodríguez",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Guaminí",
+  "id": "UCyPmPskhnEHo1KN3tAPAOUg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Guaminí",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Hipólito Yrigoyen",
+  "id": "UC-3nudkAB9p-kSjAv1aPLAQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Hipólito Yrigoyen",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Hurlingham",
+  "id": "UCtbCVjeNMRFgzQE-mku0qaw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Hurlingham",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de José C. Paz",
+  "id": "UCdfsma3_clXYlqk4dXcehCg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de José C. Paz",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Junín",
+  "id": "UC1Bl06Lr9KeN6Aap0mhNogQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Junín",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de La Costa",
+  "id": "UCgw1EPyRinoSbgAVxFASp4Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de La Costa",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de La Matanza",
+  "id": "UC7GqlFwnpqVMJU38Y91vKYw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de La Matanza",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Lanús",
+  "id": "UCrrwJJxGnbXv0fxcEXJ8XBQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Lanús",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Laprida",
+  "id": "UCTvh6acIK-ui7oMoNvg88_w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Laprida",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Las Flores",
+  "id": "UCit2vXg4yB9yEM5UCk2Am0w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Las Flores",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Leandro N. Alem",
+  "id": "UCtKKBHjzI9hg6Ay4XQz88ug",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Leandro N. Alem",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Lezama",
+  "id": "UCjGr2oeGlcyvyjCoEm_yokA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Lezama",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Lincoln",
+  "id": "UCMx3_n0aQznqQiAteRemiOg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Lincoln",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Lobería",
+  "id": "UC-6vZ1gs85FR-pTaE0TFjRw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Lobería",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Lobos",
+  "id": "UCSybQ1m6esnq0AHliD891Hw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Lobos",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Luján",
+  "id": "UCVQA7aJmOBrpre_uH-Ai_pg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Luján",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Maipú",
+  "id": "UCPRSYfwetH-GVVFzzTOOCRQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Maipú",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Malvinas Argentinas",
+  "id": "UCQ_5MWqxy0koGH7-kntvzZw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Malvinas Argentinas",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Mar Chiquita",
+  "id": "UC_80TgoTYo5mUHC2QuNEzmw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Mar Chiquita",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Marcos Paz",
+  "id": "UCld_W-wspfp385mf61lhR4Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Marcos Paz",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Mercedes",
+  "id": "UCUZfAvQDlze4sejKUNG-_Zg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Mercedes",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Merlo",
+  "id": "UCasvTSwC1UmV21zA7UaMXPg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Merlo",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Monte",
+  "id": "UCZCtpuozU0lDhBc1cE8ZERw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Monte",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Morón",
+  "id": "UCxQXGZ_G5LE_bRIO62ok0NA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Morón",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Navarro",
+  "id": "UCZ4M7jQNfLHH6JHOTfBqfaQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Navarro",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Olavarría",
+  "id": "UCOIxjs876B1f0m1j_QPDNvg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Olavarría",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Patagones",
+  "id": "UCKwo3h5Pb42X6YboadTpthw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Patagones",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Pehuajó",
+  "id": "UCGkMdflY0jMibIGuwrSVXiw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Pehuajó",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Pellegrini",
+  "id": "UC6EVgcGFQdnA84EIz4f9yeg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Pellegrini",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Pergamino",
+  "id": "UCAxAZ4r5UBnuKCZIm-ZGhdg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Pergamino",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Pila",
+  "id": "UChfO3rHiCysrz3weFyQUPJA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Pila",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Pinamar",
+  "id": "UCkE5TdJUkUZm1oSA0FpbJ2Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Pinamar",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Presidente Perón",
+  "id": "UCD0EvLQRA8EGPMwA1wgbf8A",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Presidente Perón",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Puan",
+  "id": "UCjqTOCx5vH7nnhsjpgoYDuA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Puan",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Punta Indio",
+  "id": "UCTlOQY-lztdmnVccZND4owA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Punta Indio",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Quilmes",
+  "id": "UCy11pQzRHH3WFlSRK_0klJA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Quilmes",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Rauch",
+  "id": "UCvs7SmaxVOdVsca9kLfLNzg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Rauch",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Rivadavia",
+  "id": "UCLzMfy4q7RZ5b7zxPGHNoOA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Rivadavia",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Rojas",
+  "id": "UCjO9Mr2-5hpkFtjwcH8y-2w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Rojas",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Roque Pérez",
+  "id": "UCozAUPu7v_llXi2WmbXHD5Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Roque Pérez",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Saladillo",
+  "id": "UCXL-3_UkgID-fUkvbO2qvDg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Saladillo",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Salliqueló",
+  "id": "UCh9Vw0TlOyQVkCnVvCMzr1w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Salliqueló",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Andrés de Giles",
+  "id": "UCE1VzvHTGyeeMYW3YAvAqDA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Andrés de Giles",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Cayetano",
+  "id": "UCxcK4X_jWUV-viB6_gjPbWg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Cayetano",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Fernando",
+  "id": "UCmS91yVvo4RjtJPVU0oOb8A",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Fernando",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Isidro",
+  "id": "UCNNDddfLflhvzVlbIzSbEVQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Isidro",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Miguel",
+  "id": "UCMWWu_1EoQ7cOnBIinIuY-A",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Miguel",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Pedro",
+  "id": "UCYDthIoF8erTrBklx63Jj4Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Pedro",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Vicente",
+  "id": "UCVxqwtdLC61hj97JdvKv3kw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Vicente",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Suipacha",
+  "id": "UCsGo6rOtsLRrwWjWmRslixQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Suipacha",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tandil",
+  "id": "UCWpOkrhK4BEV-rP8-MqNZzA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tandil",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tapalqué",
+  "id": "UCW6YgozVEP4yKI8-SbFxjIw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tapalqué",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tigre",
+  "id": "UCWwUW-BR9-0-lEywR8iLZZw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tigre",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tordillo",
+  "id": "UCRfI77FI2vxlNSbZj-yLp6w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tordillo",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tornquist",
+  "id": "UCax4bftl9TfNSQOUK8tbK5Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tornquist",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Trenque Lauquen",
+  "id": "UC7aMRZuHsyFigKe2C4rKueg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Trenque Lauquen",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tres Arroyos",
+  "id": "UCWObjaRLpJW-VEW7pGxAN2Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tres Arroyos",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tres Lomas",
+  "id": "UCl5Oi5qMQWjTSAJgW31980g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tres Lomas",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Tres de Febrero",
+  "id": "UCtC87pol4_f0FZPoQz1GFwA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Tres de Febrero",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Vicente López",
+  "id": "UCjcsomvElGuHkxPq6SKhhRw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Vicente López",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Villa Gesell",
+  "id": "UCDxSbwFfl2DsL5eBKrTYwAg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Villa Gesell",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Villarino",
+  "id": "UCYaJJQ3t0jWKGADiR-829gw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Villarino",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Zárate",
+  "id": "UCmV3PPRUnYGSNJbtbbqwk_w",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Zárate",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de la Provincia de Buenos Aires",
+  "id": "UCRuY8kHZHaiqAAdjcgobsNw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de la Provincia de Buenos Aires",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Catamarca",
+  "id": "UCzzPwe-cLOGtPGEC_RfpmVw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Catamarca",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Chubut",
+  "id": "UCkJA-sztIvr5yMmXBPnoAYQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Chubut",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Corrientes",
+  "id": "UCx4F9M2SzHQa4QrZPPktxTg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Corrientes",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Córdoba",
+  "id": "UC2BzFQxP0mhfXW5D3UCquSA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Córdoba",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Entre Ríos",
+  "id": "UCtkbcdxIE7fQjVjgXXhXLrw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Entre Ríos",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Formosa",
+  "id": "UCrTFFAVWWsY7vpZWB0LvZbQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Formosa",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Jujuy",
+  "id": "UCJpTTamTMwx0b7zu12M5Y9Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Jujuy",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de La Pampa",
+  "id": "UCJIFgVtVvGW0Pu8cu_aeg3Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de La Pampa",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Mendoza",
+  "id": "UC6OhbIFDPdkzBNC_KzuEv3g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Mendoza",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Misiones",
+  "id": "UCkvikZrVh7Gp1yLAWUYPLng",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Misiones",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Neuquén",
+  "id": "UCq85VvDP9r_KwZUBMxw1dvA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Neuquén",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Río Negro",
+  "id": "UC6H8uadKTor1vy2y1EMqmLg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Río Negro",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de San Juan",
+  "id": "UCJM0vXxotCWVHJCJJ1hBbqQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de San Juan",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de San Luis",
+  "id": "UC-z63fQX2qf0PWtBhtr35yw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de San Luis",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Santiago del Estero",
+  "id": "UCmKEBROx0hosh0dd5i-wfaQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Santiago del Estero",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Tierra del Fuego",
+  "id": "UCuKH0JSLgVrDZhfs3Rw3JHQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Tierra del Fuego",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Tucumán",
+  "id": "UCtBwaoM-apSyKeFfx4q1emg",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Tucumán",
+  "fijo": true
+ },
+ {
   "nombre": "Disney Jr. Latinoamérica",
   "id": "UCq3zaHCaZtb3TtNwwz0PK2w",
   "cat": "Contenido Infantil"
@@ -517,7 +1399,9 @@
  {
   "nombre": "Gobierno de Salta",
   "id": "UCjdyNlQZo44LzlRwMmGzpig",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Gobierno de Salta"
  },
  {
   "nombre": "Edenor",
@@ -567,7 +1451,9 @@
  {
   "nombre": "Municipio Lomas de Zamora",
   "id": "UCwl1pQay8gnphGmccbhekXw",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Municipio de Lomas de Zamora"
  },
  {
   "nombre": "Municipalidad de Rosario",
@@ -612,7 +1498,9 @@
  {
   "nombre": "Municipalidad de La Plata",
   "id": "UCTUfkz8mYYYxyFJLrTSXGAQ",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Municipio de La Plata"
  },
  {
   "nombre": "Gastón Edul",
@@ -2052,17 +2940,23 @@
  {
   "nombre": "Gobierno de la Provincia de Santa Fe",
   "id": "UCLIGTH3W44i85f2Ya4Oyr1Q",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Gobierno de Santa Fe"
  },
  {
   "nombre": "Chaco Gobierno del Pueblo",
   "id": "UCeYUR2QvLd7bsf94W9TNOvg",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Gobierno de Chaco"
  },
  {
   "nombre": "Municipio de Moreno",
   "id": "UCeDrp1gxTgsdSvLw2OYRACw",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Municipio de Moreno"
  },
  {
   "nombre": "Concejo Deliberante de Córdoba",
@@ -2087,7 +2981,9 @@
  {
   "nombre": "Municipalidad de Chascomús",
   "id": "UCRqL_4SszGtSI6gGgqX37Ww",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Municipio de Chascomús"
  },
  {
   "nombre": "Municipalidad de Picún Leufú",
@@ -2102,7 +2998,9 @@
  {
   "nombre": "Municipalidad de Ituzaingó (Corrientes)",
   "id": "UCThSJF09NfNAVfMrRTAIJOA",
-  "cat": "Gobierno e Institucional"
+  "cat": "Gobierno e Institucional",
+  "fijo": true,
+  "alias": "Municipio de Ituzaingó"
  },
  {
   "nombre": "Municipalidad de Villa Ocampo",
