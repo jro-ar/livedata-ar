@@ -2478,7 +2478,25 @@ def prueba_tvp():
                 hs = json.dumps(x); out.append([x.get("channelId"), texto(x.get("title")), texto(x.get("videoCountText")), texto(x.get("subscriberCountText")), "VERIFIED" in hs or "CHECK_CIRCLE" in hs])
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_radios():
+    out = {"handles": {}, "busqueda": []}
+    hs = ["am750", "AM750", "Radio.750", "radio750", "eldestaperadio", "ElDestapeRadio", "eldestape1070", "radiociudad", "radiodelaciudad", "RadioCiudad1110", "radiociudadba", "nacionalam870", "delplataam1030"]
+    def uno(h):
+        cid = resolver_handle("@" + h)
+        if not cid: return h, None
+        try: i = info_canal(cid); return h, {"id": cid, "n": i.get("nombre"), "subs": i.get("subs")}
+        except Exception as e: return h, {"id": cid, "err": str(e)[:40]}
+    with ThreadPoolExecutor(8) as ex:
+        for h, r in ex.map(uno, hs): out["handles"][h] = r
+    for q in ("AM 750 radio", "El Destape Radio AM 1070", "Radio de la Ciudad AM 1110"):
+        try: r = yt("search", query=q, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+        except Exception: continue
+        for d in recorrer(r):
+            x = d.get("channelRenderer")
+            if x: out["busqueda"].append([q, x.get("channelId"), texto(x.get("title")), texto(x.get("subscriberCountText")), texto(x.get("videoCountText"))])
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
