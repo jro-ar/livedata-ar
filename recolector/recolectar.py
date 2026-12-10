@@ -2603,7 +2603,42 @@ def prueba_gobiernos2():
     with ThreadPoolExecutor(8) as ex: res = list(ex.map(uno, pedidos))
     json.dump(res, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
 
-MODOS_PRUEBA = {"gobiernos2": prueba_gobiernos2, "gobiernos": prueba_gobiernos, "canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_gobiernos3():
+    """Tercera vuelta: busca VIDEOS con el nombre del municipio o provincia y junta los canales que los subieron."""
+    g = json.load(open(os.path.join(RAIZ, "recolector", "gobiernos3.json"), encoding="utf-8"))
+    def nn(t): return re.sub(r"[^a-z0-9]", "", _sin_acentos(t))
+    def uno(x):
+        tipo, n = x
+        qs = [f"Municipio de {n} Buenos Aires", f"Municipalidad de {n} intendente"] if tipo == "m" else [f"Gobierno de {n} gobernador", f"Provincia de {n} gobierno anuncio"]
+        due = {}
+        for q in qs:
+            try: r = yt("search", query=q, gl="AR", hl="es-419")
+            except Exception: continue
+            for d in recorrer(r):
+                v = d.get("videoRenderer")
+                if not v: continue
+                ow = v.get("ownerText") or v.get("longBylineText") or {}
+                for run in ow.get("runs", []):
+                    cid = run.get("navigationEndpoint", {}).get("browseEndpoint", {}).get("browseId")
+                    if cid: due[cid] = run.get("text")
+        k = nn(n)
+        out = []
+        for cid, nm in due.items():
+            t = nn(nm)
+            if k in t or (tipo == "p" and k in t):
+                out.append([cid, nm])
+        res = []
+        for cid, nm in out[:6]:
+            try: i = info_canal(cid)
+            except Exception: continue
+            if i.get("pais_en") not in ("Argentina", None): continue
+            res.append({"id": cid, "n": i.get("nombre"), "h": i.get("handle"), "subs": i.get("subs") or 0})
+        return [tipo, n, res]
+    pedidos = [("m", n) for n in g["m"]] + [("p", n) for n in g["p"]]
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(uno, pedidos))
+    json.dump(res, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
+
+MODOS_PRUEBA = {"gobiernos3": prueba_gobiernos3, "gobiernos2": prueba_gobiernos2, "gobiernos": prueba_gobiernos, "canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
