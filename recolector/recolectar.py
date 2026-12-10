@@ -2564,7 +2564,46 @@ def prueba_gobiernos():
     with ThreadPoolExecutor(8) as ex: res = list(ex.map(uno, pedidos))
     json.dump(res, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
 
-MODOS_PRUEBA = {"gobiernos": prueba_gobiernos, "canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_gobiernos2():
+    """Segunda vuelta, más fina: búsquedas variadas + handles probables; se verifica cada candidato (país y nombre)."""
+    g = json.load(open(os.path.join(RAIZ, "recolector", "gobiernos.json"), encoding="utf-8"))
+    def nn(t): return re.sub(r"[^a-z0-9]", "", _sin_acentos(t))
+    alias = {"General Pueyrredon": ["generalpueyrredon", "mardelplata", "mgp"], "General San Martín": ["sanmartin"], "9 de Julio": ["9dejulio", "nuevedejulio"], "25 de Mayo": ["25demayo"],
+             "General Juan Madariaga": ["madariaga"], "José C. Paz": ["josecpaz", "jcpaz"], "Leandro N. Alem": ["leandronalem", "alem"], "Tres de Febrero": ["tresdefebrero", "3defebrero"],
+             "Ciudad de Buenos Aires": ["ciudaddebuenosaires", "buenosairesciudad", "gcba", "baciudad"], "Buenos Aires": ["provinciadebuenosaires", "gobba", "gbabuenosaires"], "Tierra del Fuego": ["tierradelfuego"]}
+    inst = re.compile(r"munic|gobierno|gob|prensa|comunicacion|partido|intendencia|provincia|ciudad|ministerio|tv")
+    pedidos = [("m", n) for n in g["pba"]] + [("p", n) for n in g["prov"]] + [("c", "Ciudad de Buenos Aires")]
+    def uno(x):
+        tipo, n = x
+        k = alias.get(n, [nn(n)])
+        qs = ([f"Municipio de {n}", f"Municipalidad de {n} oficial", f"Prensa {n}"] if tipo == "m" else [f"Gobierno de {n}", f"Gobierno de la Provincia de {n}", f"{n} gobierno oficial"]) if tipo != "c" else ["Ciudad de Buenos Aires gobierno", "Buenos Aires Ciudad", "GCBA"]
+        cand = {}
+        for q in qs:
+            try: r = yt("search", query=q, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+            except Exception: continue
+            for d in recorrer(r):
+                c = d.get("channelRenderer")
+                if c and any(kk in nn(texto(c.get("title"))) for kk in k): cand[c["channelId"]] = texto(c.get("title"))
+        base = k[0]
+        hs = ([f"municipiode{base}", f"municipalidadde{base}", f"municipio{base}", f"muni{base}", f"{base}municipio", f"prensa{base}", f"{base}prensa", f"municipalidad{base}", f"{base}gob"] if tipo == "m"
+              else [f"gobiernode{base}", f"gobierno{base}", f"{base}gob", f"gob{base}", f"prensa{base}", f"{base}gobierno"])
+        for h in hs:
+            cid = resolver_handle("@" + h)
+            if cid: cand.setdefault(cid, "@" + h)
+        out = []
+        for cid in list(cand)[:10]:
+            try: i = info_canal(cid)
+            except Exception: continue
+            nm = i.get("nombre") or ""
+            if i.get("pais_en") not in ("Argentina", None): continue
+            if not any(kk in nn(nm) or kk in nn(i.get("handle") or "") for kk in k): continue
+            out.append({"id": cid, "n": nm, "h": i.get("handle"), "subs": i.get("subs") or 0, "inst": bool(inst.search(nn(nm) + nn(i.get("handle") or ""))), "pais": i.get("pais_en"), "v": i.get("videos")})
+        out.sort(key=lambda o: (-o["inst"], -(o["subs"] or 0)))
+        return [tipo, n, out[:5]]
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(uno, pedidos))
+    json.dump(res, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
+
+MODOS_PRUEBA = {"gobiernos2": prueba_gobiernos2, "gobiernos": prueba_gobiernos, "canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
