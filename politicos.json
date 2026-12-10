@@ -827,7 +827,8 @@
   "grupo": "Referentes",
   "claves": [
    "massa"
-  ]
+  ],
+  "canal": "UCkB6om7y9_NYqpnqAG9Ez7Q"
  },
  {
   "n": "Máximo Kirchner",
@@ -846,7 +847,8 @@
   "grupo": "Referentes",
   "claves": [
    "grabois"
-  ]
+  ],
+  "canal": "UCcgvPj4iLGvmocOEyC8tanQ"
  },
  {
   "n": "Myriam Bregman",
@@ -864,7 +866,8 @@
   "grupo": "Referentes",
   "claves": [
    "espert"
-  ]
+  ],
+  "canal": "UC_vhdXDVvZQGMqQFDgn0w1g"
  },
  {
   "n": "Horacio Rodríguez Larreta",
@@ -1438,5 +1441,67 @@
   "lugar": "Argentina",
   "grupo": "Empresarios",
   "claves": []
+ },
+ {
+  "n": "Ramiro Marra",
+  "cargo": "Legislador porteño",
+  "lugar": "CABA",
+  "grupo": "Referentes",
+  "claves": [
+   "ramiro marra"
+  ],
+  "canal": "UCC1T5E1SKjKz7apQ8IkxTGQ"
+ },
+ {
+  "n": "Alberto Fernández",
+  "cargo": "Expresidente",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "alberto fernandez"
+  ],
+  "canal": "UCa0P__Z_C8clZ8FD_lg4Lqg"
+ },
+ {
+  "n": "Elisa Carrió",
+  "cargo": "Fundadora de la Coalición Cívica",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "carrio",
+   "lilita carrio"
+  ],
+  "canal": "UCy8NCvmTuc-ZvNgPIFnDk5w"
+ },
+ {
+  "n": "Luis Juez",
+  "cargo": "Senador nacional",
+  "lugar": "Córdoba",
+  "grupo": "Referentes",
+  "claves": [
+   "luis juez"
+  ],
+  "canal": "UCyzmEhJi9C9-zBBxjLIuR2g"
+ },
+ {
+  "n": "La Cámpora",
+  "cargo": "Agrupación política",
+  "lugar": "Nación",
+  "grupo": "Referentes",
+  "claves": [
+   "la campora"
+  ],
+  "canal": "UCMHvPGn4iT25UCgKstACG2w"
+ },
+ {
+  "n": "Vocería Presidencial",
+  "cargo": "Vocería de la Presidencia",
+  "lugar": "Nación",
+  "grupo": "Nación",
+  "claves": [
+   "voceria presidencial",
+   "vocero presidencial"
+  ],
+  "canal": "UCCSbOixo2xpZc_oToqeq2jQ"
  }
 ]

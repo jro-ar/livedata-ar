@@ -1083,8 +1083,12 @@ def seguir_politicos(canales, lote=15):
         if est.get("regla") != 2: est["videos"] = {}
         est["regla"] = 3          # se rehacen con la regla estricta de nombres
     # arreglo: solo cuentan canales verificados por YouTube (los otros pueden ser de fans o copias)
+    fijos = {p["canal"]: p["n"] for p in POLITICOS_LISTA if p.get("canal")}   # canal propio que cargó Jorge a mano
+    for cid, n in fijos.items():
+        est["canal"][n] = cid
+        if cid in canales: canales[cid]["politico"] = n
     for cid, c in list(canales.items()):
-        if c.get("politico") and not c.get("verificado"):
+        if c.get("politico") and not c.get("verificado") and cid not in fijos:
             del canales[cid]; log("canal no oficial descartado:", c.get("nombre"))
     for n, cid in list(est["canal"].items()):
         if cid and cid not in canales: est["canal"][n] = ""

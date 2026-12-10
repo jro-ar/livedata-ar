@@ -1,5 +1,630 @@
 [
  {
+  "nombre": "Disney Jr. Latinoamérica",
+  "id": "UCq3zaHCaZtb3TtNwwz0PK2w",
+  "cat": "Contenido Infantil"
+ },
+ {
+  "nombre": "Discovery Kids",
+  "id": "UC9PIfDp0yx6QRTMVMltMZyA",
+  "cat": "Contenido Infantil"
+ },
+ {
+  "nombre": "KHEA",
+  "id": "UCLbGdCqw-hfCrWlqRwOM2-Q",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Impronta Music",
+  "id": "UCJTyEo2EHsebCHHsM5ctREw",
+  "cat": "Música"
+ },
+ {
+  "nombre": "WOS DS3",
+  "id": "UCzY1-NKVNDA4UpE4MmTq0eg",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Comedy Central Latinoamérica",
+  "id": "UCJGanRdrtdqYlDPoBEM_C_A",
+  "cat": "Televisión"
+ },
+ {
+  "nombre": "Despegar",
+  "id": "UC_HTmhrhwj1j0qfYspRaM1A",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "L-Gante",
+  "id": "UCy_U5d2G-BeJMwOmVKwpAkw",
+  "cat": "Música"
+ },
+ {
+  "nombre": "DJ ALEX",
+  "id": "UCfXtHfpfxqGvi_C3AnfEU-Q",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Maria Becerra",
+  "id": "UC8saoPSzJlq08KUXZzRafMw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Davoo Xeneize Twitch",
+  "id": "UCx2qVoROBF5_3_dIrdTlonQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "El Peluca Milei Cortos",
+  "id": "UC70cFXqSdlnyA6CrbzS5wvQ",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Momo",
+  "id": "UCUPo6rpxItiqyLLBu9EBB_Q",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Gran Hermano Argentina",
+  "id": "UCFAiSCNaJnizLNIF1aSkQAQ",
+  "cat": "Televisión"
+ },
+ {
+  "nombre": "Matias Bottero",
+  "id": "UCyWDFBbik9ccegHZ5J-KkhQ",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Filo News",
+  "id": "UC9vs8KujZ2kJ2hbg01fNRVw",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Martin Cirio",
+  "id": "UCunKpj3RZOlrp1jpETmScWg",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "La Voz Argentina",
+  "id": "UCWepqrtrANMkbeoBMHxNbOg",
+  "cat": "Televisión"
+ },
+ {
+  "nombre": "Joaco Lopez",
+  "id": "UCmC5HV3cEffIFMdlv8GbZOQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "LA COBRA",
+  "id": "UCCfPkh8osJPC2pPq283kKXg",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Disney+ Latinoamérica",
+  "id": "UC3uPK6zOTe0HOfcIkuzII0Q",
+  "cat": "Contenido Infantil"
+ },
+ {
+  "nombre": "c0ker",
+  "id": "UCIE8ukN4SHMuWc3TtmT4suQ",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "La T y La M",
+  "id": "UCoaaErKoSEOFPWiW8wXWRwg",
+  "cat": "Música"
+ },
+ {
+  "nombre": "MasterChef Argentina",
+  "id": "UCsf7o62bd1t0zy8csOPm1xg",
+  "cat": "Televisión"
+ },
+ {
+  "nombre": "PabloAgustin",
+  "id": "UCmPGLq_t9w2n8hItBPqE1ZA",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Sabores del Conurbano",
+  "id": "UCrhxfCNofSd_gUJff6OHUJg",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Emanero",
+  "id": "UCAxdOQ8wuS8yUvlMeeWjBdw",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Canal Encuentro",
+  "id": "UC1zLDoKL-eKmd_K7qkUZ-ow",
+  "cat": "Televisión"
+ },
+ {
+  "nombre": "Davoo Xeneize",
+  "id": "UCrsKBOFsflrMf8qGfTa6MFQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Paka Paka",
+  "id": "UCVVNYxncuD4EfHpKDlPIYcQ",
+  "cat": "Contenido Infantil"
+ },
+ {
+  "nombre": "CA7RIEL & PACO AMOROSO",
+  "id": "UCysiER15Vj3gjdsNUN84uLA",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Esto es ¡FA!",
+  "id": "UChJncJRqo10N4C5_sPKYskA",
+  "cat": "Televisión"
+ },
+ {
+  "nombre": "Mundo Zamba",
+  "id": "UCukBByJIAtuW-4BC_XXGfbg",
+  "cat": "Contenido Infantil"
+ },
+ {
+  "nombre": "AutoTechTV",
+  "id": "UCEOAENXm3Nm_-PytGiz1UUw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Agarrá La Pala",
+  "id": "UCnejI42HK6cKapzJRWZXCbQ",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "EZZEQUIEL",
+  "id": "UC8zczApNuos0CUUC8kX0RJQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Leo Mattioli (Oficial)",
+  "id": "UCvrVa8V_sjjNcUyFVKfImJA",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Patricio Rey y sus Redonditos de Ricota",
+  "id": "UCDW0pY-_DgxqnXOB-6CiEcA",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Télam",
+  "id": "UCNyUm6fxPv-R5oh0fvQ63Hg",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Guille Aquino",
+  "id": "UCQnTknlMWttN9GbY-n6JYuw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "MundoBocaTV",
+  "id": "UCtFanqiLodEW0ZQEshO1gyw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Luquitas Rodriguez",
+  "id": "UCemBPOt0FZgLBeu0iQWcj-Q",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "HISPA",
+  "id": "UCMecJG9i_HHfhW_MK6hX92Q",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "La Mosca Oficial",
+  "id": "UCyWp8RG931MiIHK5YJYY42A",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Jero Freixas",
+  "id": "UCaJ-3AFrtb5isPHKc_Yxgxw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Grego Rossello",
+  "id": "UCYLoQL_Dy4IhSc33x3WpCqQ",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Pablo Carrozza",
+  "id": "UCtUM3ZNoM1ngtcX8Y2Y3PYw",
+  "cat": "Streaming deportivo"
+ },
+ {
+  "nombre": "Ramiro Marra",
+  "id": "UCC1T5E1SKjKz7apQ8IkxTGQ",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Eduardo Smok",
+  "id": "UCoPk_bS6CXbmZ6DuxQqwNBw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Sebastian Presta",
+  "id": "UCekZraXDMtB3WF_aHl4cWbw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Sir Chandler",
+  "id": "UCEFR6-ncZ23Z3JTAKgtPE6g",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "La Nueva Luna",
+  "id": "UC7YfHOXUemOmh1DO7k-tqkg",
+  "cat": "Música"
+ },
+ {
+  "nombre": "Olé",
+  "id": "UCNbLgXUSeGj1NOygTmpuxOQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Aprendiendo Matemática",
+  "id": "UCf4aS4D05aZUzMTgFlDcNMg",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Ford Argentina",
+  "id": "UC-zptWmWiHbYuEHzD0mJ9yg",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Paren la mano",
+  "id": "UCulzKEqyE73gXCUqTimbP4A",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Andresito",
+  "id": "UCi2Rig0sn4pxPzVDuvixVgw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "BorderPeriodismo",
+  "id": "UC_J368jRtGUPIjl0NZzW0Sg",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Pecheadas Legendarias",
+  "id": "UCEbUCwLu8gHSCNVpONOT6pA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Ezequiel Campa",
+  "id": "UCfknJn7W2MRC25I0b5nHdDw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Nico Guthmann",
+  "id": "UCpvYnSZNyBxF2MSWvju06jg",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "LA CANCHITA TV",
+  "id": "UC9q9Wv6YpSTXb3yf5hCoVyA",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Los Piojos",
+  "id": "UCLD6AaT6Hdd2Y4MowL136Yg",
+  "cat": "Música"
+ },
+ {
+  "nombre": "BANCOGALICIA",
+  "id": "UCZzTd_KuT4OQZ7AFrMaQrhA",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Yerba Brava",
+  "id": "UCBr4KWPjZaO847OuCAjQduw",
+  "cat": "Música"
+ },
+ {
+  "nombre": "DiFilm",
+  "id": "UCYc9m9Iy7Sa6gdo-mRzEikA",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Billboard AR",
+  "id": "UCXRotqLwBC4uhajIH65kK3A",
+  "cat": "Música"
+ },
+ {
+  "nombre": "EL LAUCHA",
+  "id": "UC_5l3NJKsvoSIicuNMJBoiQ",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "archivodichiara",
+  "id": "UCokHw-CWO2ish-ftCin67Lg",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "El Gráfico",
+  "id": "UCOM489bmNdFfcPvSxf7p_xQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "La Fábrica del Podcast",
+  "id": "UCDFajagyC0Rq7l5mRSdUnIA",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Jose Luis Espert",
+  "id": "UC_vhdXDVvZQGMqQFDgn0w1g",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Nico Agustinoy",
+  "id": "UCC37x-NdCM2aXUQEyfSDdGQ",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Plan M - Maxi Montenegro",
+  "id": "UCnkAzcpDF-yd5ndPEaBMzDA",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Clank!",
+  "id": "UCfXT6V8ZMhybyV1LVdSQ7-A",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Autocosmos Argentina",
+  "id": "UCMa6soE-QSidYZ-QXv01vsQ",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Federico Ini",
+  "id": "UC5TULSqJo1oG6QcBrSMLblg",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Jose Luis Denari",
+  "id": "UCGGZ9_D1VfA-d73PFzunr0g",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Motorsport Planet",
+  "id": "UCfFiNQ0xbcyTkAVQURznwEA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "RADIO REALPOLITIK FM",
+  "id": "UC2Ya-wszrI6WKu_BfowQfog",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "auto test",
+  "id": "UCIW8yQHD15w8lUXz1APcepw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Emmanuel Danann",
+  "id": "UCYx-98h1mvP4Uk0UFezp0Fg",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Coroniti",
+  "id": "UCDb1n1Z_rrmMcfqt5QPNUNw",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "YPF",
+  "id": "UCo4GWQn2fZYZ1baqLz3p4QA",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Juan Grabois",
+  "id": "UCcgvPj4iLGvmocOEyC8tanQ",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Diego Navajas",
+  "id": "UC95YesAgMzwgKoJ-57y-H9g",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "A Toda Velocidad",
+  "id": "UCr4nOZleNbvIFU4BNdscX9Q",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "Alberto Fernández",
+  "id": "UCa0P__Z_C8clZ8FD_lg4Lqg",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Motoblog Argentina",
+  "id": "UCP3FGuAbC-CU-4mESAhuh5g",
+  "cat": "Creadores de contenido"
+ },
+ {
+  "nombre": "BBVA en Argentina",
+  "id": "UC5B0Sa-AC3yRzs7E0nn_M3Q",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Renault Argentina",
+  "id": "UCZHxCShu3eQwMOdWi9M_lsQ",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Clight Argentina",
+  "id": "UCNrfpyNlkBW63rgTwX1fGgw",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "La Cámpora",
+  "id": "UCMHvPGn4iT25UCgKstACG2w",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Nissan Argentina",
+  "id": "UCMR0WiKakZCMWy8QIzD02NA",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Banco Macro",
+  "id": "UC3I6YRB4za-fHmpHuTC6pNQ",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Buscapina",
+  "id": "UCbe2qaNlzyRcZKubQNLMVaQ",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Sergio Massa",
+  "id": "UCkB6om7y9_NYqpnqAG9Ez7Q",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "Frávega",
+  "id": "UCb-wEpugh03kZtkPTlh3ILw",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Net TV",
+  "id": "UC8aY1r3sNj1nujEisGkxtyA",
+  "cat": "Televisión"
+ },
+ {
+  "nombre": "CAMPA STREAMING",
+  "id": "UCFUu_qUxmUN49ZRAD-Bf03Q",
+  "cat": "Streamers"
+ },
+ {
+  "nombre": "Municipalidad de Córdoba",
+  "id": "UCiNCFq3xTTai4vsBz1QGf1A",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Elisa Carrio",
+  "id": "UCy8NCvmTuc-ZvNgPIFnDk5w",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "La Virginia Oficial",
+  "id": "UCKFqHPMUB9e7Nr3qY_BZDsg",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Gobierno de Salta",
+  "id": "UCjdyNlQZo44LzlRwMmGzpig",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Edenor",
+  "id": "UCtwbuvSh6cooQ5N32Ud1sPg",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "TRESemmé Argentina",
+  "id": "UCNs8rYD0sSLLpffgU6d_D-g",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Sancor Seguros",
+  "id": "UCQA-Bpwjyg7Sc71GW7BDT6g",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Municipalidad de San Rafael",
+  "id": "UCSFS7Cv22K3HhyGyNlKTQog",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Luis Alfredo Juez",
+  "id": "UCyzmEhJi9C9-zBBxjLIuR2g",
+  "cat": "Noticias y Política"
+ },
+ {
+  "nombre": "ASSIST CARD",
+  "id": "UCyE1efoE0ieN34xcRydOHzg",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Municipalidad de Corrientes Oficial",
+  "id": "UCQIaXdSQ5qI3AUMItIErjjA",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Sensodyne Argentina",
+  "id": "UCHuAOeUnn8wy0joVWfTTouw",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "SanCor Salud",
+  "id": "UCOxWLXt6HF3JfPV7yKcYtVQ",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Municipio Lomas de Zamora",
+  "id": "UCwl1pQay8gnphGmccbhekXw",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Municipalidad de Rosario",
+  "id": "UCasOr203bwCG0oKRojosxvQ",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Andreani",
+  "id": "UCXvpAdbwmgPJh2JZvKUa-7g",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Alikal Argentina",
+  "id": "UCM9R3FV6GuGtGEUA4p9LO-w",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Whirlpool Argentina",
+  "id": "UCgT3bYsr8iZxvnmzNlkruFQ",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Dexter",
+  "id": "UCzJbF_ZmmSbnc3tHqsCumWg",
+  "cat": "Marcas y Empresas"
+ },
+ {
+  "nombre": "Municipalidad de Santa Fe",
+  "id": "UCmugmobh9DcjPhZdKc1sgzg",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Córdoba Turismo",
+  "id": "UCtZRc3h0m29bXR0CACn-VfQ",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Turismo Mendoza",
+  "id": "UCKW7i8RIKEsgLgfhs3jDElA",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Municipalidad de La Plata",
+  "id": "UCTUfkz8mYYYxyFJLrTSXGAQ",
+  "cat": "Gobierno e Institucional"
+ },
+ {
+  "nombre": "Gastón Edul",
+  "id": "UCZGr6IbuqQayELgiLivhnKA",
+  "cat": "Deportes"
+ },
+ {
+  "nombre": "Vocería Presidencial",
+  "id": "UCCSbOixo2xpZc_oToqeq2jQ",
+  "cat": "Gobierno e Institucional"
+ },
+ {
   "nombre": "Todo Noticias",
   "id": "UCj6PcyLvpnIRT_2W_mwa9Aw",
   "cat": "Canales de noticias",
