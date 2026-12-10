@@ -2423,7 +2423,7 @@ V.invitaciones = async () => {
   const todas = {}; for (const x of loc) todas[x.id] = { ...x };
   for (const [id, a] of Object.entries(acc.altas || {})) if (!todas[id] && (await firmaOk("alta|" + id + "|" + a.n, a.s))) todas[id] = { id, n: await descifrar(a.n), t: a.t };
   const lista = Object.values(todas).sort((a, b) => (b.t || 0) - (a.t || 0));
-  const estado = (x) => acc.bajas?.[x.id] ? ["Dada de baja", "baja"] : x.bajando ? ["Dando de baja… (tarda unos minutos)", "baja"] : acc.disp?.[x.id] ? ["Activa en un teléfono", "ok"] : ["Todavía no la abrió", "esp"];
+  const estado = (x) => acc.bajas?.[x.id] ? ["Dada de baja", "baja"] : x.bajando ? ["Dando de baja… (tarda unos minutos)", "baja"] : acc.disp?.[x.id] ? [acc.disp[x.id].reenv ? "Activa en un teléfono · intentaron usarla en otro" : "Activa en un teléfono", "ok"] : ["Todavía no la abrió", "esp"];
   $("#vista").innerHTML = `${cabSimple("Solo para vos", "Invitaciones", "Cada invitación sirve para un solo teléfono. Si alguien la reenvía, en otro teléfono no abre.")}
   <div class="card mt"><b>Nueva invitación</b><div class="inv-form"><input id="inv-n" class="inp" placeholder="Nombre de la persona (solo lo ves vos)" maxlength="40"><button class="btn" id="inv-c">Crear</button></div><div id="inv-res"></div></div>
   <div class="card mt"><b>Invitaciones creadas (${lista.length})</b>${lista.length ? lista.map((x) => { const [e, c] = estado(x); return `<div class="inv-f"><div><b>${esc(x.n)}</b><span class="inv-e ${c}">${e}</span></div>${c === "baja" ? "" : `<button class="btn gris inv-b" data-id="${esc(x.id)}">Dar de baja</button>`}</div>`; }).join("") : '<div class="sub" style="margin-top:8px">Todavía no creaste ninguna.</div>'}</div>`;

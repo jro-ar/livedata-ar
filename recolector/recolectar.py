@@ -1282,6 +1282,7 @@ def procesar_invitaciones():
     if not msgs: return
     ok = lambda v, n=120: isinstance(v, str) and 0 < len(v) <= n and re.fullmatch(r"[A-Za-z0-9_\-.]+", v)
     orden = {"alta": 0, "baja": 1, "act": 2}
+    avisos = []
     for t, x in sorted(msgs, key=lambda z: (orden.get(z[1].get("t"), 9), z[0])):
         acc["ult"] = max(acc.get("ult", 0), t)
         i, tipo = x.get("id"), x.get("t")
@@ -1292,9 +1293,15 @@ def procesar_invitaciones():
             acc["bajas"][i] = {"ts": x["ts"], "s": x["s"]}
         elif tipo == "act" and ok(x.get("fp"), 40) and ok(x.get("d"), 20) and len(acc["disp"]) < 2000:
             dp = acc["disp"].get(i)
-            if not dp: acc["disp"][i] = {"fp": x["fp"], "d": [x["d"]], "t": t}
+            if not dp:
+                acc["disp"][i] = {"fp": x["fp"], "d": [x["d"]], "t": t}
+                if i in acc["altas"]: avisos.append(("Alguien abrió su invitación", "Una de tus invitaciones de RatingStream ya está activa en un teléfono. Tocá para ver quién."))
             elif dp["fp"] == x["fp"] and x["d"] not in dp["d"] and len(dp["d"]) < 3: dp["d"].append(x["d"])
+            elif dp["fp"] != x["fp"] and not dp.get("reenv"):
+                dp["reenv"] = t
+                avisos.append(("Una invitación se intentó usar en otro teléfono", "Alguien reenvió una invitación de RatingStream y no pudo entrar. Tocá para ver de quién era."))
     escribir("accesos.json", acc)
+    for tit, cuerpo in avisos[:5]: publicar_alerta(tit, cuerpo, SITIO + "#/invitaciones", "invitacion")
 def procesar_pedidos(canales):
     ped = leer("pedidos.json", [])
     ult = max([p.get("_t", 0) for p in ped] or [0])
