@@ -631,14 +631,21 @@ V.pizarra = async () => {
 async function pizarraMovil(a, can, p) {
   const mejor = {}; a.lives.filter(enPais(p)).forEach((l) => { if (!mejor[l.cid] || l.viewers > mejor[l.cid].viewers) mejor[l.cid] = l; });
   const tot = {}; a.lives.filter(enPais(p)).forEach((l) => (tot[l.cid] = (tot[l.cid] || 0) + l.viewers));
-  const orden = Object.keys(mejor).sort((x, y) => tot[y] - tot[x]).slice(0, 40);
-  if (!orden.length) { $("#vista").innerHTML = '<div class="tarjeta vacio">Nadie en vivo ahora</div>'; return; }
+  const todos = Object.keys(mejor).filter((c) => can[c]).sort((x, y) => tot[y] - tot[x]);
+  if (!todos.length) { $("#vista").innerHTML = '<div class="tarjeta vacio">Nadie en vivo ahora</div>'; return; }
+  /* filtro por categoría (Streaming, Televisión, Canales de noticias, Radios…) */
+  const catDe = (c) => CATS_UNIDAS[can[c]?.cat] || can[c]?.cat || "Otros / Especializados";
+  const nCat = {}; todos.forEach((c) => (nCat[catDe(c)] = (nCat[catDe(c)] || 0) + 1));
+  let fcat = sessionStorage.getItem("vz_mv_cat") || ""; if (!nCat[fcat]) fcat = "";
+  const filtrar = () => todos.filter((c) => !fcat || catDe(c) === fcat).slice(0, 40);
+  let orden = filtrar();
+  const pills = () => `<div class="mv-cats">${[["", "Todas", todos.length], ...Object.keys(nCat).sort(ordenCat).map((k) => [k, k, nCat[k]])].map(([k, t, c]) => `<button data-c="${esc(k)}" class="${k === fcat ? "on" : ""}">${esc(t)} <em>${c}</em></button>`).join("")}</div>`;
   /* cuántas pantallas a la vez: 1, 2 o 4 (elige Jorge) */
   let n = +(ls.g("vz_mv_n") || 1); if (![1, 2, 4].includes(n)) n = 1;
   let sel = []; try { sel = JSON.parse(ls.g("vz_mv_sel") || "[]"); } catch {}
   const viejo = ls.g("vz_mv"); if (!sel.length && viejo) sel = [viejo];
   sel = sel.filter((c) => mejor[c]);
-  for (const c of orden) { if (sel.length >= n) break; if (!sel.includes(c)) sel.push(c); }
+  for (const c of todos) { if (sel.length >= n) break; if (!sel.includes(c)) sel.push(c); }
   sel = sel.slice(0, n);
   let foco = 0;   // la pantalla que se reemplaza al tocar un vivo de la lista
   const guardar = () => { ls.s("vz_mv_sel", JSON.stringify(sel)); ls.s("vz_mv", sel[0]); };
@@ -653,7 +660,7 @@ async function pizarraMovil(a, can, p) {
   $("#vista").innerHTML = `<div class="hoy-cab mv-encab"><div><div class="fecha">Mirá uno o varios vivos a la vez</div><h1>Multipantalla</h1></div><div class="der" style="margin-left:auto">${await selectorPais(true, false)}</div></div>
     <div class="mv-modo"><span>Pantallas a la vez:</span>${[1, 2, 4].map((k) => `<button data-n="${k}" class="${k === n ? "on" : ""}">${k}</button>`).join("")}</div>
     <div class="mv-wrap ${n > 1 ? "mv-varias" : ""}"><div class="mv-fijo" id="mv-pant">${pantallas()}</div>
-    <div class="mv-lado"><div class="mv-tit" id="mv-ayuda">${ayuda()} · ordenados por audiencia</div>
+    <div class="mv-lado"><div id="mv-pills">${pills()}</div><div class="mv-tit" id="mv-ayuda">${ayuda()} · ordenados por audiencia</div>
     <div class="mv-grid" id="mv-grid">${orden.map(cuadro).join("")}</div></div></div>`;
   guardar();
   alCambiarPais(ruta);
@@ -674,7 +681,12 @@ async function pizarraMovil(a, can, p) {
     $("#mv-grid").innerHTML = orden.map(cuadro).join(""); enlazar();
     if (innerWidth < 900) scrollTo({ top: 0, behavior: "smooth" });
   }));
-  enlazar(); enlazarPan();
+  const enlazarCats = () => $$(".mv-cats button").forEach((b) => (b.onclick = () => {
+    fcat = b.dataset.c; sessionStorage.setItem("vz_mv_cat", fcat); orden = filtrar();
+    $("#mv-pills").innerHTML = pills(); enlazarCats();
+    $("#mv-grid").innerHTML = orden.map(cuadro).join(""); enlazar();
+  }));
+  enlazar(); enlazarPan(); enlazarCats();
   clearInterval(pzTimer);
   pzTimer = setInterval(async () => {
     if (!location.hash.startsWith("#/pizarra")) return clearInterval(pzTimer);
