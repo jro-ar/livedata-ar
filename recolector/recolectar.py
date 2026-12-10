@@ -1264,6 +1264,37 @@ def contar_uso():
     uso["dias"] = {k: uso["dias"][k] for k in corte}
     uso["_u"] = {k: v for k, v in vistos.items() if k in uso["dias"] and k >= corte[-3:][0]} if corte else {}
     escribir("uso.json", uso)
+TOPICO_INV = "ratingstream-inv-7d2a91c4e6"   # invitaciones: altas y bajas (firmadas por Jorge) y teléfonos que las usan
+def procesar_invitaciones():
+    """Anota en accesos.json lo que llega por ntfy: invitaciones creadas, dadas de baja y en qué teléfono se usa cada una.
+    La app verifica las firmas; acá solo se ordena. Cada invitación queda atada al primer teléfono que la abre."""
+    acc = leer("accesos.json", {"ult": 0, "altas": {}, "bajas": {}, "disp": {}})
+    for k in ("altas", "bajas", "disp"): acc.setdefault(k, {})
+    try: txt = http(f"{NTFY}/{TOPICO_INV}/json?poll=1&since={acc['ult'] + 1 if acc.get('ult') else 'all'}", intentos=2, timeout=15)
+    except Exception: return
+    msgs = []
+    for linea in txt.splitlines():
+        try:
+            m = json.loads(linea)
+            if m.get("event") != "message" or (m.get("time") or 0) <= acc.get("ult", 0): continue
+            msgs.append((m["time"], json.loads(m["message"])))
+        except Exception: pass
+    if not msgs: return
+    ok = lambda v, n=120: isinstance(v, str) and 0 < len(v) <= n and re.fullmatch(r"[A-Za-z0-9_\-.]+", v)
+    orden = {"alta": 0, "baja": 1, "act": 2}
+    for t, x in sorted(msgs, key=lambda z: (orden.get(z[1].get("t"), 9), z[0])):
+        acc["ult"] = max(acc.get("ult", 0), t)
+        i, tipo = x.get("id"), x.get("t")
+        if not ok(i, 24): continue
+        if tipo == "alta" and ok(x.get("n"), 300) and ok(x.get("s"), 100) and len(acc["altas"]) < 2000:
+            acc["altas"][i] = {"n": x["n"], "s": x["s"], "t": x.get("ts") if isinstance(x.get("ts"), int) else t * 1000}
+        elif tipo == "baja" and isinstance(x.get("ts"), int) and ok(x.get("s"), 100):
+            acc["bajas"][i] = {"ts": x["ts"], "s": x["s"]}
+        elif tipo == "act" and ok(x.get("fp"), 40) and ok(x.get("d"), 20) and len(acc["disp"]) < 2000:
+            dp = acc["disp"].get(i)
+            if not dp: acc["disp"][i] = {"fp": x["fp"], "d": [x["d"]], "t": t}
+            elif dp["fp"] == x["fp"] and x["d"] not in dp["d"] and len(dp["d"]) < 3: dp["d"].append(x["d"])
+    escribir("accesos.json", acc)
 def procesar_pedidos(canales):
     ped = leer("pedidos.json", [])
     ult = max([p.get("_t", 0) for p in ped] or [0])
@@ -1997,6 +2028,8 @@ def main():
         inicio = time.time()
         try:
             canales = asegurar_canales()
+            try: procesar_invitaciones()
+            except Exception: traceback.print_exc()
             if n % (MUESTRA_MIN // TICK_MIN) == 0:
                 vuelta_completa(canales)
             else:

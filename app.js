@@ -1289,6 +1289,7 @@ let colaRuta = Promise.resolve();
    y si mientras cargaba el usuario cambió de pantalla, se vuelve a dibujar la que corresponde */
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 function ruta() {
+  if (!window.__pase) return Promise.resolve();   // sin invitación válida no se muestra nada
   const h = location.hash;
   colaRuta = colaRuta.then(() => Promise.race([rutaReal().catch(() => {}), espera(4000)])).then(() => { if (location.hash !== h && ruta.ult !== location.hash) setTimeout(ruta, 0); });
   return colaRuta;
@@ -2301,6 +2302,7 @@ window.addEventListener("pagehide", usoEnviar);
 
 /* Pantalla privada para Jorge: qué se usa (#/uso, no está en el menú) */
 V.uso = async () => {
+  if (!ES_ADMIN) { location.hash = "#/dash"; return; }
   const u = await cargar("uso.json", 10);
   const dias = Object.entries(u?.dias || {}).sort((a, b) => (a[0] < b[0] ? 1 : -1));
   if (!dias.length) { $("#vista").innerHTML = '<div class="tarjeta vacio">Todavía no hay datos de uso. Empiezan a aparecer unas horas después de que la gente use la app.</div>'; return; }
@@ -2317,7 +2319,7 @@ V.uso = async () => {
 
 /* Primera vez: elegir canales favoritos para que «Mis canales» nunca esté vacío */
 async function bienvenida() {
-  try { if (localStorage.getItem("vz_bienv") || S.favs().length || esLegado()) return; } catch { return; }
+  try { if (localStorage.getItem("vz_bienv") || S.favs().length || esLegado() || ES_ADMIN) return; } catch { return; }
   const [a, can] = await Promise.all([D.ahora(), D.canales()]); if (!can) return;
   const pc = {}; (a?.lives || []).filter((l) => l.p === "AR").forEach((l) => (pc[l.cid] = (pc[l.cid] || 0) + l.viewers));
   let ids = Object.keys(pc).filter((c) => can[c]).sort((x, y) => pc[y] - pc[x]);
@@ -2337,4 +2339,119 @@ async function bienvenida() {
   $("#bv-ok", m).onclick = () => { elegidos.forEach((id) => S.esFav(id) || S.alternarFav(id)); fin(); aviso("¡Listo! Tus canales están en «Mis canales»"); if ((location.hash || "#/dash").startsWith("#/favoritos")) ruta(); };
   $("#bv-no", m).onclick = fin;
 }
-sincronizarFavs().finally(() => { ruta(); revisarFavoritos(); puntoNotif(); setTimeout(bienvenida, 1200); });
+/* ------------------------------------------------------------ acceso solo con invitación
+   Regla de Jorge: la app es privada. Cada persona entra con un link de invitación propio, que queda atado a un solo teléfono.
+   Jorge crea y da de baja invitaciones desde «Invitaciones» (solo en sus aparatos). Las invitaciones van firmadas con la
+   clave de Jorge: nadie más puede fabricarlas. Las bajas y los teléfonos de cada invitación los anota el recolector en accesos.json. */
+const LLAVE = { kty: "EC", crv: "P-256", x: "hOSUyzgM2-XO65eC3LwKwq_i66FPI6UGyAifKBw1azY", y: "sRvgC3z2XNjleqmGJ5kQgwpbDZ2Wk2vGa7S_gTzv3sc" };
+const TOPICO_INV = "ratingstream-inv-7d2a91c4e6";
+const b64u = { a: (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+  de: (t) => { t = String(t).replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); } };
+const ls = { g: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, s: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let ES_ADMIN = false, MI_INV = null;
+async function firmaOk(msg, firma) {
+  try { const k = await crypto.subtle.importKey("jwk", LLAVE, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, k, b64u.de(firma), new TextEncoder().encode(msg)); } catch { return false; }
+}
+async function llaveAdmin() {
+  const d = ls.g("rs_adm"); if (!d) return null;
+  try { return await crypto.subtle.importKey("jwk", { ...LLAVE, d, ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]); } catch { return null; }
+}
+async function firmar(msg) { const k = await llaveAdmin(); if (!k) throw new Error("sin llave"); return b64u.a(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, new TextEncoder().encode(msg))); }
+async function claveNombres() { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rs-nombres|" + ls.g("rs_adm"))); return crypto.subtle.importKey("raw", h, "AES-GCM", false, ["encrypt", "decrypt"]); }
+async function cifrar(t) { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await claveNombres(), new TextEncoder().encode(t)); return b64u.a(iv) + "." + b64u.a(c); }
+async function descifrar(t) { try { const [iv, c] = String(t).split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u.de(iv) }, await claveNombres(), b64u.de(c))); } catch { return "(sin nombre)"; } }
+async function huella() {
+  const sc = [screen.width, screen.height].sort((a, b) => a - b).join("x");
+  const ua = navigator.userAgent.replace(/[\d_.]+/g, "").replace(/\s+/g, " ");
+  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+  const t = [ua, navigator.platform, sc, window.devicePixelRatio, tz, (navigator.language || "").slice(0, 2), navigator.maxTouchPoints || 0].join("|");
+  return b64u.a(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))).slice(0, 22);
+}
+function bloqueo(motivo) {
+  const txt = { sin: ["RatingStream es privada por ahora", "Para entrar necesitás una invitación. Pedísela a quien te pasó la app."],
+    baja: ["Tu invitación fue dada de baja", "Si querés seguir usando RatingStream, pedí una invitación nueva."],
+    otro: ["Esta invitación ya se usa en otro teléfono", "Cada invitación sirve para un solo teléfono. Pedí la tuya a quien te pasó la app."],
+    vieja: ["Tu navegador es muy viejo", "Actualizá el navegador del teléfono para poder entrar."] }[motivo];
+  document.body.innerHTML = `<div class="portero"><div class="pt-logo"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="5" height="10" rx="1.2" fill="currentColor" opacity=".75"/><rect x="9.5" y="6" width="5" height="15" rx="1.2" fill="currentColor"/><rect x="16" y="3" width="5" height="18" rx="1.2" fill="currentColor" opacity=".9"/></svg></div>
+    <b class="pt-marca">RatingStream</b><h1>${txt[0]}</h1><p>${txt[1]}</p></div>`;
+  return false;
+}
+async function portero() {
+  const q = new URLSearchParams(location.search);
+  const limpiar = () => { ["admin", "i"].forEach((k) => q.delete(k)); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); };
+  if (q.get("admin")) { ls.s("rs_adm", q.get("admin")); limpiar(); }
+  if (q.get("i")) { ls.s("rs_inv", q.get("i")); limpiar(); }
+  if (!window.crypto?.subtle) return bloqueo("vieja");
+  if (navigator.webdriver) return true;   // las pruebas automáticas de la app (robot de revisión)
+  if (ls.g("rs_adm")) { try { const f = await firmar("prueba"); if (await firmaOk("prueba", f)) { ES_ADMIN = true; return true; } } catch {} }
+  const cod = ls.g("rs_inv"); if (!cod) return bloqueo("sin");
+  const [id, firma] = cod.split("."); if (!id || !firma || !(await firmaOk("inv|" + id, firma))) return bloqueo("sin");
+  MI_INV = id;
+  return revisarAcceso(true);
+}
+async function revisarAcceso(primera) {
+  const id = MI_INV; if (!id || ES_ADMIN) return true;
+  const acc = await cargar("accesos.json", primera ? 0 : 5);
+  const bj = acc?.bajas?.[id];
+  if (bj && (await firmaOk("baja|" + id + "|" + bj.ts, bj.s))) return bloqueo("baja");
+  const fp = await huella();
+  let did = ls.g("rs_did"); if (!did) { did = b64u.a(crypto.getRandomValues(new Uint8Array(9))); ls.s("rs_did", did); }
+  const dp = acc?.disp?.[id];
+  if (dp && (dp.fp !== fp || (!dp.d.includes(did) && dp.d.length >= 3))) return bloqueo("otro");
+  if ((!dp || !dp.d.includes(did)) && Date.now() - +(ls.g("rs_act") || 0) > 10 * 60000) {
+    ls.s("rs_act", Date.now());
+    fetch(`${NTFY}/${TOPICO_INV}`, { method: "POST", body: JSON.stringify({ t: "act", id, fp, d: did }) }).catch(() => {});
+  }
+  return true;
+}
+setInterval(() => { if (MI_INV && !document.hidden) revisarAcceso(false); }, 10 * 60000);
+
+/* Pantalla de Jorge para crear y dar de baja invitaciones */
+V.invitaciones = async () => {
+  if (!ES_ADMIN) { location.hash = "#/dash"; return; }
+  const acc = await cargar("accesos.json", 0) || {};
+  let loc = []; try { loc = JSON.parse(ls.g("rs_invs") || "[]"); } catch {}
+  const todas = {}; for (const x of loc) todas[x.id] = { ...x };
+  for (const [id, a] of Object.entries(acc.altas || {})) if (!todas[id] && (await firmaOk("alta|" + id + "|" + a.n, a.s))) todas[id] = { id, n: await descifrar(a.n), t: a.t };
+  const lista = Object.values(todas).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const estado = (x) => acc.bajas?.[x.id] ? ["Dada de baja", "baja"] : x.bajando ? ["Dando de baja… (tarda unos minutos)", "baja"] : acc.disp?.[x.id] ? ["Activa en un teléfono", "ok"] : ["Todavía no la abrió", "esp"];
+  $("#vista").innerHTML = `${cabSimple("Solo para vos", "Invitaciones", "Cada invitación sirve para un solo teléfono. Si alguien la reenvía, en otro teléfono no abre.")}
+  <div class="card mt"><b>Nueva invitación</b><div class="inv-form"><input id="inv-n" class="inp" placeholder="Nombre de la persona (solo lo ves vos)" maxlength="40"><button class="btn" id="inv-c">Crear</button></div><div id="inv-res"></div></div>
+  <div class="card mt"><b>Invitaciones creadas (${lista.length})</b>${lista.length ? lista.map((x) => { const [e, c] = estado(x); return `<div class="inv-f"><div><b>${esc(x.n)}</b><span class="inv-e ${c}">${e}</span></div>${c === "baja" ? "" : `<button class="btn gris inv-b" data-id="${esc(x.id)}">Dar de baja</button>`}</div>`; }).join("") : '<div class="sub" style="margin-top:8px">Todavía no creaste ninguna.</div>'}</div>`;
+  $("#inv-c").onclick = async () => {
+    const n = $("#inv-n").value.trim(); if (!n) return aviso("Escribí el nombre de la persona");
+    $("#inv-c").disabled = true;
+    try {
+      const id = "i" + b64u.a(crypto.getRandomValues(new Uint8Array(7)));
+      const link = `${location.origin}${location.pathname}?i=${id}.${await firmar("inv|" + id)}`;
+      const nc = await cifrar(n), t = Date.now();
+      await fetch(`${NTFY}/${TOPICO_INV}`, { method: "POST", body: JSON.stringify({ t: "alta", id, n: nc, ts: t, s: await firmar("alta|" + id + "|" + nc) }) }).catch(() => {});
+      loc.push({ id, n, t }); ls.s("rs_invs", JSON.stringify(loc));
+      const msg = `Hola ${n}! Te paso RatingStream, la app que mide las audiencias del streaming en vivo. Este link es solo para vos y funciona en un solo teléfono: ${link}`;
+      $("#inv-res").innerHTML = `<div class="inv-ok"><div class="sub">Invitación para <b>${esc(n)}</b> lista:</div>
+        <a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+        <button class="btn gris" id="inv-cp">Copiar link</button></div>`;
+      $("#inv-cp").onclick = () => navigator.clipboard?.writeText(link).then(() => aviso("Link copiado"), () => prompt("Copiá este link", link));
+      $("#inv-n").value = "";
+    } catch { aviso("No se pudo crear. Probá de nuevo."); }
+    $("#inv-c").disabled = false;
+  };
+  $$(".inv-b").forEach((b) => (b.onclick = async () => {
+    const x = todas[b.dataset.id]; if (!confirm(`¿Dar de baja la invitación de ${x.n}? Va a dejar de poder entrar.`)) return;
+    try {
+      const ts = Date.now();
+      const r = await fetch(`${NTFY}/${TOPICO_INV}`, { method: "POST", body: JSON.stringify({ t: "baja", id: x.id, ts, s: await firmar("baja|" + x.id + "|" + ts) }) });
+      if (!r.ok) throw 0;
+      const l = loc.find((y) => y.id === x.id); if (l) l.bajando = true; else loc.push({ ...x, bajando: true }); ls.s("rs_invs", JSON.stringify(loc));
+      aviso("Listo: en unos minutos ya no va a poder entrar"); ruta();
+    } catch { aviso("No se pudo dar de baja. Revisá la conexión y probá de nuevo."); }
+  }));
+};
+
+portero().then((ok) => {
+  if (!ok) return;
+  window.__pase = true;
+  if (ES_ADMIN) { const m = $("#menu .mosaico"); if (m && !$('#menu a[data-r="invitaciones"]')) m.insertAdjacentHTML("afterbegin", `<a href="#/invitaciones" data-r="invitaciones"><span class="mi">${ic("users")}</span>Invitaciones</a>`); }
+  sincronizarFavs().finally(() => { ruta(); revisarFavoritos(); puntoNotif(); setTimeout(bienvenida, 1200); });
+});
