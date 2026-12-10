@@ -2227,7 +2227,7 @@ $("#buscar").addEventListener("input", async (e) => {
   box.innerHTML = html || '<div class="vacio">Sin resultados</div>';
   box.classList.remove("oculto");
 });
-document.addEventListener("click", (e) => { if (!e.target.closest(".buscador")) $("#resultados").classList.add("oculto"); else if (e.target.closest("#resultados a")) { $("#resultados").classList.add("oculto"); $("#buscar").value = ""; } });
+document.addEventListener("click", (e) => { if (!$("#resultados")) return; if (!e.target.closest(".buscador")) $("#resultados").classList.add("oculto"); else if (e.target.closest("#resultados a")) { $("#resultados").classList.add("oculto"); $("#buscar").value = ""; } });
 
 /* notificaciones: avisa cuando un favorito sale en vivo (con el panel abierto) */
 let vivosAntes = null;
@@ -2374,7 +2374,15 @@ function bloqueo(motivo) {
     otro: ["Esta invitación ya se usa en otro teléfono", "Cada invitación sirve para un solo teléfono. Pedí la tuya a quien te pasó la app."],
     vieja: ["Tu navegador es muy viejo", "Actualizá el navegador del teléfono para poder entrar."] }[motivo];
   document.body.innerHTML = `<div class="portero"><div class="pt-logo"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="5" height="10" rx="1.2" fill="currentColor" opacity=".75"/><rect x="9.5" y="6" width="5" height="15" rx="1.2" fill="currentColor"/><rect x="16" y="3" width="5" height="18" rx="1.2" fill="currentColor" opacity=".9"/></svg></div>
-    <b class="pt-marca">RatingStream</b><h1>${txt[0]}</h1><p>${txt[1]}</p></div>`;
+    <b class="pt-marca">RatingStream</b><h1>${txt[0]}</h1><p>${txt[1]}</p>
+    ${motivo === "vieja" ? "" : `<div class="pt-pegar"><span>¿Ya tenés tu link de invitación? Pegalo acá:</span><input id="pt-l" class="inp" placeholder="Pegá el link" autocomplete="off"><button class="btn" id="pt-ok">Entrar</button></div>`}</div>`;
+  const ok = document.getElementById("pt-ok");
+  if (ok) ok.onclick = () => {
+    const t = document.getElementById("pt-l").value.trim(), m = t.match(/[?&](i|admin)=([A-Za-z0-9_\-.]+)/) || t.match(/^()(i[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+)$/);
+    if (!m) { document.getElementById("pt-l").value = ""; document.getElementById("pt-l").placeholder = "Ese link no es una invitación"; return; }
+    if (m[1] === "admin") ls.s("rs_adm", m[2]); else ls.s("rs_inv", m[2]);
+    location.replace(location.pathname + "#/dash"); location.reload();
+  };
   return false;
 }
 async function portero() {
@@ -2428,7 +2436,7 @@ V.invitaciones = async () => {
       const nc = await cifrar(n), t = Date.now();
       await fetch(`${NTFY}/${TOPICO_INV}`, { method: "POST", body: JSON.stringify({ t: "alta", id, n: nc, ts: t, s: await firmar("alta|" + id + "|" + nc) }) }).catch(() => {});
       loc.push({ id, n, t }); ls.s("rs_invs", JSON.stringify(loc));
-      const msg = `Hola ${n}! Te paso RatingStream, la app que mide las audiencias del streaming en vivo. Este link es solo para vos y funciona en un solo teléfono: ${link}`;
+      const msg = `Hola ${n}! Te paso RatingStream, la app que mide las audiencias del streaming en vivo. Este link es solo para vos y funciona en un solo teléfono: ${link}\n\nSi la instalás en el teléfono y te pide invitación, pegá este mismo link.`;
       $("#inv-res").innerHTML = `<div class="inv-ok"><div class="sub">Invitación para <b>${esc(n)}</b> lista:</div>
         <a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Mandar por WhatsApp</a>
         <button class="btn gris" id="inv-cp">Copiar link</button></div>`;

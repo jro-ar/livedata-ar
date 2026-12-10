@@ -1232,3 +1232,4 @@ html[data-tema="claro"] .pestanas button.activo{background:var(--primary)!import
 .inv-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--borde,rgba(128,128,128,.2))}
 .inv-f:first-of-type{margin-top:8px}.inv-f>div{display:flex;flex-direction:column;gap:2px}
 .inv-e{font-size:12.5px;opacity:.85}.inv-e.ok{color:#22c55e}.inv-e.baja{color:#ef4444}.inv-e.esp{color:#f59e0b}
+.pt-pegar{display:flex;flex-direction:column;gap:8px;margin-top:22px;width:100%;max-width:340px}.pt-pegar span{font-size:14px;opacity:.75}.pt-pegar .inp{font-size:16px}.pt-pegar .btn{justify-content:center}
