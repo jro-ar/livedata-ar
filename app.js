@@ -633,23 +633,48 @@ async function pizarraMovil(a, can, p) {
   const tot = {}; a.lives.filter(enPais(p)).forEach((l) => (tot[l.cid] = (tot[l.cid] || 0) + l.viewers));
   const orden = Object.keys(mejor).sort((x, y) => tot[y] - tot[x]).slice(0, 40);
   if (!orden.length) { $("#vista").innerHTML = '<div class="tarjeta vacio">Nadie en vivo ahora</div>'; return; }
-  let act = localStorage.getItem("vz_mv"); if (!mejor[act]) act = orden[0];
-  const cuadro = (cid, i) => `<button class="mv-cuadro ${cid === act ? "activo" : ""}" data-cid="${cid}">
-      <span class="mv-th"><img src="https://i.ytimg.com/vi/${mejor[cid].vid}/mqdefault_live.jpg" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${mejor[cid].vid}/mqdefault.jpg'"><span class="mv-rk">${i + 1}</span>${cid === act ? '<span class="mv-ya">Mirando</span>' : ""}</span>
-      <span class="mv-pie">${av(can[cid], "av18")}<b>${nom(can[cid])}</b></span><span class="mv-num"><span class="dot vivo" style="width:6px;height:6px"></span> <b data-v="${cid}">${K(tot[cid])}</b></span></button>`;
+  /* cuántas pantallas a la vez: 1, 2 o 4 (elige Jorge) */
+  let n = +(ls.g("vz_mv_n") || 1); if (![1, 2, 4].includes(n)) n = 1;
+  let sel = []; try { sel = JSON.parse(ls.g("vz_mv_sel") || "[]"); } catch {}
+  const viejo = ls.g("vz_mv"); if (!sel.length && viejo) sel = [viejo];
+  sel = sel.filter((c) => mejor[c]);
+  for (const c of orden) { if (sel.length >= n) break; if (!sel.includes(c)) sel.push(c); }
+  sel = sel.slice(0, n);
+  let foco = 0;   // la pantalla que se reemplaza al tocar un vivo de la lista
+  const guardar = () => { ls.s("vz_mv_sel", JSON.stringify(sel)); ls.s("vz_mv", sel[0]); };
+  const video = (cid) => `<iframe src="https://www.youtube-nocookie.com/embed/${mejor[cid].vid}?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  const cuadro = (cid, i) => { const k = sel.indexOf(cid); return `<button class="mv-cuadro ${k >= 0 ? "activo" : ""}" data-cid="${cid}">
+      <span class="mv-th"><img src="https://i.ytimg.com/vi/${mejor[cid].vid}/mqdefault_live.jpg" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${mejor[cid].vid}/mqdefault.jpg'"><span class="mv-rk">${i + 1}</span>${k >= 0 ? `<span class="mv-ya">${n > 1 ? "Pantalla " + (k + 1) : "Mirando"}</span>` : ""}</span>
+      <span class="mv-pie">${av(can[cid], "av18")}<b>${nom(can[cid])}</b></span><span class="mv-num"><span class="dot vivo" style="width:6px;height:6px"></span> <b data-v="${cid}">${K(tot[cid])}</b></span></button>`; };
   const cab = (cid) => `<div class="mv-info">${av(can[cid], "av24")}<div><b>${nom(can[cid])}</b><small>${esc(mejor[cid].titulo || "")}</small></div><span class="mv-big"><span class="live">LIVE</span> <b data-v="${cid}">${miles(tot[cid])}</b></span></div>`;
-  $("#vista").innerHTML = `<div class="hoy-cab mv-encab"><div><div class="fecha">Mirá un vivo y cambiá de canal con un toque</div><h1>Multipantalla</h1></div><div class="der" style="margin-left:auto">${await selectorPais(true, false)}</div></div><div class="mv-wrap"><div class="mv-fijo"><div class="pz-video" id="mv-video"><iframe src="https://www.youtube-nocookie.com/embed/${mejor[act].vid}?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div id="mv-cab">${cab(act)}</div></div>
-    <div class="mv-lado"><div class="mv-tit">Tocá un vivo para verlo ${innerWidth < 900 ? "arriba" : "en grande"} · ordenados por audiencia</div>
+  const panel = (cid, k) => `<div class="mv-pan ${n > 1 && k === foco ? "foco" : ""}" data-k="${k}"><div class="pz-video">${video(cid)}</div>${n > 1 ? `<div class="mv-pan-pie"><span class="mv-pan-n">${k + 1}</span>${av(can[cid], "av18")}<b>${nom(can[cid])}</b><span class="mv-pan-v"><span class="dot vivo" style="width:6px;height:6px"></span> <b data-v="${cid}">${K(tot[cid])}</b></span></div>` : ""}</div>`;
+  const pantallas = () => n === 1 ? `<div id="mv-video">${panel(sel[0], 0)}</div><div id="mv-cab">${cab(sel[0])}</div>` : `<div class="mv-multi mv-n${n}">${sel.map(panel).join("")}</div>`;
+  const ayuda = () => n === 1 ? `Tocá un vivo para verlo ${innerWidth < 900 ? "arriba" : "en grande"}` : `Tocá una pantalla para elegirla (la ${foco + 1} está marcada) y después tocá el vivo que querés poner ahí`;
+  $("#vista").innerHTML = `<div class="hoy-cab mv-encab"><div><div class="fecha">Mirá uno o varios vivos a la vez</div><h1>Multipantalla</h1></div><div class="der" style="margin-left:auto">${await selectorPais(true, false)}</div></div>
+    <div class="mv-modo"><span>Pantallas a la vez:</span>${[1, 2, 4].map((k) => `<button data-n="${k}" class="${k === n ? "on" : ""}">${k}</button>`).join("")}</div>
+    <div class="mv-wrap ${n > 1 ? "mv-varias" : ""}"><div class="mv-fijo" id="mv-pant">${pantallas()}</div>
+    <div class="mv-lado"><div class="mv-tit" id="mv-ayuda">${ayuda()} · ordenados por audiencia</div>
     <div class="mv-grid" id="mv-grid">${orden.map(cuadro).join("")}</div></div></div>`;
+  guardar();
   alCambiarPais(ruta);
+  $$(".mv-modo button").forEach((b) => (b.onclick = () => { ls.s("vz_mv_n", b.dataset.n); ruta(); }));
+  const marcarFoco = () => { $$(".mv-pan").forEach((el) => el.classList.toggle("foco", n > 1 && +el.dataset.k === foco)); $("#mv-ayuda").textContent = ayuda() + " · ordenados por audiencia"; };
+  const enlazarPan = () => $$(".mv-pan-pie").forEach((el) => (el.onclick = () => { foco = +el.parentNode.dataset.k; marcarFoco(); }));
   const enlazar = () => $$(".mv-cuadro").forEach((b) => (b.onclick = () => {
-    act = b.dataset.cid; try { localStorage.setItem("vz_mv", act); } catch {}
-    $("#mv-video").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${mejor[act].vid}?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-    $("#mv-cab").innerHTML = cab(act);
+    const cid = b.dataset.cid;
+    if (n === 1) { sel = [cid]; $("#mv-pant").innerHTML = pantallas(); }
+    else {
+      const ya = sel.indexOf(cid);
+      if (ya >= 0) { foco = ya; marcarFoco(); return; }   // ya está en pantalla: solo se marca
+      sel[foco] = cid;
+      const el = $(`.mv-pan[data-k="${foco}"]`); if (el) el.outerHTML = panel(cid, foco);
+      foco = (foco + 1) % n; marcarFoco(); enlazarPan();
+    }
+    guardar();
     $("#mv-grid").innerHTML = orden.map(cuadro).join(""); enlazar();
     if (innerWidth < 900) scrollTo({ top: 0, behavior: "smooth" });
   }));
-  enlazar();
+  enlazar(); enlazarPan();
   clearInterval(pzTimer);
   pzTimer = setInterval(async () => {
     if (!location.hash.startsWith("#/pizarra")) return clearInterval(pzTimer);
