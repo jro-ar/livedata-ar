@@ -2496,7 +2496,35 @@ def prueba_radios():
             if x: out["busqueda"].append([q, x.get("channelId"), texto(x.get("title")), texto(x.get("subscriberCountText")), texto(x.get("videoCountText"))])
     json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
 
-MODOS_PRUEBA = {"radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_lds():
+    """Canales de Argentina que mide Live Data Stream y nosotros no (sale de su mapa del sitio público)."""
+    txt = http("https://livedatastream.com/sitemap.xml", intentos=3, timeout=60)
+    hs = sorted(set(re.findall(r"livedatastream\.com/channel/([^<\s/]+)", txt)))
+    can = leer("canales.json", {})
+    fuera = set(excluidos())
+    nuestros = {(v.get("handle") or "").lstrip("@").lower() for v in can.values()}
+    pend = [h for h in hs if h.lower() not in nuestros]
+    out = {"total_lds": len(hs), "revisados": len(pend), "faltan": [], "creevy": None}
+    def uno(h):
+        cid = resolver_handle("@" + h)
+        if not cid or cid in can or cid in fuera: return None
+        try: i = info_canal(cid)
+        except Exception: return None
+        if i.get("pais_en") != "Argentina": return None
+        return {"id": cid, "handle": h, "n": i.get("nombre"), "subs": i.get("subs"), "texto": (i.get("texto") or "")[:140]}
+    with ThreadPoolExecutor(8) as ex:
+        for r in ex.map(uno, pend):
+            if r: out["faltan"].append(r)
+    out["faltan"].sort(key=lambda x: -(x.get("subs") or 0))
+    for h in ("AgustinCreevy", "agustincreevy", "CreevyAgustin"):
+        cid = resolver_handle("@" + h)
+        if cid:
+            try: i = info_canal(cid); out["creevy"] = {"id": cid, "h": h, "n": i.get("nombre"), "subs": i.get("subs"), "tenemos": cid in can}
+            except Exception: pass
+            break
+    json.dump(out, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=1)
+
+MODOS_PRUEBA = {"lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
