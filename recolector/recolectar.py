@@ -962,14 +962,14 @@ MARCAS = {
 }
 POLITICOS_CFG = os.path.join(RAIZ, "politicos.json")
 # apellidos que, solos, no se confunden con otra persona (el resto se busca solo con nombre y apellido)
-DISTINTIVOS = {"milei", "santilli", "pettovello", "sturzenegger", "monteoliva", "mahiques", "adorni", "bullrich", "kicillof",
+DISTINTIVOS = {"milei", "mayans", "vischi", "goerling", "bornoroni", "ritondo", "santilli", "pettovello", "sturzenegger", "monteoliva", "mahiques", "adorni", "bullrich", "kicillof",
                "magario", "katopodis", "catopodis", "kreplak", "larroque", "batakis", "marinucci", "terigi", "otermin", "otermín", "ferraresi",
                "cascallares", "nardini", "selci", "mieri", "susbielles", "sujarchuk", "alak", "zdero", "llaryora", "frigerio",
                "insfran", "insfrán", "sadir", "ziliotto", "passalacqua", "weretilneck", "pullaro", "jaldo", "melella", "grabois", "bregman",
                "espert", "larreta", "lousteau", "monzo", "monzó", "recalde", "quirno", "ravier",
                "galperin", "migoya", "mindlin", "bulgheroni", "eskenazi", "belocopitt", "elsztain", "stevenazzi", "markous", "cherñajovsky", "chernajovsky", "galuccio", "faifman", "magnetto", "madanes", "figoli", "karagozian", "grobocopatel"}
 # nombres comunes que comparten otras personas (un futbolista, un actor): solo cuentan si el titulo tambien nombra su cargo o su lugar
-CONTEXTO = {"Julián Álvarez": "lanus|lanús|intendente", "Pablo López": "ministro|economia bonaerense|economía bonaerense|kicillof|provincia",
+CONTEXTO = {"Germán Martínez": "diputad|bloque|union por la patria|unión por la patria|congreso|camara|cámara", "Julián Álvarez": "lanus|lanús|intendente", "Pablo López": "ministro|economia bonaerense|economía bonaerense|kicillof|provincia",
             "Javier Rodríguez": "ministro|agrario|kicillof", "Javier Alonso": "ministro|seguridad|kicillof|provincia",
             "Ignacio Torres": "chubut|gobernador", "Claudio Vidal": "santa cruz|gobernador", "Gustavo Sáenz": "salta|gobernador",
             "Walter Correa": "ministro|trabajo|kicillof", "Estela Díaz": "ministra|mujeres|kicillof", "Augusto Costa": "ministro|produccion|producción|kicillof",

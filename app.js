@@ -2031,9 +2031,9 @@ V.finalizados = async () => {
 
 /* ---------------- Políticos: lista y ficha de cada uno */
 const slugP = (n) => n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const GRUPOS_P = ["Nación", "Gobernadores", "Provincia de Buenos Aires", "Intendentes", "Referentes"];
-const COL_GRUPO = { "Empresarios": "#facc15", "Nación": "#38bdf8", "Gobernadores": "#f59e0b", "Provincia de Buenos Aires": "#22c55e", "Intendentes": "#a78bfa", "Referentes": "#f472b6" };
-const TIT_GRUPO = { "Nación": "del Gobierno nacional", "Gobernadores": "de gobernadores", "Provincia de Buenos Aires": "del gobierno bonaerense", "Intendentes": "de intendentes", "Referentes": "de referentes" };
+const GRUPOS_P = ["Nación", "Congreso", "Gobernadores", "Provincia de Buenos Aires", "Intendentes", "Referentes"];
+const COL_GRUPO = { "Empresarios": "#facc15", "Nación": "#38bdf8", "Congreso": "#fb923c", "Gobernadores": "#f59e0b", "Provincia de Buenos Aires": "#22c55e", "Intendentes": "#a78bfa", "Referentes": "#f472b6" };
+const TIT_GRUPO = { "Nación": "del Gobierno nacional", "Congreso": "del Congreso", "Gobernadores": "de gobernadores", "Provincia de Buenos Aires": "del gobierno bonaerense", "Intendentes": "de intendentes", "Referentes": "de referentes" };
 const avIni = (x) => `<span class="av-ini" style="color:${COL_GRUPO[x.grupo] || "var(--primary)"};background:${(COL_GRUPO[x.grupo] || "#38bdf8")}22;border:1.5px solid ${(COL_GRUPO[x.grupo] || "#38bdf8")}66">${esc(x.n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span>`;
 V.politica = async (grupo) => {
   const [po, can] = await Promise.all([cargar("politicos/AR.json", 30), D.canales()]);
@@ -2043,7 +2043,7 @@ V.politica = async (grupo) => {
   const emp = grupo === "Empresarios";
   const lista = po.lista.filter((x) => (emp ? x.grupo === "Empresarios" : x.grupo !== "Empresarios") && (!grupo || emp || x.grupo === grupo)).sort((a, b) => aud(b) - aud(a) || b.chat - a.chat);
   const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
-  $("#vista").innerHTML = `${cabSimple("Este mes", "Rating " + (emp ? "de empresarios" : grupo ? TIT_GRUPO[grupo] || "" : "de políticos"), `Quién junta más audiencia, de mayor a menor · ${lista.length} ${({ "Nación": "funcionarios", "Gobernadores": "gobernadores", "Provincia de Buenos Aires": "funcionarios", "Intendentes": "intendentes", "Referentes": "referentes" })[grupo] || (emp ? "empresarios" : "políticos")}`)}
+  $("#vista").innerHTML = `${cabSimple("Este mes", "Rating " + (emp ? "de empresarios" : grupo ? TIT_GRUPO[grupo] || "" : "de políticos"), `Quién junta más audiencia, de mayor a menor · ${lista.length} ${({ "Nación": "funcionarios", "Congreso": "legisladores", "Gobernadores": "gobernadores", "Provincia de Buenos Aires": "funcionarios", "Intendentes": "intendentes", "Referentes": "referentes" })[grupo] || (emp ? "empresarios" : "políticos")}`)}
   <input class="inp buscador-p" id="bp" type="search" placeholder="Buscar por nombre, cargo o lugar…" value="${esc(sessionStorage.getItem("vz_bp") || "")}">
   ${emp ? "" : `<div class="chips-cat"><button data-g="" class="${!grupo ? "activo" : ""}">Todos</button>${GRUPOS_P.map((g) => `<button data-g="${esc(g)}" class="${grupo === g ? "activo" : ""}"><span class="pto" style="background:${COL_GRUPO[g]}"></span>${esc(g === "Provincia de Buenos Aires" ? "Provincia de Bs. As." : g)}</button>`).join("")}</div>`}
   <div class="lista-acc mt">${lista.map((x, i) => `<a class="facc" href="#/politico/${slugP(x.n)}"><span class="fa-n">${i + 1}</span>${x.canal && can[x.canal] ? av(can[x.canal], "av40") : avIni(x)}<span class="fa-t"><b>${esc(x.n)}</b><small>${esc(x.cargo)}${x.lugar && x.lugar !== "Nación" ? " · " + esc(x.lugar) : ""}</small></span><span class="fa-v"><b>${aud(x) ? K(aud(x)) : "—"}</b></span></a>`).join("") || '<div class="vacio">Se están buscando sus videos. En unos minutos aparecen.</div>'}</div>

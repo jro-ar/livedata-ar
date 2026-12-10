@@ -143,7 +143,7 @@
   "n": "Martín Menem",
   "cargo": "Presidente de la Cámara de Diputados",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Congreso",
   "claves": [
    "martin menem",
    "martín menem"
@@ -151,9 +151,9 @@
  },
  {
   "n": "Patricia Bullrich",
-  "cargo": "Senadora nacional",
+  "cargo": "Jefa del bloque de La Libertad Avanza en el Senado",
   "lugar": "Nación",
-  "grupo": "Nación",
+  "grupo": "Congreso",
   "claves": [
    "bullrich"
   ]
@@ -1507,5 +1507,79 @@
    "vocero presidencial"
   ],
   "canal": "UCCSbOixo2xpZc_oToqeq2jQ"
+ },
+ {
+  "n": "José Mayans",
+  "cargo": "Jefe del bloque justicialista en el Senado",
+  "lugar": "Congreso",
+  "grupo": "Congreso",
+  "claves": [
+   "jose mayans",
+   "josé mayans",
+   "mayans"
+  ]
+ },
+ {
+  "n": "Eduardo Vischi",
+  "cargo": "Jefe del bloque UCR en el Senado",
+  "lugar": "Congreso",
+  "grupo": "Congreso",
+  "claves": [
+   "eduardo vischi",
+   "vischi"
+  ]
+ },
+ {
+  "n": "Martín Goerling Lara",
+  "cargo": "Jefe del bloque PRO en el Senado",
+  "lugar": "Congreso",
+  "grupo": "Congreso",
+  "claves": [
+   "goerling",
+   "martin goerling",
+   "martín goerling"
+  ]
+ },
+ {
+  "n": "Carlos Espínola",
+  "cargo": "Jefe del bloque Provincias Unidas en el Senado",
+  "lugar": "Congreso",
+  "grupo": "Congreso",
+  "claves": [
+   "camau espinola",
+   "camau espínola",
+   "carlos espinola",
+   "carlos espínola"
+  ]
+ },
+ {
+  "n": "Gabriel Bornoroni",
+  "cargo": "Jefe del bloque de La Libertad Avanza en Diputados",
+  "lugar": "Congreso",
+  "grupo": "Congreso",
+  "claves": [
+   "bornoroni",
+   "gabriel bornoroni"
+  ]
+ },
+ {
+  "n": "Germán Martínez",
+  "cargo": "Jefe del bloque Unión por la Patria en Diputados",
+  "lugar": "Congreso",
+  "grupo": "Congreso",
+  "claves": [
+   "german martinez",
+   "germán martínez"
+  ]
+ },
+ {
+  "n": "Cristian Ritondo",
+  "cargo": "Jefe del bloque PRO en Diputados",
+  "lugar": "Congreso",
+  "grupo": "Congreso",
+  "claves": [
+   "ritondo",
+   "cristian ritondo"
+  ]
  }
 ]
