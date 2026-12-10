@@ -249,6 +249,13 @@
   "cat": "Radios AM"
  },
  {
+  "nombre": "AM750",
+  "id": "UCFlCmidnI9ihoGTpqGfLMUg",
+  "cat": "Radios AM",
+  "alias": "AM750",
+  "fijo": true
+ },
+ {
   "nombre": "Cadena 3 Argentina",
   "id": "UCNxohbqfDp8YxW_Mji2XMHA",
   "cat": "Radios FM"
