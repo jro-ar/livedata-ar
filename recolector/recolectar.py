@@ -2510,13 +2510,13 @@ def prueba_lds():
         if not cid or cid in can or cid in fuera: return None
         try: i = info_canal(cid)
         except Exception: return None
-        if i.get("pais_en") != "Argentina": return None
-        return {"id": cid, "handle": h, "n": i.get("nombre"), "subs": i.get("subs"), "texto": (i.get("texto") or "")[:140]}
+        if i.get("pais_en") not in ("Argentina", None): return None
+        return {"id": cid, "handle": h, "n": i.get("nombre"), "subs": i.get("subs"), "pais": i.get("pais_en"), "texto": (i.get("texto") or "")[:140]}
     with ThreadPoolExecutor(8) as ex:
         for r in ex.map(uno, pend):
             if r: out["faltan"].append(r)
     out["faltan"].sort(key=lambda x: -(x.get("subs") or 0))
-    for h in ("AgustinCreevy", "agustincreevy", "CreevyAgustin"):
+    for h in [x for x in hs if "creevy" in x.lower()] + ["AgustinCreevy"]:
         cid = resolver_handle("@" + h)
         if cid:
             try: i = info_canal(cid); out["creevy"] = {"id": cid, "h": h, "n": i.get("nombre"), "subs": i.get("subs"), "tenemos": cid in can}
