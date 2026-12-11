@@ -2034,8 +2034,20 @@ def main():
     minutos = float(modo)
     fin = time.time() + minutos * 60
     preparar()
+    # Vigilante: si una vuelta se traba (una conexión que no responde), a los 25 minutos se corta todo
+    # y el paso "Encadenar" del workflow arranca una tanda nueva. Así nunca quedan horas sin datos.
+    import threading
+    vigia = {"t": time.time()}
+    def vigilar():
+        while True:
+            time.sleep(60)
+            if time.time() - vigia["t"] > 25 * 60:
+                log("VIGILANTE: la vuelta lleva más de 25 minutos trabada; reinicio el recolector")
+                os._exit(3)
+    threading.Thread(target=vigilar, daemon=True).start()
     n = 0
     while True:
+        vigia["t"] = time.time()
         inicio = time.time()
         try:
             canales = asegurar_canales()
