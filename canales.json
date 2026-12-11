@@ -1,5 +1,110 @@
 [
  {
+  "nombre": "Municipio de Avellaneda",
+  "id": "UCpXU_kL4FLbm0lIoX81nKyA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Avellaneda",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Bolívar",
+  "id": "UCaTgkECBCCYg6GfLCS5Q1IA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Bolívar",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Coronel Suárez",
+  "id": "UCSorjpBmg7nQU43K7jiae7Q",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Coronel Suárez",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Florencio Varela",
+  "id": "UC-B56NwfGKA1z-9iP8XchWQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Florencio Varela",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Alvarado",
+  "id": "UCH5Ei63oqjmIKMbxu0kj7UQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Alvarado",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General San Martín",
+  "id": "UCManpwJJPaHr_xr0ebl8zJA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General San Martín",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Viamonte",
+  "id": "UCm-_a5XnjfKMFuLUb_tFQdA",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Viamonte",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de General Villegas",
+  "id": "UCKcenODcReGWnIUvXLPnU8A",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de General Villegas",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Necochea",
+  "id": "UCPF386cPoACRa1QNXDYMSyQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Necochea",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Pilar",
+  "id": "UCM9W72aALo_c71NqUoGkTYw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Pilar",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Ramallo",
+  "id": "UCO27rPr3sLO79GP1Yj0B2Vw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Ramallo",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Salto",
+  "id": "UCMnNrLtx9CPHWjW0uvaBWvw",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Salto",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de San Antonio de Areco",
+  "id": "UC-SOyx9ltywSqODrtfibq8g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de San Antonio de Areco",
+  "fijo": true
+ },
+ {
+  "nombre": "Municipio de Adolfo Gonzales Chaves",
+  "id": "UCLLaAzIZR_7k5FBIJYPeCAQ",
+  "cat": "Gobierno e Institucional",
+  "alias": "Municipio de Adolfo Gonzales Chaves",
+  "fijo": true
+ },
+ {
+  "nombre": "Gobierno de Santa Cruz",
+  "id": "UCoKfXT-EO8OgG7-zzxVQa0g",
+  "cat": "Gobierno e Institucional",
+  "alias": "Gobierno de Santa Cruz",
+  "fijo": true
+ },
+ {
   "nombre": "Municipio de Monte Hermoso",
   "id": "UC-BOj1RdKseSWok8r4YDc-w",
   "cat": "Gobierno e Institucional",
