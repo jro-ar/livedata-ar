@@ -2638,7 +2638,47 @@ def prueba_gobiernos3():
     with ThreadPoolExecutor(8) as ex: res = list(ex.map(uno, pedidos))
     json.dump(res, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
 
-MODOS_PRUEBA = {"gobiernos3": prueba_gobiernos3, "gobiernos2": prueba_gobiernos2, "gobiernos": prueba_gobiernos, "canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
+def prueba_gobiernos4():
+    """Cuarta vuelta: lee la web oficial de cada municipio o provincia y saca de ahí el link a su YouTube; además más búsquedas y handles."""
+    g = json.load(open(os.path.join(RAIZ, "recolector", "gobiernos4.json"), encoding="utf-8"))
+    def nn(t): return re.sub(r"[^a-z0-9]", "", _sin_acentos(t))
+    rx = re.compile(r"youtube\.com/(channel/UC[\w-]{22}|@[\w.\-%]+|c/[\w.\-%]+|user/[\w.\-%]+)", re.I)
+    def uno(x):
+        tipo, n = x
+        hall = {}
+        for dom in g["webs"].get(n, []):
+            for url in (f"https://www.{dom}", f"https://{dom}"):
+                try: html = http(url, intentos=1, timeout=15)
+                except Exception: continue
+                for m in rx.findall(html or ""): hall[m] = "web:" + dom
+                if hall: break
+            if hall: break
+        ids = {}
+        for ref, src in hall.items():
+            cid = ref.split("/", 1)[1] if ref.startswith("channel/") else resolver_handle(ref)
+            if cid: ids[cid] = src
+        k = nn(n)
+        for q in ([f"Municipalidad del {n}", f"Municipio {n} oficial", f"{n} municipio canal oficial"] if tipo == "m" else [f"Gobierno de {n} oficial", f"Provincia de {n} prensa"]):
+            try: r = yt("search", query=q, params=P_BUSCAR_CANAL, gl="AR", hl="es-419")
+            except Exception: continue
+            for d in recorrer(r):
+                c = d.get("channelRenderer")
+                if c and k in nn(texto(c.get("title")) + texto(c.get("descriptionSnippet"))): ids.setdefault(c["channelId"], "busq")
+        for h in ([f"municipalidaddel{k}oficial", f"municipalidad{k}oficial", f"municipio{k}oficial", f"municipalidadde{k}oficial", f"{k}municipalidad", f"municipalidad{k}", f"{k}gobierno", f"gobierno{k}", f"{k}ciudad", f"{k}oficial", f"muni{k}oficial", f"comunicacion{k}"] if tipo == "m" else [f"gobiernode{k}", f"{k}gobierno", f"prensa{k}", f"gob{k}", f"{k}gob", f"gobierno{k}oficial"]):
+            cid = resolver_handle("@" + h)
+            if cid: ids.setdefault(cid, "@" + h)
+        out = []
+        for cid, src in list(ids.items())[:14]:
+            try: i = info_canal(cid)
+            except Exception: continue
+            if i.get("pais_en") not in ("Argentina", None) and not src.startswith("web"): continue
+            out.append({"id": cid, "n": i.get("nombre"), "h": i.get("handle"), "subs": i.get("subs") or 0, "src": src, "desc": (i.get("texto") or "")[:90]})
+        return [tipo, n, out]
+    pedidos = [("m", n) for n in g["m"]] + [("p", n) for n in g["p"]]
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(uno, pedidos))
+    json.dump(res, open(os.path.join(RAIZ, "diag.json"), "w"), ensure_ascii=False, indent=0)
+
+MODOS_PRUEBA = {"gobiernos4": prueba_gobiernos4, "gobiernos3": prueba_gobiernos3, "gobiernos2": prueba_gobiernos2, "gobiernos": prueba_gobiernos, "canales_pol": prueba_canales_pol, "lds": prueba_lds, "radios": prueba_radios, "tvp": prueba_tvp, "handles": prueba_handles, "likes": prueba_likes, "musicos2": prueba_musicos2, "musicos": prueba_musicos, "gobierno": prueba_gobierno, "clubes2": prueba_clubes2, "clubes": prueba_clubes, "kick": prueba_kick, "pedido": prueba_pedido, "proximos": prueba_proximos, "plat3": prueba_plat3, "plat2": prueba_plat2, "chat": prueba_chat, "chat2": prueba_chat2, "chat3": prueba_chat3, "prueba": prueba, "extra": explorar_extra, "plat": prueba_plat, "dominios": prueba_dominios}
 
 if __name__ == "__main__":
     main()
