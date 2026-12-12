@@ -1,0 +1,12 @@
+{
+ "iso": "2026-12-12 03:00",
+ "ok": true,
+ "fallas": [],
+ "avisos": [
+  "2026-12-11: hueco de 51 minutos sin medir desde las 18:27",
+  "2026-12-11 15:39: pico corto en LotiMagic (111 -> 3403 -> 509), parece real",
+  "2026-12-11 21:01: pico corto en LotiMagic (385 -> 3441 -> 565), parece real",
+  "2026-12-11 22:30: pico corto en LotiMagic (40 -> 6161 -> 117), parece real"
+ ],
+ "run": "https://github.com/jro-ar/livedata-ar/actions/runs/48938279281"
+}
