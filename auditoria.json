@@ -1,0 +1,10 @@
+{
+ "iso": "2026-12-15 14:47",
+ "ok": true,
+ "fallas": [],
+ "avisos": [
+  "2026-12-14 21:58: pico corto en LotiMagic (38 -> 3065 -> 90), parece real",
+  "Record de La Casaca Futbol (151287) muy por encima de sus mejores dias (89152, 18570)"
+ ],
+ "run": "https://github.com/jro-ar/livedata-ar/actions/runs/49601233220"
+}
