@@ -1420,3 +1420,5 @@ body.mv-en-full #mv-pant{margin:0!important;width:auto!important;max-width:none!
 .hs-todos{display:grid!important;place-items:center;font-weight:800;font-size:15px;color:var(--t1);background:var(--s2)!important}
 .hs:active .hs-ar{transform:scale(.95)}
 @media (hover:hover){.hs:hover .hs-n{color:var(--t1)}}
+.btn-mas-vistos{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:10px 0 4px;padding:12px;border-radius:var(--r);border:1px solid var(--borde2);background:var(--s1);color:var(--primary);font-weight:700;font-size:14px;cursor:pointer}
+.btn-mas-vistos svg{width:16px;height:16px}
