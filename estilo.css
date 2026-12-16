@@ -1422,3 +1422,24 @@ body.mv-en-full #mv-pant{margin:0!important;width:auto!important;max-width:none!
 @media (hover:hover){.hs:hover .hs-n{color:var(--t1)}}
 .btn-mas-vistos{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:10px 0 4px;padding:12px;border-radius:var(--r);border:1px solid var(--borde2);background:var(--s1);color:var(--primary);font-weight:700;font-size:14px;cursor:pointer}
 .btn-mas-vistos svg{width:16px;height:16px}
+
+/* tarjetas estilo YouTube: los más vistos ahora (pantalla Hoy) */
+.ytc-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.ytc-grid+.ytc-grid{margin-top:18px}
+@media (min-width:600px){.ytc-grid{grid-template-columns:1fr 1fr;gap:16px}}
+@media (min-width:1100px){.ytc-grid{grid-template-columns:repeat(3,1fr)}}
+.ytc{display:flex;flex-direction:column;gap:10px;color:var(--t1);min-width:0}
+.ytc-th{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1b1f27}
+.ytc-th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+@media (hover:hover){.ytc:hover .ytc-th img{transform:scale(1.03)}}
+.ytc-rk{position:absolute;top:8px;left:8px;min-width:26px;height:26px;padding:0 7px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.ytc-live{position:absolute;bottom:8px;left:8px;background:#e5202e;color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 7px;border-radius:5px}
+.ytc-v{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.78);color:#fff;font-size:12.5px;padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+.ytc-v b{font-size:14px}
+.ytc-pie{display:flex;gap:10px;align-items:flex-start;padding:0 2px;min-width:0}
+.ytc .ytc-av{width:38px;height:38px;border-radius:50%!important;flex:none;object-fit:cover;background:#262b35}
+.ytc-t{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ytc-t b{font-size:15px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytc-t small{font-size:12.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytc-d{font-style:normal;font-size:12px;font-weight:700;align-self:flex-start}
+.ytc-d.sube{color:var(--verde)}.ytc-d.baja{color:var(--vivo)}
