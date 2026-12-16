@@ -1443,3 +1443,37 @@ body.mv-en-full #mv-pant{margin:0!important;width:auto!important;max-width:none!
 .ytc-t small{font-size:12.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ytc-d{font-style:normal;font-size:12px;font-weight:700;align-self:flex-start}
 .ytc-d.sube{color:var(--verde)}.ytc-d.baja{color:var(--vivo)}
+
+/* página del canal como la de un video de YouTube: el vivo arriba, título, canal y botones */
+.ytv{margin-bottom:14px}
+.ytv-player{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b0d12;margin:0 0 12px}
+.ytv-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytv-play{position:absolute;inset:0;padding:0;border:0;background:#0b0d12;cursor:pointer;display:block;width:100%}
+.ytv-play img{width:100%;height:100%;object-fit:cover;display:block}
+.ytv-pb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:48px;border-radius:14px;background:rgba(229,32,46,.95);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.ytv-pb svg{width:26px;height:26px;color:#fff;fill:#fff}
+.ytv-play .ytc-live{position:absolute;bottom:10px;left:10px}
+.ytv-play .ytc-v{position:absolute;bottom:10px;right:10px}
+.ytv-ult{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.78);color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px}
+.ytv-vacio{position:absolute;inset:0;background-size:cover;background-position:center;display:grid;place-items:center}
+.ytv-vacio::before{content:"";position:absolute;inset:0;backdrop-filter:blur(30px) brightness(.45);-webkit-backdrop-filter:blur(30px) brightness(.45);background:rgba(10,11,14,.35)}
+.ytv-vacio>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}
+.ytv-vacio .avatar{border-radius:50%!important;border:3px solid rgba(255,255,255,.85)}
+.ytv-tit{font-size:19px;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin:0 2px 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ytv-meta{font-size:13px;color:var(--t3);margin:0 2px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.ytv-meta b{color:var(--t1)}
+.ytv-envivo{background:#e5202e;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:2px 6px;border-radius:4px}
+.ytv-canal{display:flex;align-items:center;gap:12px;margin:0 2px 12px;min-width:0}
+.ytv .ytv-av{width:44px;height:44px;border-radius:50%!important;flex:none;object-fit:cover;background:#262b35}
+.ytv-cn{min-width:0;flex:1;display:flex;flex-direction:column}
+.ytv-cn b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ytv-cn small{font-size:12.5px;color:var(--t3)}
+.ytv-seguir{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;background:var(--t1);color:var(--bg-body);cursor:pointer}
+.ytv-seguir svg{width:16px;height:16px}
+.ytv-seguir.fav-on{background:var(--s2);color:var(--t1)}
+.ytv-acc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 2px 2px;margin:0 -2px}
+.ytv-acc::-webkit-scrollbar{display:none}
+.ytv-acc .acc{flex:none;border-radius:999px;flex-direction:row;padding:8px 14px;gap:6px;white-space:nowrap}
+.ficha-sola::before{display:none}
+.ficha-sola .ficha-stats{border-top:0}
+@media (min-width:1000px){.ytv{max-width:1000px}}
