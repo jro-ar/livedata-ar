@@ -1,0 +1,18 @@
+name: Icono de fiestas
+on:
+  schedule:
+    - cron: "17 3 * * *"   # todos los días 00:17 de Argentina
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icono:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fiestas.py
+      - name: Guardar si cambió
+        run: |
+          git config user.name "fiestas"; git config user.email "fiestas@users.noreply.github.com"
+          git add manifest.json index.html
+          git diff --cached --quiet || (git commit -qm "[ya] Ícono de la app según la fecha" && git pull -q --rebase origin main && git push -q origin HEAD:main)

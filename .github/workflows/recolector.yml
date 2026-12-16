@@ -1,0 +1,74 @@
+name: Recolector
+
+# Corre sin parar: cada tanda dura casi 6 horas y toma una muestra cada 10 minutos.
+# La de cada hora queda en espera y arranca apenas termina la anterior.
+# El motor viaja encriptado (motor.rv) y su registro se guarda encriptado: en este repositorio público no se ve nada.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutos:
+        description: "Minutos que corre (0 = una sola muestra)"
+        default: "345"
+
+concurrency:
+  group: recolector
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Bajar los datos guardados
+        run: git clone -q --depth 1 -b datos "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" datos || mkdir -p datos
+
+      - name: Mantener activo el repositorio (GitHub apaga los relojes tras 60 dias sin cambios)
+        run: |
+          ultimo=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - ultimo )) -gt 3888000 ]; then
+            git config user.name livedata-bot
+            git config user.email livedata-bot@users.noreply.github.com
+            date -u > .vivo
+            git add .vivo && git commit -m "mantener activo" && git push || true
+          fi
+
+      - name: Preparar
+        env:
+          RS_CLAVE: ${{ secrets.RS_CLAVE }}
+        run: |
+          python3 -m pip install --quiet pillow cryptography || python3 -m pip install --quiet --break-system-packages pillow cryptography
+          python3 arranque.py abrir motor
+
+      - name: Recolectar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATOS_DIR: ${{ github.workspace }}/datos
+          RS_PUBLICO: ${{ github.workspace }}
+          RS_CLAVE: ${{ secrets.RS_CLAVE }}
+        run: |
+          python3 motor/recolector/recolectar.py "${{ github.event.inputs.minutos || '345' }}" > /tmp/registro.txt 2>&1; rc=$?
+          echo "terminó (código $rc)"; exit $rc
+
+      - name: Guardar el registro (encriptado)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RS_CLAVE: ${{ secrets.RS_CLAVE }}
+        run: bash guardar_registro.sh recolector /tmp/registro.txt
+
+      - name: Encadenar la siguiente tanda (para que no haya huecos)
+        if: always() && github.event.inputs.minutos != '0' && github.event.inputs.minutos != 'prueba'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run recolector.yml -R "${{ github.repository }}" -f minutos=345 || true

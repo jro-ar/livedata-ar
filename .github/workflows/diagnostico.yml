@@ -1,0 +1,37 @@
+name: Diagnostico
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "modo de diagnóstico (lo usa Claude)"
+        default: "extra"
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer datos (canales)
+        run: |
+          git fetch --depth=1 origin datos && mkdir -p datos && git --work-tree=datos checkout FETCH_HEAD -- canales.json records.json ahora.json || true
+          git reset -q
+      - env:
+          RS_CLAVE: ${{ secrets.RS_CLAVE }}
+          RS_PUBLICO: ${{ github.workspace }}
+        run: |
+          python3 -m pip install --quiet cryptography || python3 -m pip install --quiet --break-system-packages cryptography
+          python3 arranque.py abrir motor
+          DATOS_DIR=datos python3 motor/recolector/recolectar.py "${{ github.event.inputs.modo }}" > /tmp/registro.txt 2>&1 || true
+          [ -f motor/diag.json ] && mv motor/diag.json diag.json
+          [ -f diag.json ] || echo '{}' > diag.json
+          # el resultado y el registro se publican encriptados (la rama diag es pública)
+          python3 -c "import sys; sys.path.insert(0,'motor/recolector'); import cifra; d=open('diag.json','rb').read(); open('/tmp/diag.json','wb').write(cifra.cifrar(d,0))"
+          python3 arranque.py cerrar /tmp/registro.txt /tmp/registro.rv
+      - name: Guardar resultado en la rama diag
+        run: |
+          rm -rf motor
+          git config user.name "diag"; git config user.email "diag@users.noreply.github.com"
+          git checkout --orphan diag-tmp && git rm -rq --cached . && git clean -fdq -e datos
+          cp /tmp/diag.json diag.json && cp /tmp/registro.rv registro.rv && git add diag.json registro.rv && git commit -qm diag && git push -f origin HEAD:diag

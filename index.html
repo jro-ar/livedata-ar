@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="RatingStream: el ranking del streaming en vivo. Quién se ve más ahora en YouTube, Twitch y Kick, con rankings mensuales públicos.">
+<meta name="theme-color" content="#0a1120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RatingStream · audiencias del streaming en vivo</title>
+<meta name="description" content="Cuánta gente mira cada vivo de YouTube, Twitch y Kick en Argentina, minuto a minuto: ranking del streaming, programas más vistos, récords y alertas. Gratis.">
+<meta property="og:title" content="RatingStream · el rating del streaming en vivo">
+<meta property="og:description" content="Quién está ganando ahora: LUZU, OLGA, Carajo, TN y todos los vivos de Argentina, minuto a minuto. Gratis.">
+<meta property="og:image" content="https://jro-ar.github.io/livedata-ar/icono-512.png">
+<meta property="og:url" content="https://jro-ar.github.io/livedata-ar/">
+<meta name="twitter:card" content="summary">
+<script>(function(){var t="auto";try{t=localStorage.getItem("vz_tema")||"auto"}catch(e){}var c=t==="claro"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.dataset.tema=c?"claro":"oscuro";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c?"#f2f3f7":"#0a0b0e"})()</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-navidad.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-navidad-180.png">
+<meta name="apple-mobile-web-app-title" content="RatingStream">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=74">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header id="barra">
+  <button id="btn-menu" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="logo" href="#/dash"><span class="logo-i"><svg viewBox="0 0 24 24" style="stroke:none"><rect x="3" y="11" width="5" height="10" rx="1.2" fill="currentColor" opacity=".75"/><rect x="9.5" y="5" width="5" height="16" rx="1.2" fill="currentColor"/><rect x="16" y="14" width="5" height="7" rx="1.2" fill="currentColor" opacity=".6"/><circle cx="19.5" cy="5" r="2.6" fill="#ff3b4e"/></svg></span><span>Rating<b>Stream</b></span></a>
+  <div class="buscador">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="buscar" type="search" placeholder="Buscar" autocomplete="off">
+    <div id="resultados" class="oculto"></div>
+  </div>
+  <div class="barra-der">
+    <span id="actualizado" class="oculto"></span>
+    <button id="btn-notif" class="icono-btn" title="Notificaciones"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+    <button class="usuario" id="btn-usuario"><span class="usuario-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="usuario-n">Jorge</span><svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+</header>
+<nav id="secciones"></nav>
+<div id="marcadores"></div>
+<aside id="menu"></aside>
+<nav id="tabbar"></nav>
+<nav id="subtabs" class="oculto" aria-label="Rankings"></nav>
+<main id="vista"><div class="cargando">Cargando…</div></main>
+<div id="velo" class="oculto"></div>
+<script defer src="app.js?v=96"></script>
+</body>
+</html>

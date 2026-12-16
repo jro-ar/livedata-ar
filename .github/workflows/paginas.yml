@@ -1,0 +1,35 @@
+name: Paginas publicas
+on:
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["motor.rv", ".github/workflows/paginas.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: paginas
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar los datos publicados
+        run: |
+          git fetch --depth=1 origin datos
+          mkdir -p /tmp/d && git --work-tree=/tmp/d checkout FETCH_HEAD -- . && git reset -q
+      - name: Armar las paginas
+        env:
+          RS_CLAVE: ${{ secrets.RS_CLAVE }}
+        run: |
+          python3 -m pip install --quiet cryptography || python3 -m pip install --quiet --break-system-packages cryptography
+          python3 arranque.py abrir /tmp/motor
+          python3 /tmp/motor/recolector/paginas.py /tmp/d . > /dev/null 2>&1 || { echo "falló el armado de páginas"; exit 1; }
+      - name: Publicar si cambiaron
+        run: |
+          git add p sitemap.xml robots.txt
+          if git diff --cached --quiet; then echo "sin cambios"; exit 0; fi
+          git -c user.name=paginas -c user.email=paginas@ratingstream commit -qm "Paginas publicas del dia"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
