@@ -1477,3 +1477,9 @@ body.mv-en-full #mv-pant{margin:0!important;width:auto!important;max-width:none!
 .ficha-sola::before{display:none}
 .ficha-sola .ficha-stats{border-top:0}
 @media (min-width:1000px){.ytv{max-width:1000px}}
+/* Hoy: YouTube + Twitch + Kick */
+.ytc-pl{display:block;font-size:12px;color:var(--sub,#94a3b8);margin-top:2px;font-variant-numeric:tabular-nums}
+.ytc-pl i{font-style:normal;font-weight:700;font-size:10.5px;padding:1px 5px;border-radius:5px}
+.pl-yt{background:rgba(229,32,46,.14);color:#ef4444}.pl-kk{background:rgba(83,252,24,.14);color:#53fc18}.pl-tw{background:rgba(145,70,255,.16);color:#a970ff}
+html[data-tema="claro"] .pl-kk{background:rgba(22,163,74,.12);color:#15803d}html[data-tema="claro"] .pl-tw{color:#7c3aed}
+.hn-otras{font-size:13px;color:var(--sub,#94a3b8);margin-top:4px}.hn-otras b{color:inherit}
