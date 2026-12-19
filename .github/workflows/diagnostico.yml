@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Traer datos (canales)
         run: |
-          git fetch --depth=1 origin datos && mkdir -p datos && git --work-tree=datos checkout FETCH_HEAD -- canales.json records.json ahora.json videos.json || true
+          git fetch --depth=1 origin datos && mkdir -p datos && git --work-tree=datos checkout FETCH_HEAD -- canales.json records.json ahora.json videos.json plataformas.json || true
           git reset -q
       - env:
           RS_CLAVE: ${{ secrets.RS_CLAVE }}
