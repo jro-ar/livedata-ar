@@ -2,6 +2,6 @@ __pycache__/
 android/.gradle/
 android/build/
 android/app/build/
-android/vivosar.jks
+android/*.jks
 motor/
 datos/

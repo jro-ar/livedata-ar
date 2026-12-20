@@ -31,7 +31,12 @@ jobs:
           RS_CLAVE: ${{ secrets.RS_CLAVE }}
         run: |
           python3 -m pip install --quiet cryptography || python3 -m pip install --quiet --break-system-packages cryptography
-          python3 arranque.py abrir /tmp/motor && cp /tmp/motor/android/vivosar.jks android/vivosar.jks
+          python3 arranque.py abrir /tmp/motor
+          cp /tmp/motor/android/firma.jks android/firma.jks
+          CF=$(cat /tmp/motor/android/firma_clave.txt)
+          echo "::add-mask::$CF"
+          echo "CLAVE_FIRMA=$CF" >> "$GITHUB_ENV"
+          rm -rf /tmp/motor
       - name: Compilar APK
         working-directory: android
         env:

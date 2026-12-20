@@ -12,10 +12,11 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file('../vivosar.jks')
-            storePassword System.getenv('CLAVE_FIRMA') ?: 'vivosar-app'
-            keyAlias 'vivosar'
-            keyPassword System.getenv('CLAVE_FIRMA') ?: 'vivosar-app'
+            // La firma y su clave viven solo dentro del motor encriptado.
+            storeFile file('../firma.jks')
+            storePassword System.getenv('CLAVE_FIRMA')
+            keyAlias 'ratingstream'
+            keyPassword System.getenv('CLAVE_FIRMA')
         }
     }
     buildTypes {
