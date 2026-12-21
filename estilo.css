@@ -1484,3 +1484,5 @@ body.mv-en-full #mv-pant{margin:0!important;width:auto!important;max-width:none!
 html[data-tema="claro"] .pl-kk{background:rgba(22,163,74,.12);color:#15803d}html[data-tema="claro"] .pl-tw{color:#7c3aed}
 .hn-otras{font-size:13px;color:var(--sub,#94a3b8);margin-top:4px}.hn-otras b{color:inherit}
 .ambar{color:#f59e0b}
+.ev-mio{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--acento,#38bdf8);color:#000;vertical-align:1px}
+.ev-borrar{flex:none;margin-left:6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--borde);background:transparent;color:var(--texto2,inherit);font-size:14px;cursor:pointer}
