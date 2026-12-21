@@ -1486,3 +1486,22 @@ html[data-tema="claro"] .pl-kk{background:rgba(22,163,74,.12);color:#15803d}html
 .ambar{color:#f59e0b}
 .ev-mio{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--acento,#38bdf8);color:#000;vertical-align:1px}
 .ev-borrar{flex:none;margin-left:6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--borde);background:transparent;color:var(--texto2,inherit);font-size:14px;cursor:pointer}
+/* Buscador de canales (lupa) */
+.btn-lupa{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--borde2);background:var(--s2);color:var(--t1);cursor:pointer;padding:0}
+.btn-lupa svg,.bc-caja svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+.btn-lupa:hover{border-color:var(--primary);color:var(--primary)}
+.pz-cab .btn-lupa{width:30px;height:30px;border-radius:8px}
+.bc-caja{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--borde2);border-radius:10px;padding:0 12px;color:var(--t3);width:100%}
+.bc-caja input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--t1);font:inherit;font-size:15px;padding:11px 0}
+.bc-caja:focus-within{border-color:var(--primary)}
+.bc-campo,.bc-campo input{cursor:pointer}
+.bc-boton{cursor:pointer;font:inherit;font-size:14px;text-align:left;padding:10px 12px}
+.bc-l{margin-top:10px;max-height:min(60vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.bc-f{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:8px 6px;color:var(--t1);cursor:pointer;font:inherit}
+.bc-f:hover{background:var(--hover2)}
+.bc-f .avatar{border-radius:50%;flex:none}
+.bc-f span{display:flex;flex-direction:column;min-width:0}
+.bc-f b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-f small{color:var(--t3);font-size:12px;display:flex;align-items:center;gap:5px}
+.bc-f.no{opacity:.45}
+@media (max-width:760px){.tarjeta>.cmp-cab{grid-template-columns:1fr}}
