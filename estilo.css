@@ -1505,3 +1505,18 @@ html[data-tema="claro"] .pl-kk{background:rgba(22,163,74,.12);color:#15803d}html
 .bc-f small{color:var(--t3);font-size:12px;display:flex;align-items:center;gap:5px}
 .bc-f.no{opacity:.45}
 @media (max-width:760px){.tarjeta>.cmp-cab{grid-template-columns:1fr}}
+/* Uso de la app (solo administrador) */
+.us-p{border-top:1px solid var(--borde);padding:2px 0}
+.us-p summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 2px;cursor:pointer}
+.us-p summary::-webkit-details-marker{display:none}
+.us-pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.us-pt b{font-size:15px}
+.us-pt small{color:var(--t3);font-size:12px}
+.us-pt .us-top{color:var(--t2,var(--t3))}
+.us-pv{text-align:right;display:flex;flex-direction:column;flex:none}
+.us-pv b{font-size:16px}
+.us-pv small{color:var(--t3);font-size:11.5px}
+.us-dias{display:flex;align-items:flex-end;gap:3px;height:42px;margin:2px 0 10px}
+.us-dias i{flex:1;background:var(--primary);border-radius:3px 3px 0 0;min-height:2px}
+.us-dias i.cero{background:var(--borde2)}
+.rep-uso .rp{grid-template-columns:minmax(90px,130px) 1fr auto}.rep-uso .rp b{white-space:nowrap;font-weight:600}
