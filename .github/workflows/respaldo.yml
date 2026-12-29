@@ -1,0 +1,63 @@
+name: Respaldo diario de datos
+
+# Copia diaria de la rama "datos" (ya va encriptada) como archivo de una "release".
+# Guarda los últimos 14 días. Después de subirla la vuelve a bajar y comprueba que esté entera.
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Bajar la rama de datos
+        run: |
+          git clone --depth 1 --branch datos "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" datos
+          rm -rf datos/.git
+
+      - name: Armar el archivo de respaldo
+        run: |
+          FECHA=$(date -u +%Y-%m-%d)
+          echo "FECHA=$FECHA" >> "$GITHUB_ENV"
+          tar -cf "respaldo-$FECHA.tar" -C datos .
+          sha256sum "respaldo-$FECHA.tar" | cut -d' ' -f1 > huella.txt
+          N=$(tar -tf "respaldo-$FECHA.tar" | grep -vc '/$')
+          echo "Archivos: $N  Tamaño: $(du -h respaldo-$FECHA.tar | cut -f1)"
+          [ "$N" -gt 100 ] || { echo "El respaldo tiene muy pocos archivos, algo anda mal"; exit 1; }
+
+      - name: Subir el respaldo
+        run: |
+          gh release delete "respaldo-$FECHA" -R "$REPO" -y --cleanup-tag 2>/dev/null || true
+          gh release create "respaldo-$FECHA" "respaldo-$FECHA.tar" -R "$REPO" \
+            --title "Respaldo de datos $FECHA" \
+            --notes "Copia automática de la rama datos (encriptada). Huella: $(cat huella.txt)" \
+            --target main
+
+      - name: Comprobar que se puede recuperar
+        run: |
+          mkdir prueba && cd prueba
+          gh release download "respaldo-$FECHA" -R "$REPO" -p "respaldo-$FECHA.tar"
+          [ "$(sha256sum respaldo-$FECHA.tar | cut -d' ' -f1)" = "$(cat ../huella.txt)" ] || { echo "El respaldo bajado no coincide"; exit 1; }
+          mkdir abierto && tar -xf "respaldo-$FECHA.tar" -C abierto
+          diff -rq ../datos abierto && echo "Respaldo verificado: se recupera completo"
+
+      - name: Borrar respaldos de más de 14 días
+        run: |
+          LIMITE=$(date -u -d '14 days ago' +%Y-%m-%d)
+          gh release list -R "$REPO" --limit 100 --json tagName -q '.[].tagName' | grep '^respaldo-' | while read t; do
+            f=${t#respaldo-}
+            if [[ "$f" < "$LIMITE" ]]; then gh release delete "$t" -R "$REPO" -y --cleanup-tag; echo "borrado $t"; fi
+          done
